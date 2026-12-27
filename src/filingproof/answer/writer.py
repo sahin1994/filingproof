@@ -28,6 +28,7 @@ You answer questions about companies using only the numbered passages from their
 Answer in one or two sentences.
 If the passages do not contain the answer, reply only: NOT FOUND"""
 
+NOT_RUNNING = "Ollama isn't running. Start it with: ollama serve"
 THREE_LINES = re.compile(
     r"ANSWER:\s*(?P<sentence>.+?)\s*PASSAGE:\s*\[?(?P<number>\d+)\]?[^\n]*\s*QUOTE:\s*(?P<quote>.+)",
     re.S,
@@ -66,6 +67,18 @@ def parse_reply(text: str) -> Draft | None:
     )
 
 
+def list_models(settings: Settings) -> list[str]:
+    """The models Ollama has on this computer."""
+    from httpx import TransportError
+    from ollama import Client
+
+    try:
+        found = Client(settings.ollama_url, timeout=5).list().models
+    except (ConnectionError, TransportError) as error:
+        raise WriterError(NOT_RUNNING) from error
+    return sorted(m.model.removesuffix(":latest") for m in found if m.model)
+
+
 class Writer:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
@@ -90,7 +103,7 @@ class Writer:
         try:
             return self._load().invoke(messages).content
         except (ConnectionError, TransportError) as error:
-            raise WriterError("Ollama isn't running. Start it with: ollama serve") from error
+            raise WriterError(NOT_RUNNING) from error
         except ResponseError as error:
             if error.status_code == 404:
                 name = self.settings.model

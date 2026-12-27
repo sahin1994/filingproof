@@ -8,7 +8,7 @@ import numpy as np
 from qdrant_client import QdrantClient, models
 
 from filingproof.config import Settings
-from filingproof.models import Passage, Report
+from filingproof.models import NOT_READABLE, Passage, Report
 from filingproof.search.local_models import half_precision, load_model
 
 PASSAGES, REPORTS = "passages", "reports"
@@ -61,6 +61,14 @@ class Store:
             return []
         reports = [Report.model_validate(p["report"]) for p in self._read(REPORTS)]
         return sorted(reports, key=lambda r: (r.ticker, r.fiscal_year))
+
+    def with_unreadable_tables(self) -> set[str]:
+        """Ids of reports that have tables whose years and units couldn't be worked out."""
+        if not self.client.collection_exists(PASSAGES):
+            return set()
+        match = models.FieldCondition(key="section", match=models.MatchText(text=NOT_READABLE))
+        payloads = self._read(PASSAGES, models.Filter(must=[match]))
+        return {payload["report_id"] for payload in payloads}
 
     def passages(self, report_id: str) -> list[Passage]:
         """All passages of a report, in the order they appear in it."""

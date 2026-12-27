@@ -36,6 +36,8 @@ class Settings(BaseSettings, Choices):
     ollama_url: str = "http://localhost:11434"
     qdrant_url: str = "http://localhost:6333"
     data_dir: Path = Path("data")
+    evals_dir: Path = Path("evals")
+    web_dir: Path = Path("web/dist")
 
     def with_choices(self, choices: SearchChoices) -> "Settings":
         """These settings, with what was chosen for one question."""

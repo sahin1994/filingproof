@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict
 
 from filingproof.config import Settings
 
+NOT_READABLE = "tables not readable"  # added to the section name of a passage
 Unit = Literal["thousands", "millions", "billions"]
 
 

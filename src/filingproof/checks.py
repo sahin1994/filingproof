@@ -10,7 +10,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from filingproof.ingest.tables import MONTHS
-from filingproof.models import Check, Draft, Passage, Scope, Table, TableRow
+from filingproof.models import NOT_READABLE, Check, Draft, Passage, Scope, Table, TableRow
 
 SCALES = {"thousand": 1e3, "million": 1e6, "billion": 1e9, "trillion": 1e12}
 SCALE = rf"(?:{'|'.join(SCALES)})"
@@ -223,7 +223,7 @@ def _check_unit(figure: Figure, draft: Draft, passage: Passage) -> Finding:
     cells = _cells(figure, draft.quote, passage.table)
     if cells:
         return _best(_cell_unit(figure, c, passage.table) for c in cells)
-    if "not readable" in passage.section:
+    if NOT_READABLE in passage.section:
         return "unknown", "The tables in this report can't be read, so the unit is not confirmed."
     return _text_unit(figure, _around(figure, draft.quote, passage.text))
 
@@ -318,7 +318,7 @@ def _check_year(
             return "pass", f"The filing gives it for {next(y for y in found if y in wanted)}"
         settled = _is_covered(found[0], scope) or wanted != scope.years
         return "fail" if settled else "unknown", f"The filing gives {figure.shown} for {found[0]}."
-    clear = not RESPECTIVELY.search(text) and "not readable" not in passage.section
+    clear = not RESPECTIVELY.search(text) and NOT_READABLE not in passage.section
     if scope.fiscal_year in wanted and clear:
         return "pass", f"From the fiscal {scope.fiscal_year} report"
     return "unknown", f"The filing does not say that {figure.shown} is for {_list(wanted)}."

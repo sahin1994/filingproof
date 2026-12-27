@@ -11,7 +11,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from filingproof.ingest.sections import BLANK_LINE
 from filingproof.ingest.tables import heading_rows, is_table, read_table, split_by_year
-from filingproof.models import Passage, Report, Section, Table
+from filingproof.models import NOT_READABLE, Passage, Report, Section, Table
 
 MOST_CHARACTERS = 2000
 OVERLAP = 200
@@ -30,7 +30,7 @@ def make_passages(
     has_tables = any(is_table(b) for s in sections for b in BLANK_LINE.split(s.text))
     passages: list[Passage] = []
     for section in sections:
-        name = section.name if has_tables else f"{section.name}, tables not readable"
+        name = section.name if has_tables else f"{section.name}, {NOT_READABLE}"
         label = f"{report.company}, annual report for fiscal year {report.fiscal_year}, {name}"
         limit = MOST_TOKENS - count_tokens(label)
         for text, table in _split_section(section.text, report, limit, count_tokens):

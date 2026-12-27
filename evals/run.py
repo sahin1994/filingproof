@@ -21,6 +21,8 @@ from filingproof.models import ScopeProblem
 from filingproof.scope import find_scope
 from filingproof.search.search import search
 
+# Settings that say where things are. They don't change an answer.
+ON_THIS_COMPUTER = {"data_dir", "evals_dir", "web_dir", "ollama_url", "qdrant_url"}
 RESULTS = Path(__file__).parent / "results"
 
 
@@ -33,7 +35,7 @@ def main() -> None:
     options = parser.parse_args()
 
     settings = Settings()
-    shown = settings.model_dump(mode="json", exclude={"data_dir", "ollama_url", "qdrant_url"})
+    shown = settings.model_dump(mode="json", exclude=ON_THIS_COMPUTER)
     path = RESULTS / f"{options.name or f'{options.set}-{options.approach}'}.json"
     questions = load_questions(options.set)
     fresh_start = options.again or not path.exists()

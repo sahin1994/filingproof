@@ -1,0 +1,53 @@
+{
+  "targets": [
+    {
+      "name": "Expected passage in the top 8",
+      "shown": "90%",
+      "measure": "passage_found",
+      "at_least": 0.9
+    },
+    {
+      "name": "Correct figure and year",
+      "shown": "95% of answers shown",
+      "measure": "figures_right_of_those_shown",
+      "at_least": 0.95
+    },
+    {
+      "name": "Refuses when there is no answer",
+      "shown": "90%",
+      "measure": "refused_with_no_answer",
+      "at_least": 0.9
+    },
+    {
+      "name": "Refuses when there is an answer",
+      "shown": "under 10%",
+      "measure": "refused_with_an_answer",
+      "under": 0.1
+    },
+    {
+      "name": "Text answers a person marked right",
+      "shown": "none set",
+      "measure": "text_answers_right"
+    },
+    {
+      "name": "Typical time per answer",
+      "shown": "under 8 seconds",
+      "measure": "typical_seconds",
+      "under": 8
+    }
+  ],
+  "sets": {
+    "fresh": {
+      "title": "60 fresh questions",
+      "note": "The questions were written before any score was seen, and asked once. A code review came afterwards. Its fixes to the checks are not in these numbers, because a set that has been seen is no longer a fair test. The text answers were marked by one person, the author, beside the filing's own words and without seeing which version wrote them."
+    },
+    "figures": {
+      "title": "Figure questions made from the SEC's own numbers",
+      "note": "This isn't a blind test: its mistakes were used to find and fix faults in the checks. The fresh questions are the fair test. Two kinds of question were left out, because the SEC's number doesn't point to one clear row: ConocoPhillips' revenue and cost of sales, and IBM's cost of sales."
+    },
+    "dev": {
+      "title": "30 development questions",
+      "note": "The prompt and the checks were tuned on these questions, so they can't prove quality."
+    }
+  }
+}

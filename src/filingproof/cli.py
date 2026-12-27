@@ -9,7 +9,7 @@ from pathlib import Path
 from qdrant_client import QdrantClient
 from qdrant_client.http.exceptions import ResponseHandlingException
 
-from filingproof.answer.pipeline import answer, load_engine
+from filingproof.answer.pipeline import Engine, answer, load_engine
 from filingproof.answer.writer import WriterError
 from filingproof.config import Settings
 from filingproof.ingest.filings import load_reports
@@ -38,6 +38,8 @@ def main(arguments: Sequence[str] | None = None) -> None:
     ask_command.add_argument("question")
     ask_command.add_argument("--company", help="ticker, such as AAPL")
     ask_command.add_argument("--year", type=int, help="fiscal year of the report")
+    serve_command = commands.add_parser("serve", help="open the web app on this computer")
+    serve_command.add_argument("--port", type=int, default=8000)
     options = parser.parse_args(arguments)
 
     settings = Settings()
@@ -45,6 +47,8 @@ def main(arguments: Sequence[str] | None = None) -> None:
         store = open_store(settings)
         if options.command == "index":
             index(settings.data_dir, options.tickers, store, token_counter(settings))
+        elif options.command == "serve":
+            serve(load_engine(settings, store), settings, options.port)
         else:
             engine = load_engine(settings, store)
             show(answer(options.question, engine, settings, options.company, options.year))
@@ -83,6 +87,17 @@ def index(
         store.save(report, passages)
         seconds = time.perf_counter() - start
         print(f"{report.id}: {len(passages)} passages in {seconds:.0f} s", flush=True)
+
+
+def serve(engine: Engine, settings: Settings, port: int) -> None:
+    import uvicorn
+
+    from filingproof.api.app import create_app
+    from filingproof.api.ask import Desk
+
+    app = create_app(Desk(engine, settings))
+    print(f"FilingProof is ready at http://localhost:{port}. Press Ctrl+C to stop it.", flush=True)
+    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
 
 
 def show(result: Answer | ScopeProblem) -> None:

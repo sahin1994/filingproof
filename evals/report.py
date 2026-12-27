@@ -11,35 +11,14 @@ from pathlib import Path
 from evals.run import RESULTS
 
 REPORT = Path("docs/results.md")
-SETS = {
-    "fresh": "60 fresh questions",
-    "figures": "Figure questions made from the SEC's own numbers",
-}
-NOTES = {
-    "fresh": "The questions were written before any score was seen, and asked once. A code review "
-    "came afterwards. Its fixes to the checks are not in these numbers, because a set that has "
-    "been seen is no longer a fair test. The text answers were marked by one person, the author, "
-    "beside the filing's own words and without seeing which version wrote them.",
-    "figures": "This isn't a blind test: its mistakes were used to find and fix faults in the "
-    "checks. The fresh questions are the fair test. Two kinds of question were left out, because "
-    "the SEC's number doesn't point to one clear row: ConocoPhillips' revenue and cost of sales, "
-    "and IBM's cost of sales.",
-}
-# Each target: its name, how it is written, the measure, and the share that meets it.
-TARGETS = [
-    ("Expected passage in the top 8", "90%", "passage_found", 0.90),
-    ("Correct figure and year", "95% of answers shown", "figures_right_of_those_shown", 0.95),
-    ("Refuses when there is no answer", "90%", "refused_with_no_answer", 0.90),
-    ("Refuses when there is an answer", "under 10%", "refused_with_an_answer", -0.10),
-    ("Text answers a person marked right", "none set", "text_answers_right", None),
-]
+ABOUT = json.loads((RESULTS.parent / "about.json").read_text())  # the screens read it too
+SETS = {name: ABOUT["sets"][name] for name in ("fresh", "figures")}
 WHO_REFUSED = [
     "Rules that choose the report",
     "The model found no answer",
     "The checks blocked the answer",
     "The model's reply had no quote to check",
 ]
-MOST_SECONDS = 8
 BAD = {"wrong", "refused, but there is an answer", "answered, but there is none"}
 
 
@@ -59,17 +38,18 @@ def make_report(runs: Mapping[str, Mapping]) -> str:
         "answer gives for the year is right. That favours the plain prompt a little, because its "
         "answers are longer.",
     ]
-    for name, title in SETS.items():
+    for name, about in SETS.items():
         if f"{name}-b" in runs:
-            parts += [f"## {title}", _table(runs[f"{name}-b"], runs.get(f"{name}-a"))]
-            parts += [NOTES[name]] if name in NOTES else []
+            parts += [f"## {about['title']}", _table(runs[f"{name}-b"], runs.get(f"{name}-a"))]
+            parts += [about["note"]]
             parts += [_about(runs[f"{name}-b"])]
             parts += [_refusals(runs[f"{name}-b"], runs.get(f"{name}-a"))]
     if "fresh-b-10" in runs and "fresh-b" in runs:
         parts += ["## 10 passages from each search instead of 50"]
         parts += [_table(runs["fresh-b-10"], runs["fresh-b"], ("10", "50"))]
-    for name, title in SETS.items():
+    for name, about in SETS.items():
         if f"{name}-b" in runs:
+            title = about["title"]
             parts += [f"## Every failure: {title[0].lower()}{title[1:]}"]
             parts += [_failures(runs[f"{name}-b"]["questions"])]
     return "\n\n".join(parts) + "\n"
@@ -81,27 +61,23 @@ def _table(first: Mapping, second: Mapping | None, names=("FilingProof", "Plain 
         f"| Measure | Target | {' | '.join(names[: len(columns)])} |",
         "|---|---|" + "---|" * len(columns),
     ]
-    for label, target, measure, needed in TARGETS:
-        cells = [_cell(run["scores"].get(measure, "0 of 0"), needed) for run in columns]
+    for target in ABOUT["targets"]:
+        cells = [_cell(run["scores"].get(target["measure"], "0 of 0"), target) for run in columns]
         if any(cell != "none" for cell in cells):
-            lines.append(f"| {label} | {target} | {' | '.join(cells)} |")
-    times = [run["scores"]["typical_seconds"] for run in columns]
-    cells = [f"{s} s" if s < MOST_SECONDS else f"**{s} s**" for s in times]
-    lines.append(
-        f"| Typical time per answer | under {MOST_SECONDS} seconds | {' | '.join(cells)} |"
-    )
+            lines.append(f"| {target['name']} | {target['shown']} | {' | '.join(cells)} |")
     return "\n".join(lines)
 
 
-def _cell(score: str, needed: float | None) -> str:
-    part, whole = (int(n) for n in score.split(" of "))
-    if not whole:
-        return "none"
-    share = part / whole
-    text = f"{share:.0%} ({score})"
-    if needed is None:
-        return text
-    met = share < -needed if needed < 0 else share >= needed
+def _cell(score: str | float, target: Mapping) -> str:
+    """A share such as "41 of 45", or a time in seconds. Bold when the target is missed."""
+    if isinstance(score, str):
+        part, whole = (int(n) for n in score.split(" of "))
+        if not whole:
+            return "none"
+        value, text = part / whole, f"{part / whole:.0%} ({score})"
+    else:
+        value, text = score, f"{score} s"
+    met = value >= target.get("at_least", 0) and value < target.get("under", float("inf"))
     return text if met else f"**{text}**"
 
 
