@@ -88,9 +88,13 @@ def test_defaults_are_the_tested_setup():
     assert (s.search_by, s.candidates, s.rerank, s.passages_read) == ("both", 50, True, 8)
     assert (s.model, s.extra_tries, s.show_nearby) == ("ornith:9b", 1, True)
 
+
 def test_out_of_range_settings_are_refused():
-    with pytest.raises(ValidationError): Settings(passages_read=0)
-    with pytest.raises(ValidationError): Settings(candidates=500)
+    with pytest.raises(ValidationError):
+        Settings(passages_read=0)
+    with pytest.raises(ValidationError):
+        Settings(candidates=500)
+
 
 def test_app_code_never_mentions_the_test_answers():
     assert [p for p in Path("src").rglob("*.py") if "eval_only" in p.read_text()] == []
