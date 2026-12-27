@@ -6,7 +6,7 @@ FilingProof answers questions about large US companies from their own annual rep
 
 ![A question is asked, the report's passages narrow down to one, and the answer appears beside the highlighted table row](docs/images/demo.gif)
 
-> **Status: in progress.** The engine works and answers in the terminal. The web app comes next. The pictures on this page show its mock-up, with real answers saved from an early trial.
+> **Status: in progress.** The app works on your own computer, and the pictures on this page come from it. All 100 companies and a public demo come next.
 
 ## Why I built it this way
 
@@ -78,12 +78,13 @@ More, including what didn't work: [docs/trial.md](docs/trial.md).
 
 **The mock-up** needs nothing installed. Download the project and open `mockup/index.html` in a browser.
 
-**The engine** answers in the terminal. It needs [uv](https://docs.astral.sh/uv/), Docker and [Ollama](https://ollama.com), and about 16 GB of memory.
+**The app** needs [uv](https://docs.astral.sh/uv/), [Node](https://nodejs.org) 22 or newer, Docker and [Ollama](https://ollama.com), and about 16 GB of memory.
 
-1. Install it, start the database for the passages, and get the language model (about 6 GB):
+1. Install it, build the screens, start the database for the passages, and get the language model (about 6 GB):
 
    ```bash
    uv sync
+   (cd web && npm ci && npm run build)
    docker compose up -d
    ollama pull ornith:9b
    ```
@@ -95,12 +96,16 @@ More, including what didn't work: [docs/trial.md](docs/trial.md).
    TICKERS="AAPL WMT" python3 scripts/download_filings.py
    ```
 
-3. Read and store the reports, about 20 seconds for each report, then ask:
+3. Read and store the reports, about 20 seconds for each report, then start the app and open <http://localhost:8000>:
 
    ```bash
    uv run filingproof index AAPL WMT
-   uv run filingproof ask "What were Apple's sales in Greater China in fiscal 2024?"
+   uv run filingproof serve
    ```
+
+The app only listens to your own computer. Questions and answers never leave it.
+
+**In the terminal**, the same engine answers with `uv run filingproof ask "What were Apple's sales in Greater China in fiscal 2024?"`:
 
 ```text
 $66,952 million.
@@ -122,14 +127,17 @@ Source: Apple, annual report for fiscal year 2024, Financial Statements and Note
 |---|---|
 | [`docs/design.md`](docs/design.md) | What it does, the choices made and why |
 | [`docs/build-plan.md`](docs/build-plan.md) | The engine, in 13 tested steps |
+| [`docs/web-plan.md`](docs/web-plan.md) | The web app, in 7 tested steps |
 | [`docs/trial.md`](docs/trial.md) | What was tested, what worked and what didn't |
 | [`src/filingproof/ingest/`](src/filingproof/ingest/) | Filing to sections, tables and passages |
 | [`src/filingproof/scope.py`](src/filingproof/scope.py) | Finds the company and year in a question |
 | [`src/filingproof/search/`](src/filingproof/search/) | Stores the passages, searches and ranks them |
 | [`src/filingproof/checks.py`](src/filingproof/checks.py) | The four checks |
 | [`src/filingproof/answer/`](src/filingproof/answer/) | Asks the model, checks its answer and tries again |
+| [`src/filingproof/api/`](src/filingproof/api/) | The local server. It sends each step to the browser as it happens |
+| [`web/`](web/) | The screens |
 | [`evals/`](evals/) | 351 test questions, and the scores |
-| [`mockup/`](mockup/) | The clickable mock-up |
+| [`mockup/`](mockup/) | The clickable mock-up the app was built from |
 | [`scripts/`](scripts/) | Download the filings and check them |
 
 ## Next steps
@@ -138,8 +146,8 @@ Source: Apple, annual report for fiscal year 2024, Financial Statements and Note
 - [x] Trial: splitting, search, quotes
 - [x] Design and mock-up
 - [x] Engine: answers in the terminal, with all four checks
+- [x] Web app: ask, watch the steps, read the proof
 - [ ] Scores on 321 more questions, beside a plain version without checks
-- [ ] The web app
 - [ ] All 100 companies, and a public demo with saved answers
 
 ## Limits

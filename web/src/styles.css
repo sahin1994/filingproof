@@ -754,6 +754,7 @@ input[type='range'] {
   overflow: auto;
 }
 .left {
+  container: left / inline-size;
   padding: 28px 36px 56px;
 }
 .left h1 {
@@ -775,7 +776,7 @@ input[type='range'] {
   background: var(--filing);
   color: var(--on-filing);
   font-weight: 800;
-  font-size: clamp(2.1rem, 5cqi, 3.4rem);
+  font-size: clamp(1.9rem, 10cqi, 3.4rem);
   line-height: 1.1;
   letter-spacing: -0.03em;
   padding: 8px 14px;
