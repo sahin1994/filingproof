@@ -45,12 +45,13 @@ def by_china(question, texts):
     return [float(text.count("China")) for text in texts]
 
 
-def run(*replies, question=QUESTION, on_step=lambda step: None, **settings):
+def run(*replies, question=QUESTION, on_step=lambda step: None, on_done=None, **settings):
     store = empty_store()
     store.save(APPLE_2024, [passage(n, t, table=b) for n, (t, b) in enumerate(TEXTS, start=1)])
     writer = FakeWriter(*replies)
     engine = Engine(store=store, rank=by_china, writer=writer)
-    result = answer(question, engine, Settings(**settings), on_step=on_step)
+    hears = {"on_step": on_step} | ({"on_done": on_done} if on_done else {})
+    result = answer(question, engine, Settings(**settings), **hears)
     return result, writer
 
 
@@ -144,3 +145,22 @@ def test_time_is_recorded_for_each_step():
 def test_an_error_from_the_model_is_passed_on():
     with pytest.raises(WriterError, match="not running"):
         run(WriterError("not running"))
+
+
+def test_each_step_says_what_it_found():
+    found = []
+    result, _ = run(WRONG_NUMBER, GOOD, on_done=lambda step, what: found.append((step, what)))
+    names = [step for step, _ in found]
+    assert names == ["scope", "search", "rank", "write", "check", "write", "check"]
+    [scope, candidates, ranked, _, first_checks, _, last_checks] = [what for _, what in found]
+    assert scope == result.scope
+    assert {c.passage.position for c in candidates} == {1, 2, 3}
+    assert tuple(ranked) == result.read
+    assert "fail" in [c.status for c in first_checks]
+    assert tuple(last_checks) == result.checks
+
+
+def test_a_problem_with_the_question_is_heard_as_what_scope_found():
+    found = []
+    problem, _ = run(question="What was revenue?", on_done=lambda *step: found.append(step))
+    assert found == [("scope", problem)]

@@ -137,7 +137,12 @@ def find_figures(sentence: str) -> list[Figure]:
 
 
 def quote_is_in(quote: str, passage: Passage) -> bool:
-    return _contains(passage.text, quote)
+    return find_quote(quote, passage) is not None
+
+
+def find_quote(quote: str, passage: Passage) -> tuple[int, int] | None:
+    """Where the quote starts and ends in the passage, ignoring spaces and table bars."""
+    return _find(passage.text, quote)
 
 
 def _check_quote(quote: str, passage: Passage) -> Finding:
@@ -419,21 +424,39 @@ def _sentences(text: str) -> list[str]:
 
 
 def _tokens(text: str) -> list[str]:
-    """Words, whole numbers and signs. Spaces, table bars and quote marks are left out."""
-    text = re.sub(r"[|\"'“”‘’`]", " ", text).replace("−", "-").replace("–", "-")
-    text = text.replace("—", "-").casefold()
-    return re.findall(r"\d[\d,.]*\d|\d|[^\W\d_]+|[^\w\s]", text)
+    return [token for token, _, _ in _token_places(text)]
+
+
+def _token_places(text: str) -> list[tuple[str, int, int]]:
+    """Words, whole numbers and signs, and where each one starts and ends.
+
+    Spaces, table bars and quote marks are left out. Every change here keeps the length.
+    """
+    text = re.sub(r"[|\"'“”‘’`]", " ", text)
+    text = re.sub(r"[−–—]", "-", text)
+    return [
+        (m[0].casefold(), m.start(), m.end())
+        for m in re.finditer(r"\d[\d,.]*\d|\d|[^\W\d_]+|[^\w\s]", text)
+    ]
 
 
 def _contains(text: str, quote: str) -> bool:
+    return _find(text, quote) is not None
+
+
+def _find(text: str, quote: str) -> tuple[int, int] | None:
     wanted = _tokens(quote)
     while wanted and wanted[-1] in ".,;:":
         wanted.pop()
     if not any(re.search(r"\w", token) for token in wanted):
-        return False
-    inside = _tokens(text)
+        return None
+    places = _token_places(text)
+    inside = [token for token, _, _ in places]
     size = len(wanted)
-    return any(inside[i : i + size] == wanted for i in range(len(inside) - size + 1))
+    for i in range(len(inside) - size + 1):
+        if inside[i : i + size] == wanted:
+            return places[i][1], places[i + size - 1][2]
+    return None
 
 
 def _numbers(text: str) -> set[str]:

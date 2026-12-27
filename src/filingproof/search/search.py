@@ -7,7 +7,7 @@ from collections.abc import Callable, Sequence
 from rank_bm25 import BM25Okapi
 
 from filingproof.config import Settings
-from filingproof.models import Passage, Ranked, Scope
+from filingproof.models import Candidate, Passage, Ranked, Scope
 from filingproof.search.local_models import half_precision, load_model
 from filingproof.search.store import Store
 
@@ -22,6 +22,14 @@ def search(
     question: str, scope: Scope, store: Store, rank: Rank, settings: Settings
 ) -> list[Ranked]:
     """The best passages, best first. Only the report in `scope` is searched."""
+    candidates = find_candidates(question, scope, store, settings)
+    return rank_candidates(question, candidates, rank, settings)
+
+
+def find_candidates(
+    question: str, scope: Scope, store: Store, settings: Settings
+) -> list[Candidate]:
+    """Passages that look relevant by meaning, by keyword or both."""
     passages = {p.id: p for p in store.passages(scope.report_id)}
     by_meaning: list[str] = []
     by_keyword: list[str] = []
@@ -30,21 +38,28 @@ def search(
         by_meaning = store.nearest(scope.report_id, vector, settings.candidates)
     if settings.search_by != "meaning":
         by_keyword = keyword_search(question, list(passages.values()), settings.candidates)
-
-    merged = merge([by_meaning, by_keyword])[: settings.candidates]
-    if settings.rerank:
-        scores = rank(question, [_full_text(passages[i]) for i in merged]) if merged else []
-    else:
-        scores = [1 / place for place in range(1, len(merged) + 1)]
-    best = sorted(zip(merged, scores, strict=True), key=lambda pair: -pair[1])
     return [
-        Ranked(
+        Candidate(
             passage=passages[i],
             meaning_rank=_place(i, by_meaning),
             keyword_rank=_place(i, by_keyword),
-            score=float(score),
         )
-        for i, score in best[: settings.passages_read]
+        for i in merge([by_meaning, by_keyword])[: settings.candidates]
+    ]
+
+
+def rank_candidates(
+    question: str, candidates: Sequence[Candidate], rank: Rank, settings: Settings
+) -> list[Ranked]:
+    """The passages the model reads, best first."""
+    if settings.rerank and candidates:
+        scores = rank(question, [_full_text(c.passage) for c in candidates])
+    else:
+        scores = [1 / place for place in range(1, len(candidates) + 1)]
+    best = sorted(zip(candidates, scores, strict=True), key=lambda pair: -pair[1])
+    return [
+        Ranked(**dict(candidate), score=float(score))
+        for candidate, score in best[: settings.passages_read]
     ]
 
 

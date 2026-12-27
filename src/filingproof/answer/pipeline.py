@@ -5,16 +5,18 @@ from collections import defaultdict
 from collections.abc import Callable, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
+from typing import Any
 
 from filingproof.answer.writer import BadReply, Correction, Writer, parse_reply
 from filingproof.checks import check, quote_is_in, what_to_copy
 from filingproof.config import Settings
 from filingproof.models import Answer, Check, Draft, Passage, Ranked, ScopeProblem
 from filingproof.scope import find_scope
-from filingproof.search.search import Rank, load_ranker, search
+from filingproof.search.search import Rank, find_candidates, load_ranker, rank_candidates
 from filingproof.search.store import Store
 
 OnStep = Callable[[str], None]
+OnDone = Callable[[str, Any], None]
 
 
 @dataclass
@@ -43,20 +45,26 @@ def answer(
     ticker: str | None = None,
     fiscal_year: int | None = None,
     on_step: OnStep = lambda step: None,
+    on_done: OnDone = lambda step, found: None,
 ) -> Answer | ScopeProblem:
-    """Answer from one report. `on_step` hears about each step as it starts."""
+    """Answer from one report.
+
+    `on_step` hears about each step as it starts, and `on_done` what it found: the scope or a
+    problem, the candidates, the ranked passages, nothing for "write", and the checks.
+    """
     clock = _Clock(on_step)
     with clock.step("scope"):
         scope = find_scope(question, engine.store.reports(), ticker, fiscal_year)
+    on_done("scope", scope)
     if isinstance(scope, ScopeProblem):
         return scope
 
-    def rank(text: str, passages: list[str]) -> list[float]:
-        with clock.step("rank"):
-            return engine.rank(text, passages)
-
     with clock.step("search"):
-        read = search(question, scope, engine.store, rank, settings)
+        candidates = find_candidates(question, scope, engine.store, settings)
+    on_done("search", candidates)
+    with clock.step("rank"):
+        read = rank_candidates(question, candidates, engine.rank, settings)
+    on_done("rank", read)
 
     def result(status: str, best: Try | None = None, first: str | None = None, checks=()) -> Answer:
         return Answer(
@@ -82,16 +90,20 @@ def answer(
     for number in range(settings.extra_tries + 1):
         with clock.step("write"):
             reply = engine.writer.write(question, [r.passage for r in read], correction)
+        on_done("write", None)
         with clock.step("check"):
             try:
                 draft = parse_reply(reply)
             except BadReply as error:
                 correction = Correction(reply, str(error))
+                on_done("check", [])
                 continue
             if draft is None:
+                on_done("check", [])
                 return result("not_found")
             source = _source(draft, read)
             latest = Try(draft, source, check(draft, source, scope))
+        on_done("check", latest.checks)
         tries.append(latest)
         first_sentence = first_sentence or draft.sentence
         if not latest.has("fail") and not latest.has("nearby"):
@@ -127,20 +139,17 @@ def _problem(failed: Try) -> str:
 
 
 class _Clock:
-    """Reports each step and adds up the time it takes. Ranking runs inside search."""
+    """Reports each step and adds up the time it takes."""
 
     def __init__(self, on_step: OnStep) -> None:
         self.on_step = on_step
         self.seconds: dict[str, float] = defaultdict(float)
-        self._inner = 0.0
 
     @contextmanager
     def step(self, name: str):
         self.on_step(name)
-        start, inner_before = time.perf_counter(), self._inner
+        start = time.perf_counter()
         try:
             yield
         finally:
-            spent = time.perf_counter() - start
-            self.seconds[name] += spent - (self._inner - inner_before)
-            self._inner = inner_before + spent
+            self.seconds[name] += time.perf_counter() - start

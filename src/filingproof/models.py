@@ -92,12 +92,17 @@ class Check(Frozen):
     detail: str
 
 
-class Ranked(Frozen):
-    """A passage the model reads, and where each search placed it (from 1)."""
+class Candidate(Frozen):
+    """A passage that looked relevant, and where each search placed it (from 1)."""
 
     passage: Passage
     meaning_rank: int | None
     keyword_rank: int | None
+
+
+class Ranked(Candidate):
+    """A passage the model reads."""
+
     score: float
 
 

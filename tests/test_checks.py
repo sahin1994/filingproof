@@ -1,6 +1,6 @@
 import pytest
 
-from filingproof.checks import check, what_to_copy
+from filingproof.checks import check, find_quote, what_to_copy
 from filingproof.ingest.tables import read_table
 from filingproof.models import Draft, Scope
 from tests.fakes import passage
@@ -342,3 +342,22 @@ def test_an_old_event_is_not_confirmed_rather_than_wrong():
     text = "In 2015, a jury awarded $160 million in damages."
     checks = run("The jury awarded $160 million.", text, passage(1, text))
     assert checks["year"].status == "unknown"
+
+
+# Where the quote is
+
+
+@pytest.mark.parametrize(
+    "quote, found",
+    [
+        ("Net sales $ 66,952 $ 72,559", "Net sales  $  66,952  $  72,559"),
+        ("net sales | $66,952", "Net sales  $  66,952"),
+        ('the "Greater China" segment.', "the “Greater China” segment"),
+        ("Net sales 66,95", None),
+        ("", None),
+    ],
+)
+def test_the_quote_is_found_in_the_passage(quote, found):
+    text = "Sales in the “Greater China” segment:\nNet sales  $  66,952  $  72,559\nOther  1"
+    span = find_quote(quote, passage(1, text))
+    assert (text[slice(*span)] if span else None) == found
