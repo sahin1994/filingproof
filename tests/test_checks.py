@@ -1,6 +1,6 @@
 import pytest
 
-from filingproof.checks import check
+from filingproof.checks import check, what_to_copy
 from filingproof.ingest.tables import read_table
 from filingproof.models import Draft, Scope
 from tests.fakes import passage
@@ -241,12 +241,39 @@ def test_a_list_that_does_not_match_its_years_is_unknown():
 
 def test_a_figure_repeated_in_rounded_form_is_fine():
     assert statuses("Sales were $66,952 million (or $67.0 billion).", CHINA_ROW) == ALL_PASS
+    assert statuses("Sales were $66,952 million (or $66.952 billion).", CHINA_ROW) == ALL_PASS
     assert run("Sales were $66,952 million (or $66.9 billion).", CHINA_ROW)["numbers"].status == (
         "fail"
     )
 
 
+# What to tell the model before its second try
+
+
+def advice(sentence, quote, source=CHINA):
+    return what_to_copy(Draft(sentence=sentence, passage_number=1, quote=quote), source)
+
+
 def test_a_rounded_figure_is_told_what_to_copy():
-    found = run("Sales were $67.0 billion.", CHINA_ROW)["numbers"]
-    assert (found.status, "Copy 66,952 as it is written" in found.detail) == ("fail", True)
-    assert "Copy" not in run("Sales were $66.9 billion.", CHINA_ROW)["numbers"].detail
+    assert advice("Sales were $67.0 billion.", CHINA_ROW) == "Copy 66,952 as it is written."
+    assert advice("Sales were $66.952 billion.", CHINA_ROW) == "Copy 66,952 as it is written."
+    assert advice("Sales were $66.9 billion.", CHINA_ROW) == ""
+
+
+def test_a_quote_put_together_from_a_table_is_told_which_line_to_copy():
+    stitched = "Greater China | Net sales | 66,952"
+    line = "Net sales  $  66,952  $  72,559  $  74,200"
+    assert run("Sales were $66,952 million.", stitched)["quote"].status == "fail"
+    assert advice("Sales were $66,952 million.", stitched) == f'Quote this whole line: "{line}"'
+    assert advice("Sales were $1 million.", "made up") == ""
+
+
+def test_a_tax_benefit_is_not_a_hidden_loss():
+    source = passage(1, "Provision for/(benefit from) income taxes  $  (864)  $  731")
+    found = run("It had an income tax benefit of $864 million.", source.text, source)
+    assert found["numbers"].status == "pass"
+
+
+def test_a_table_row_without_its_heading_has_no_known_unit():
+    row = "Net cash provided by operating activities  $  35,726  $28,841  $24,181"
+    assert run("It was $35,726 million.", row, passage(1, row))["unit"].status == "unknown"

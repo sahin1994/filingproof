@@ -7,7 +7,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 
 from filingproof.answer.writer import BadReply, Correction, Writer, parse_reply
-from filingproof.checks import check, quote_is_in
+from filingproof.checks import check, quote_is_in, what_to_copy
 from filingproof.config import Settings
 from filingproof.models import Answer, Check, Draft, Passage, Ranked, ScopeProblem
 from filingproof.scope import find_scope
@@ -98,7 +98,7 @@ def answer(
             if number == 0:
                 return result("answered", latest)
             return result("corrected", latest, first_sentence)
-        correction = Correction(reply, _problem(latest.checks))
+        correction = Correction(reply, _problem(latest))
 
     nearby = [t for t in tries if not t.has("fail")]
     if nearby and settings.show_nearby:
@@ -120,10 +120,10 @@ def _source(draft: Draft, read: Sequence[Ranked]) -> Passage:
     return named[0] if named else passages[0]
 
 
-def _problem(checks: Sequence[Check]) -> str:
-    """What to tell the model. The quote and the numbers matter most, so they come first."""
-    wrong = [c.detail for c in checks if c.status in ("fail", "nearby")]
-    return " ".join(wrong)
+def _problem(failed: Try) -> str:
+    """What was wrong, and what to copy instead."""
+    wrong = [c.detail for c in failed.checks if c.status in ("fail", "nearby")]
+    return " ".join([*wrong, what_to_copy(failed.draft, failed.source)]).strip()
 
 
 class _Clock:

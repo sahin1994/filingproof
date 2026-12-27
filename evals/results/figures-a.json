@@ -1,0 +1,2638 @@
+{
+ "set": "figures",
+ "approach": "a",
+ "date": "2026-12-27",
+ "settings": {
+  "search_by": "both",
+  "candidates": 50,
+  "rerank": true,
+  "passages_read": 8,
+  "model": "ornith:9b",
+  "extra_tries": 1,
+  "show_nearby": true,
+  "embedding_model": "BAAI/bge-large-en-v1.5",
+  "rerank_model": "cross-encoder/ms-marco-MiniLM-L-6-v2"
+ },
+ "scores": {
+  "questions": 261,
+  "passage_found": "242 of 261",
+  "figures_right_of_those_shown": "228 of 244",
+  "refused_with_no_answer": "0 of 0",
+  "refused_with_an_answer": "17 of 261",
+  "text_answers_right": "0 of 0",
+  "waiting_for_a_person": 0,
+  "typical_seconds": 4.2
+ },
+ "questions": [
+  {
+   "id": 1,
+   "question": "What was Apple's total revenue in fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's total revenue (net sales) for fiscal year 2021 was $365,817 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 2.8
+  },
+  {
+   "id": 2,
+   "question": "What was Apple's net income or loss in fiscal 2021, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's net income for fiscal year 2021 was $94,680 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.1
+  },
+  {
+   "id": 3,
+   "question": "What were Apple's total assets at the end of fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's total assets at the end of fiscal year 2021 (September 25, 2021) were $351,002 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.3
+  },
+  {
+   "id": 4,
+   "question": "What was Apple's operating income in fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's total operating income for fiscal year 2021 was $108,949 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.0
+  },
+  {
+   "id": 5,
+   "question": "What was Apple's total cost of sales in fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's total cost of sales in fiscal year 2021 was $212,981 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.5
+  },
+  {
+   "id": 6,
+   "question": "How much cash and cash equivalents did Apple have at the end of fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple had $34.9 billion in cash and cash equivalents as of September 25, 2021, according to its balance sheet (Passage [3]).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 6.0
+  },
+  {
+   "id": 7,
+   "question": "What was Apple's shareholders' equity at the end of fiscal 2021, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's total shareholders' equity at the end of fiscal year 2021 was $63.09 billion (in millions).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.4
+  },
+  {
+   "id": 8,
+   "question": "How much cash did Apple's operating activities provide in fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's operating activities provided $104,038 million in cash during fiscal year 2021.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.4
+  },
+  {
+   "id": 9,
+   "question": "What was Apple's income tax expense or benefit in fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's provision for income taxes (income tax expense) in fiscal year 2021 was $14,527 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.7
+  },
+  {
+   "id": 10,
+   "question": "What were Apple's diluted earnings per share in fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's diluted earnings per share for fiscal year 2021 was $5.61.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.8
+  },
+  {
+   "id": 11,
+   "question": "What was Apple's total revenue in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's total revenue (net sales) for fiscal year 2022 was $394,328 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.1
+  },
+  {
+   "id": 12,
+   "question": "What was Apple's net income or loss in fiscal 2022, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's net income for fiscal year 2022 was $99,803 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.4
+  },
+  {
+   "id": 13,
+   "question": "What were Apple's total assets at the end of fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's total assets at the end of fiscal year 2022 were $352,755 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.8
+  },
+  {
+   "id": 14,
+   "question": "What was Apple's operating income in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's total operating income for fiscal year 2022 was $119,437 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.5
+  },
+  {
+   "id": 15,
+   "question": "What was Apple's total cost of sales in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's total cost of sales in fiscal year 2022 was $223,546 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.0
+  },
+  {
+   "id": 16,
+   "question": "How much cash and cash equivalents did Apple have at the end of fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple had $24,977 million in cash and cash equivalents at the end of fiscal year 2022.",
+   "grade": "wrong",
+   "passage_found": true,
+   "seconds": 6.7
+  },
+  {
+   "id": 17,
+   "question": "What was Apple's shareholders' equity at the end of fiscal 2022, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's total shareholders' equity at the end of fiscal year 2022 was $50.672 billion, as reported in both Passages [1] and [3].",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 6.4
+  },
+  {
+   "id": 18,
+   "question": "How much cash did Apple's operating activities provide in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's operating activities provided $122.15 billion in cash during fiscal year 2022.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 6.1
+  },
+  {
+   "id": 19,
+   "question": "What was Apple's income tax expense or benefit in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's total provision for income taxes in fiscal year 2022 was $19,300 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.4
+  },
+  {
+   "id": 20,
+   "question": "What were Apple's diluted earnings per share in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's diluted earnings per share in fiscal year 2022 was $6.11, as reported in the annual report for fiscal year 2022 (Passages [1], [3]).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.7
+  },
+  {
+   "id": 21,
+   "question": "What was Apple's total revenue in fiscal 2023?",
+   "answerable": true,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "refused, but there is an answer",
+   "passage_found": true,
+   "seconds": 3.0
+  },
+  {
+   "id": 22,
+   "question": "What was Apple's net income or loss in fiscal 2023, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's net income for fiscal year 2023 was $96,995 million, as reported in the financial statements.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.6
+  },
+  {
+   "id": 23,
+   "question": "What were Apple's total assets at the end of fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's total assets at the end of fiscal year 2023 (September 30, 2023) were $352,583 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.9
+  },
+  {
+   "id": 24,
+   "question": "What was Apple's operating income in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's operating income in fiscal year 2023 was $114,301 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.8
+  },
+  {
+   "id": 25,
+   "question": "What was Apple's total cost of sales in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's total cost of sales in fiscal year 2023 was $214,137 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.6
+  },
+  {
+   "id": 26,
+   "question": "How much cash and cash equivalents did Apple have at the end of fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple had $29,965 million in cash and cash equivalents at the end of fiscal year 2023.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.6
+  },
+  {
+   "id": 27,
+   "question": "What was Apple's shareholders' equity at the end of fiscal 2023, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's total shareholders' equity at the end of fiscal year 2023 was $62,146 million (approximately $62.1 billion).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.2
+  },
+  {
+   "id": 28,
+   "question": "How much cash did Apple's operating activities provide in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's operating activities provided $110.5 billion in cash during fiscal year 2023.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.4
+  },
+  {
+   "id": 29,
+   "question": "What was Apple's income tax expense or benefit in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's provision for income taxes in fiscal year 2023 was $16,741 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 2.7
+  },
+  {
+   "id": 30,
+   "question": "What were Apple's diluted earnings per share in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's diluted earnings per share for fiscal year 2023 was $6.13.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.6
+  },
+  {
+   "id": 31,
+   "question": "What was Apple's total revenue in fiscal 2024?",
+   "answerable": true,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "refused, but there is an answer",
+   "passage_found": false,
+   "seconds": 2.1
+  },
+  {
+   "id": 32,
+   "question": "What was Apple's net income or loss in fiscal 2024, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's net income for fiscal year 2024 was $93,736 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.1
+  },
+  {
+   "id": 33,
+   "question": "What were Apple's total assets at the end of fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's total assets at the end of fiscal year 2024 were $364,980 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.8
+  },
+  {
+   "id": 34,
+   "question": "What was Apple's operating income in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's operating income for fiscal year 2024 was $123.2 billion (or $123,216 million), as reported in the annual report.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.4
+  },
+  {
+   "id": 35,
+   "question": "What was Apple's total cost of sales in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's total cost of sales in fiscal year 2024 was $210.352 billion (in millions).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.3
+  },
+  {
+   "id": 36,
+   "question": "How much cash and cash equivalents did Apple have at the end of fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple had $29,943 million in cash and cash equivalents at the end of fiscal year 2024.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 6.2
+  },
+  {
+   "id": 37,
+   "question": "What was Apple's shareholders' equity at the end of fiscal 2024, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's total shareholders' equity at the end of fiscal year 2024 was $56,950 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.8
+  },
+  {
+   "id": 38,
+   "question": "How much cash did Apple's operating activities provide in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's operating activities provided $118,254 million in cash during fiscal year 2024.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.2
+  },
+  {
+   "id": 39,
+   "question": "What was Apple's income tax expense or benefit in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's provision for income taxes (income tax expense) in fiscal year 2024 was $29,749 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 2.6
+  },
+  {
+   "id": 40,
+   "question": "What were Apple's diluted earnings per share in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's diluted earnings per share in fiscal year 2024 was $6.08.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.9
+  },
+  {
+   "id": 41,
+   "question": "What was Apple's total revenue in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's total net sales (revenue) for fiscal year 2025 were $416.161 billion.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 2.8
+  },
+  {
+   "id": 42,
+   "question": "What was Apple's net income or loss in fiscal 2025, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's net income for fiscal year 2025 was $112,010 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.6
+  },
+  {
+   "id": 43,
+   "question": "What were Apple's total assets at the end of fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's total assets at the end of fiscal 2025 were $359,241 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.5
+  },
+  {
+   "id": 44,
+   "question": "What was Apple's operating income in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's operating income for fiscal year 2025 was $133.05 billion (or $133,050 million), as reported in the financial statements and notes section of their annual report.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.8
+  },
+  {
+   "id": 45,
+   "question": "What was Apple's total cost of sales in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's total cost of sales in fiscal 2025 was $220,960 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.2
+  },
+  {
+   "id": 46,
+   "question": "How much cash and cash equivalents did Apple have at the end of fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple had $35,934 million in cash and cash equivalents at the end of fiscal year 2025.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.7
+  },
+  {
+   "id": 47,
+   "question": "What was Apple's shareholders' equity at the end of fiscal 2025, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's total shareholders' equity at the end of fiscal year 2025 was $73.7 billion (or $73,733 million), as reported in both the consolidated statements of shareholders' equity and the balance sheet.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.4
+  },
+  {
+   "id": 48,
+   "question": "How much cash did Apple's operating activities provide in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's operating activities provided $111.48 billion in cash during fiscal year 2025.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.3
+  },
+  {
+   "id": 49,
+   "question": "What was Apple's income tax expense or benefit in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's provision for income taxes (income tax expense) in fiscal year 2025 was $20,719 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.0
+  },
+  {
+   "id": 50,
+   "question": "What were Apple's diluted earnings per share in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's diluted earnings per share in fiscal 2025 was $7.46, as reported in the annual report for fiscal year 2025 (Passages [1] and [3]).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.5
+  },
+  {
+   "id": 51,
+   "question": "What was Apple's total revenue in fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's total net sales (revenue) in fiscal year 2026 were $478,834 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.0
+  },
+  {
+   "id": 52,
+   "question": "What was Apple's net income or loss in fiscal 2026, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's net income for fiscal year 2026 was $132,175 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.3
+  },
+  {
+   "id": 53,
+   "question": "What were Apple's total assets at the end of fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's total assets at the end of fiscal year 2026 (September 26, 2026) were $404.5 billion, as reported in the balance sheet.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.7
+  },
+  {
+   "id": 54,
+   "question": "What was Apple's operating income in fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's operating income for fiscal year 2026 was $158,063 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.4
+  },
+  {
+   "id": 55,
+   "question": "What was Apple's total cost of sales in fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's total cost of sales in fiscal year 2026 was $245,232 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.1
+  },
+  {
+   "id": 56,
+   "question": "How much cash and cash equivalents did Apple have at the end of fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple had $36,305 million in cash and cash equivalents at the end of fiscal year 2026.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.6
+  },
+  {
+   "id": 57,
+   "question": "What was Apple's shareholders' equity at the end of fiscal 2026, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's total shareholders' equity at the end of fiscal year 2026 was $112,093 million (Passage [1] and Passage [2]).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.6
+  },
+  {
+   "id": 58,
+   "question": "How much cash did Apple's operating activities provide in fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's operating activities provided $145.1 billion in cash during fiscal year 2026.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.8
+  },
+  {
+   "id": 59,
+   "question": "What was Apple's income tax expense or benefit in fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's provision for income taxes (income tax expense) in fiscal year 2026 was $27.062 billion.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 2.9
+  },
+  {
+   "id": 60,
+   "question": "What were Apple's diluted earnings per share in fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's diluted earnings per share in fiscal 2026 was $8.98.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.7
+  },
+  {
+   "id": 61,
+   "question": "What was ConocoPhillips's net income or loss in fiscal 2020, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Based on the Consolidated Statement of Comprehensive Income (Passage [3]), the comprehensive income attributable to ConocoPhillips for fiscal year 2020 was $7,935 million. However, the specific line item for \"Net Income Attributable to ConocoPhillips\" without noncontrolling interests is not explicitly stated in a single figure; Passage [1] notes that net income (loss) attributable to ConocoPhillips decreased by $9.9 billion in 2020 but does not provide the absolute value directly, while Passage [5] shows \"Net Income (Loss) Attributable to ConocoPhillips Per Share\" of $6.43 basic and average shares outstanding of 1,078,030 thousand, which calculates to approximately $6.92 billion. The most precise figure from the passages is that net income attributable to noncontrolling interests was subtracted to arrive at the final amount in Passage [5], but the exact standalone number for ConocoPhillips without noncontrolling interests is not explicitly given as a single total in the provided text snippets, though it can be inferred.",
+   "grade": "wrong",
+   "passage_found": false,
+   "seconds": 11.2
+  },
+  {
+   "id": 62,
+   "question": "What were ConocoPhillips's total assets at the end of fiscal 2020?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Based on Passage [3], ConocoPhillips's consolidated total assets at the end of fiscal year 2020 were $62,618 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 6.4
+  },
+  {
+   "id": 63,
+   "question": "How much cash and cash equivalents did ConocoPhillips have at the end of fiscal 2020?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips had $3.0 billion in cash and cash equivalents at the end of fiscal 2020, as stated in multiple passages including [1], [6], and [7].",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 6.1
+  },
+  {
+   "id": 64,
+   "question": "What was ConocoPhillips's shareholders' equity at the end of fiscal 2020, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips's total Common Stockholders' Equity at the end of fiscal year 2020 was $34,981 million.",
+   "grade": "wrong",
+   "passage_found": false,
+   "seconds": 6.1
+  },
+  {
+   "id": 65,
+   "question": "How much cash did ConocoPhillips's operating activities provide in fiscal 2020?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips's operating activities provided $4.8 billion (or $4,802 million) in cash during fiscal year 2020.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.3
+  },
+  {
+   "id": 66,
+   "question": "What was ConocoPhillips's income tax expense or benefit in fiscal 2020?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Based on the provided passages, ConocoPhillips reported a consolidated income tax provision (benefit) of $(76) million for fiscal year 2020. This is found in Passage [4], which shows \"Income Tax Provision (Benefit)\" as \"(256)\" for 2019 and \"472\" for 2018, but the value for 2020 appears to be missing or misaligned in the table layout; however, looking at the consolidated income tax provision line, it shows \"(76)\" for 2020.\n\nWait — let me re-examine Passage [4] more carefully:\n\nThe table in Passage [4] lists:\n- Income Tax Provision (Benefit): (256) for 2019, 472 for 2018 → but then shows \"(378)\" and \"474\" — this seems misaligned.\n\nActually, looking again at the structure of Passage [4], it appears to list multiple years. The line “Consolidated income tax provision (benefit)” shows values: (76), (103) — but without clear year labels in the text.\n\nGiven the ambiguity and",
+   "grade": "wrong",
+   "passage_found": true,
+   "seconds": 11.9
+  },
+  {
+   "id": 67,
+   "question": "What was ConocoPhillips's net income or loss in fiscal 2021, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips's net income attributable to the company in fiscal 2021 was $8,079 million, as shown in multiple passages including the Consolidated Statement of Comprehensive Income and the Summarized Income Statement Data.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 6.9
+  },
+  {
+   "id": 68,
+   "question": "What were ConocoPhillips's total assets at the end of fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips had total assets of about $91 billion as of December 31, 2021.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 7.2
+  },
+  {
+   "id": 69,
+   "question": "How much cash and cash equivalents did ConocoPhillips have at the end of fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips had $5.0 billion in cash and cash equivalents at December 31, 2021.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 6.2
+  },
+  {
+   "id": 70,
+   "question": "How much cash did ConocoPhillips's operating activities provide in fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips's operating activities provided $17 billion in net cash during fiscal year 2021, as stated in the Management's Discussion and Analysis section. This is further confirmed by the Financial Indicators table showing net cash provided by operating activities at $16,996 million for 2021.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 7.0
+  },
+  {
+   "id": 71,
+   "question": "What was ConocoPhillips's income tax expense or benefit in fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips reported an income tax provision (benefit) of $4,633 million for the year ended December 31, 2021. This is found in both the consolidated financial statements and Note 17—Income Taxes.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 7.5
+  },
+  {
+   "id": 72,
+   "question": "What were ConocoPhillips's diluted earnings per share in fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips's diluted earnings per share in fiscal 2021 was $6.07, as reported in the consolidated financial statements for the year ended December 31, 2021.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 7.4
+  },
+  {
+   "id": 73,
+   "question": "What was ConocoPhillips's net income or loss in fiscal 2022, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips's net income attributable to the company (excluding noncontrolling interests) for fiscal year 2022 was $18,680 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.1
+  },
+  {
+   "id": 74,
+   "question": "What were ConocoPhillips's total assets at the end of fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips's total assets at the end of fiscal 2022 were $93,829 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.2
+  },
+  {
+   "id": 75,
+   "question": "How much cash and cash equivalents did ConocoPhillips have at the end of fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips had $6.5 billion in cash and cash equivalents at the end of fiscal year 2022, as reported on its consolidated balance sheet.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.1
+  },
+  {
+   "id": 76,
+   "question": "How much cash did ConocoPhillips's operating activities provide in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips's operating activities provided $28.3 billion (or $28,314 million) of net cash in fiscal 2022.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.8
+  },
+  {
+   "id": 77,
+   "question": "What was ConocoPhillips's income tax expense or benefit in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips reported a total income tax provision of $9,548 million for fiscal year 2022.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 2.5
+  },
+  {
+   "id": 78,
+   "question": "What were ConocoPhillips's diluted earnings per share in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips's diluted earnings per share for fiscal year 2022 was $14.57, as reported in the annual report. This figure is derived from net income attributable to ConocoPhillips of $18,620 million divided by an average of 1,278 million diluted shares outstanding.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.7
+  },
+  {
+   "id": 79,
+   "question": "What was ConocoPhillips's net income or loss in fiscal 2023, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips reported a consolidated net income of $10,957 million for the year ended December 31, 2023. The passages do not provide information regarding noncontrolling interests to adjust this figure.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.8
+  },
+  {
+   "id": 80,
+   "question": "What were ConocoPhillips's total assets at the end of fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips's total consolidated assets at the end of fiscal year 2023 were $95.9 billion (Passage [1]).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.3
+  },
+  {
+   "id": 81,
+   "question": "How much cash and cash equivalents did ConocoPhillips have at the end of fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips had $5,635 million in cash and cash equivalents at the end of fiscal year 2023.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.1
+  },
+  {
+   "id": 82,
+   "question": "What was ConocoPhillips's shareholders' equity at the end of fiscal 2023, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips's total shareholders' equity at December 31, 2023, was $49.279 billion, as shown in the consolidated balance sheet (Passage [4]). The report does not separately disclose noncontrolling interests for this period; therefore, the reported total equity is assumed to represent shareholders' equity without noncontrolling interests.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.9
+  },
+  {
+   "id": 83,
+   "question": "How much cash did ConocoPhillips's operating activities provide in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips's operating activities provided approximately $20.0 billion (or $19,965 million) in cash during fiscal year 2023.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.9
+  },
+  {
+   "id": 84,
+   "question": "What was ConocoPhillips's income tax expense or benefit in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips reported a total consolidated income tax provision of $5,331 million for fiscal year 2023.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 2.7
+  },
+  {
+   "id": 85,
+   "question": "What were ConocoPhillips's diluted earnings per share in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips reported a diluted earnings per share of $9.06 for the year ended December 31, 2023.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.1
+  },
+  {
+   "id": 86,
+   "question": "What was ConocoPhillips's net income or loss in fiscal 2024, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips reported a net income of $9,245 million for fiscal year 2024.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 2.8
+  },
+  {
+   "id": 87,
+   "question": "What were ConocoPhillips's total assets at the end of fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips's total assets at the end of fiscal 2024 were $122,780 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 2.9
+  },
+  {
+   "id": 88,
+   "question": "How much cash and cash equivalents did ConocoPhillips have at the end of fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips had $5,607 million in cash and cash equivalents at the end of fiscal year 2024.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.1
+  },
+  {
+   "id": 89,
+   "question": "What was ConocoPhillips's shareholders' equity at the end of fiscal 2024, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips's total shareholders' equity at December 31, 2024, was $64.8 billion (comprising par value of $23 million, capital in excess of par of $77.5 billion, treasury stock of $(71.2) billion, accumulated other comprehensive income of $(6.5) billion, and retained earnings of $64.9 billion).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.1
+  },
+  {
+   "id": 90,
+   "question": "How much cash did ConocoPhillips's operating activities provide in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips's operating activities provided $20.1 billion in cash during fiscal year 2024, as reported in the annual report for that period. This figure is consistent across multiple sections of the document, including the Management's Discussion and Analysis and the Consolidated Statement of Cash Flows.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.8
+  },
+  {
+   "id": 91,
+   "question": "What was ConocoPhillips's income tax expense or benefit in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips reported a total income tax provision of $4,427 million for fiscal year 2024.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 2.7
+  },
+  {
+   "id": 92,
+   "question": "What were ConocoPhillips's diluted earnings per share in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips's diluted earnings per share for fiscal year 2024 was $7.81.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.2
+  },
+  {
+   "id": 93,
+   "question": "What was ConocoPhillips's net income or loss in fiscal 2025, without noncontrolling interests?",
+   "answerable": true,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "refused, but there is an answer",
+   "passage_found": true,
+   "seconds": 3.2
+  },
+  {
+   "id": 94,
+   "question": "What were ConocoPhillips's total assets at the end of fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips's total consolidated assets at the end of fiscal year 2025 were $121,939 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.1
+  },
+  {
+   "id": 95,
+   "question": "How much cash and cash equivalents did ConocoPhillips have at the end of fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips had $6,497 million in cash and cash equivalents at the end of fiscal year 2025.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.1
+  },
+  {
+   "id": 96,
+   "question": "What was ConocoPhillips's shareholders' equity at the end of fiscal 2025, without noncontrolling interests?",
+   "answerable": true,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "refused, but there is an answer",
+   "passage_found": false,
+   "seconds": 3.1
+  },
+  {
+   "id": 97,
+   "question": "How much cash did ConocoPhillips's operating activities provide in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips's operating activities provided $19.8 billion (or $19,796 million) of net cash in fiscal 2025.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.3
+  },
+  {
+   "id": 98,
+   "question": "What was ConocoPhillips's income tax expense or benefit in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips reported a total income tax provision of $4,668 million for fiscal year 2025.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 2.8
+  },
+  {
+   "id": 99,
+   "question": "What were ConocoPhillips's diluted earnings per share in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips's diluted earnings per share for fiscal year 2025 was $6.35, as reported in the annual report.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.2
+  },
+  {
+   "id": 100,
+   "question": "What was FedEx's total revenue in fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's total consolidated revenue for fiscal year 2021 was $83,959 million, as reported in the summary operating results table.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.6
+  },
+  {
+   "id": 101,
+   "question": "What was FedEx's net income or loss in fiscal 2021, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx reported a net income of $5,231 million for fiscal year 2021.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.5
+  },
+  {
+   "id": 102,
+   "question": "What were FedEx's total assets at the end of fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's total assets at the end of fiscal year 2021 (May 31, 2021) were $82,777 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 2.9
+  },
+  {
+   "id": 103,
+   "question": "What was FedEx's operating income in fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's consolidated operating income for fiscal year 2021 was $5,857 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.1
+  },
+  {
+   "id": 104,
+   "question": "How much cash and cash equivalents did FedEx have at the end of fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx had $7.1 billion in cash and cash equivalents at the end of fiscal year 2021, as reported in multiple passages including the financial statements and management's discussion and analysis sections.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.5
+  },
+  {
+   "id": 105,
+   "question": "What was FedEx's shareholders' equity at the end of fiscal 2021, without noncontrolling interests?",
+   "answerable": true,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "refused, but there is an answer",
+   "passage_found": false,
+   "seconds": 2.3
+  },
+  {
+   "id": 106,
+   "question": "How much cash did FedEx's operating activities provide in fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's operating activities provided $10.1 billion in cash during fiscal year 2021.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.1
+  },
+  {
+   "id": 107,
+   "question": "What was FedEx's income tax expense or benefit in fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's total provision for income taxes in fiscal year 2021 was $1,443 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.3
+  },
+  {
+   "id": 108,
+   "question": "What were FedEx's diluted earnings per share in fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's diluted earnings per share for fiscal year 2021 was $19.45.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.3
+  },
+  {
+   "id": 109,
+   "question": "What was FedEx's total revenue in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's total consolidated revenue for fiscal year 2022 was $93,512 million (Passages [6] and [8]).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.8
+  },
+  {
+   "id": 110,
+   "question": "What was FedEx's net income or loss in fiscal 2022, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx reported a net income of $3,826 million for the fiscal year ended May 31, 2022.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.6
+  },
+  {
+   "id": 111,
+   "question": "What were FedEx's total assets at the end of fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's total assets at the end of fiscal year 2022 (May 31, 2022) were $85,994 million, as reported in the Financial Statements and Notes. This figure is also consistent with the summarized balance sheet information provided in other sections of the annual report.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.8
+  },
+  {
+   "id": 112,
+   "question": "What was FedEx's operating income in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's consolidated operating income for fiscal year 2022 was $6,245 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.6
+  },
+  {
+   "id": 113,
+   "question": "How much cash and cash equivalents did FedEx have at the end of fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx had $6.9 billion (specifically $6,897 million) in cash and cash equivalents at the end of fiscal year 2022.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.5
+  },
+  {
+   "id": 114,
+   "question": "What was FedEx's shareholders' equity at the end of fiscal 2022, without noncontrolling interests?",
+   "answerable": true,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "refused, but there is an answer",
+   "passage_found": false,
+   "seconds": 2.3
+  },
+  {
+   "id": 115,
+   "question": "How much cash did FedEx's operating activities provide in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's operating activities provided $9.8 billion in cash during fiscal year 2022.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.9
+  },
+  {
+   "id": 116,
+   "question": "What was FedEx's income tax expense or benefit in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's total provision for income taxes for fiscal year 2022 was $1,070 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.0
+  },
+  {
+   "id": 117,
+   "question": "What were FedEx's diluted earnings per share in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's diluted earnings per share for fiscal year 2022 was $14.33, as reported in the annual report.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.4
+  },
+  {
+   "id": 118,
+   "question": "What was FedEx's total revenue in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's total consolidated revenue for fiscal year 2023 was $90,155 million, as reported in the Management's Discussion and Analysis section.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 2.9
+  },
+  {
+   "id": 119,
+   "question": "What was FedEx's net income or loss in fiscal 2023, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx reported a net income of $3,972 million for fiscal year 2023.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.7
+  },
+  {
+   "id": 120,
+   "question": "What were FedEx's total assets at the end of fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's total assets at the end of fiscal year 2023 (May 31, 2023) were $89,947 million, as shown in the summarized balance sheet information.",
+   "grade": "wrong",
+   "passage_found": true,
+   "seconds": 3.1
+  },
+  {
+   "id": 121,
+   "question": "What was FedEx's operating income in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's consolidated operating income for fiscal year 2023 was $4,912 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.9
+  },
+  {
+   "id": 122,
+   "question": "How much cash and cash equivalents did FedEx have at the end of fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx had $6.9 billion in cash and cash equivalents at the end of fiscal year 2023, with a more precise figure of $6,856 million reported in the financial statements.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.6
+  },
+  {
+   "id": 123,
+   "question": "What was FedEx's shareholders' equity at the end of fiscal 2023, without noncontrolling interests?",
+   "answerable": true,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "refused, but there is an answer",
+   "passage_found": false,
+   "seconds": 2.3
+  },
+  {
+   "id": 124,
+   "question": "How much cash did FedEx's operating activities provide in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's operating activities provided $8,848 million in cash during fiscal year 2023.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.8
+  },
+  {
+   "id": 125,
+   "question": "What was FedEx's income tax expense or benefit in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's provision for income taxes (income tax expense) for fiscal year 2023 was $1,391 million, resulting in an effective tax rate of 25.9%. This included a $46 million tax expense related to the revaluation of certain foreign tax assets and lower earnings in non-U.S. jurisdictions.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.9
+  },
+  {
+   "id": 126,
+   "question": "What were FedEx's diluted earnings per share in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's diluted earnings per share in fiscal 2023 was $15.48, calculated from net earnings allocable to common shares of $3,966 million and weighted-average diluted shares of 256 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.2
+  },
+  {
+   "id": 127,
+   "question": "What was FedEx's total revenue in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's total consolidated revenue for fiscal year 2024 was $87,693 million (approximately $87.7 billion).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.0
+  },
+  {
+   "id": 128,
+   "question": "What was FedEx's net income or loss in fiscal 2024, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx reported a net income of $4,331 million for the fiscal year ended May 31, 2024.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 2.8
+  },
+  {
+   "id": 129,
+   "question": "What were FedEx's total assets at the end of fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's total assets at the end of fiscal year 2024 were $87,007 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.2
+  },
+  {
+   "id": 130,
+   "question": "What was FedEx's operating income in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's consolidated operating income in fiscal year 2024 was $5,559 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.4
+  },
+  {
+   "id": 131,
+   "question": "How much cash and cash equivalents did FedEx have at the end of fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx had $6.5 billion in cash and cash equivalents at May 31, 2024, as reported in both the Management's Discussion and Analysis and the Financial Statements sections of its annual report for fiscal year 2024.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.6
+  },
+  {
+   "id": 132,
+   "question": "What was FedEx's shareholders' equity at the end of fiscal 2024, without noncontrolling interests?",
+   "answerable": true,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "refused, but there is an answer",
+   "passage_found": false,
+   "seconds": 2.7
+  },
+  {
+   "id": 133,
+   "question": "How much cash did FedEx's operating activities provide in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's operating activities provided $8,312 million of cash in fiscal year 2024.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.6
+  },
+  {
+   "id": 134,
+   "question": "What was FedEx's income tax expense or benefit in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's total provision for income taxes was $1,505 million in fiscal year 2024.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.5
+  },
+  {
+   "id": 135,
+   "question": "What were FedEx's diluted earnings per share in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's diluted earnings per share for fiscal year 2024 was $17.21.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.6
+  },
+  {
+   "id": 136,
+   "question": "What was FedEx's total revenue in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's total consolidated revenue for fiscal year 2025 was $87,926 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.3
+  },
+  {
+   "id": 137,
+   "question": "What was FedEx's net income or loss in fiscal 2025, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx reported a net income of $4,092 million for fiscal year 2025.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.1
+  },
+  {
+   "id": 138,
+   "question": "What were FedEx's total assets at the end of fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's total assets at the end of fiscal 2025 (May 31, 2025) were $87,627 million, as reported in the consolidated financial statements. This figure is also consistent with the sum of segment assets ($74,154 + $12,899 + $574 = $87,627 million).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.7
+  },
+  {
+   "id": 139,
+   "question": "What was FedEx's operating income in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's consolidated operating income in fiscal year 2025 was $5,217 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.5
+  },
+  {
+   "id": 140,
+   "question": "How much cash and cash equivalents did FedEx have at the end of fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx had $5.5 billion in cash and cash equivalents at the end of fiscal year 2025 (May 31, 2025).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.9
+  },
+  {
+   "id": 141,
+   "question": "What was FedEx's shareholders' equity at the end of fiscal 2025, without noncontrolling interests?",
+   "answerable": true,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "refused, but there is an answer",
+   "passage_found": false,
+   "seconds": 2.9
+  },
+  {
+   "id": 142,
+   "question": "How much cash did FedEx's operating activities provide in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's operating activities provided $7,036 million in cash during fiscal year 2025.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.7
+  },
+  {
+   "id": 143,
+   "question": "What was FedEx's income tax expense or benefit in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx recorded a total provision for income taxes of $1,349 million in fiscal year 2025. This included an income tax benefit of $66 million from the write-off of U.S. deferred tax balances due to corporate structuring transactions and a net income tax benefit of $46 million arising primarily from changes in our corporate legal entity structure and revisions of prior year estimates for actual tax return results.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.3
+  },
+  {
+   "id": 144,
+   "question": "What were FedEx's diluted earnings per share in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's diluted earnings per share in fiscal 2025 was $16.81, calculated from net earnings allocable to common shares of $4,087 million and weighted-average diluted shares of 243 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.2
+  },
+  {
+   "id": 145,
+   "question": "What was FedEx's total revenue in fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's total consolidated revenue in fiscal year 2026 was $94,720 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.5
+  },
+  {
+   "id": 146,
+   "question": "What was FedEx's net income or loss in fiscal 2026, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx reported a net income of $4,433 million for fiscal year 2026.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.1
+  },
+  {
+   "id": 147,
+   "question": "What were FedEx's total assets at the end of fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's total assets at the end of fiscal 2026 (May 31, 2026) were $98,937 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.5
+  },
+  {
+   "id": 148,
+   "question": "What was FedEx's operating income in fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's consolidated operating income in fiscal year 2026 was $5,463 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 2.9
+  },
+  {
+   "id": 149,
+   "question": "How much cash and cash equivalents did FedEx have at the end of fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx had $13.3 billion in cash and cash equivalents at the end of fiscal year 2026 (May 31, 2026).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.4
+  },
+  {
+   "id": 150,
+   "question": "What was FedEx's shareholders' equity at the end of fiscal 2026, without noncontrolling interests?",
+   "answerable": true,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "refused, but there is an answer",
+   "passage_found": false,
+   "seconds": 3.0
+  },
+  {
+   "id": 151,
+   "question": "How much cash did FedEx's operating activities provide in fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's operating activities provided $8,925 million (approximately $8.9 billion) of cash in fiscal year 2026.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.6
+  },
+  {
+   "id": 152,
+   "question": "What was FedEx's income tax expense or benefit in fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's provision for income taxes (income tax expense) in fiscal year 2026 was $1,360 million, resulting in a net income of $4,433 million. The effective tax rate was 23.5% for the year ended May 31, 2026.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.9
+  },
+  {
+   "id": 153,
+   "question": "What were FedEx's diluted earnings per share in fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's diluted earnings per share for fiscal year 2026 was $18.55, as reported in the annual report.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.6
+  },
+  {
+   "id": 154,
+   "question": "What was IBM's total revenue in fiscal 2020?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's total consolidated revenue for fiscal year 2020 was $73,620 million ($73.6 billion).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.4
+  },
+  {
+   "id": 155,
+   "question": "What was IBM's net income or loss in fiscal 2020, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's net income for fiscal year 2020 was $5,590 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.5
+  },
+  {
+   "id": 156,
+   "question": "What were IBM's total assets at the end of fiscal 2020?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's total consolidated assets at December 31, 2020 were $155,971 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.1
+  },
+  {
+   "id": 157,
+   "question": "How much cash and cash equivalents did IBM have at the end of fiscal 2020?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "At December 31, 2020, IBM had $13.2 billion in cash and cash equivalents, as reported in its consolidated balance sheet (Passage [6]). Additionally, when including restricted cash ($463 million) and short-term marketable securities ($600 million), the total liquidity position was approximately $14.3 billion (Passages [2] and [4]).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 6.4
+  },
+  {
+   "id": 158,
+   "question": "What was IBM's shareholders' equity at the end of fiscal 2020, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's total stockholders' equity at the end of fiscal year 2020 was $20,597 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.9
+  },
+  {
+   "id": 159,
+   "question": "How much cash did IBM's operating activities provide in fiscal 2020?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's operating activities provided $18.2 billion in net cash during fiscal year 2020.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.0
+  },
+  {
+   "id": 160,
+   "question": "What was IBM's income tax expense or benefit in fiscal 2020?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM recorded a net benefit from income taxes of $864 million for continuing operations and a total provision for/(benefit from) income taxes of $(864) million, as shown in the consolidated financial statements. Additionally, there was a separate provision for social security, real estate, personal property, and other taxes of $3,199 million included in net income.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.2
+  },
+  {
+   "id": 161,
+   "question": "What were IBM's diluted earnings per share in fiscal 2020?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's diluted earnings per share from continuing operations for fiscal year 2020 was $6.13, while the operating (non-GAAP) basis was $8.67.",
+   "grade": "wrong",
+   "passage_found": true,
+   "seconds": 4.2
+  },
+  {
+   "id": 162,
+   "question": "What was IBM's total revenue in fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's total revenue for fiscal year 2021 was $57,350 million ($57.4 billion).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.0
+  },
+  {
+   "id": 163,
+   "question": "What was IBM's net income or loss in fiscal 2021, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's net income for fiscal year 2021 was $5,743 million, as reported in the Consolidated Statement of Equity.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.7
+  },
+  {
+   "id": 164,
+   "question": "What were IBM's total assets at the end of fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's total consolidated assets at the end of fiscal year 2021 were $132,001 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.2
+  },
+  {
+   "id": 165,
+   "question": "How much cash and cash equivalents did IBM have at the end of fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM had $7.6 billion in cash, cash equivalents, restricted cash, and marketable securities as of December 31, 2021, with $6.65 billion specifically classified as cash and cash equivalents on the balance sheet.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.6
+  },
+  {
+   "id": 166,
+   "question": "What was IBM's shareholders' equity at the end of fiscal 2021, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's total stockholders' equity at December 31, 2021, was $18,901 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.6
+  },
+  {
+   "id": 167,
+   "question": "How much cash did IBM's operating activities provide in fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's operating activities provided $12.8 billion in cash during fiscal year 2021, as reported on a consolidated basis. This figure is consistent across multiple sections of the annual report, including the Management's Discussion and Analysis and the Consolidated Statement of Cash Flows.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.6
+  },
+  {
+   "id": 168,
+   "question": "What was IBM's income tax expense or benefit in fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM recognized a total continuing operations provision for/(benefit from) income taxes of $124 million and a discontinued operations provision for/(benefit from) income taxes of $714 million in fiscal year 2021, resulting in a total tax expense included in net income of $4,065 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.2
+  },
+  {
+   "id": 169,
+   "question": "What were IBM's diluted earnings per share in fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "In fiscal year 2021, IBM reported diluted earnings per share from continuing operations of $5.21 and total diluted earnings per share assuming dilution of $6.35.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.7
+  },
+  {
+   "id": 170,
+   "question": "What was IBM's total revenue in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's total revenue in fiscal year 2022 was $60,530 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 2.7
+  },
+  {
+   "id": 171,
+   "question": "What was IBM's net income or loss in fiscal 2022, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's net income for fiscal 2022 was $1,639 million, as shown in the Consolidated Statement of Equity.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.0
+  },
+  {
+   "id": 172,
+   "question": "What were IBM's total assets at the end of fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's total assets at the end of fiscal 2022 were $98,667 million, as shown in the Management System Segment View table.",
+   "grade": "wrong",
+   "passage_found": false,
+   "seconds": 3.0
+  },
+  {
+   "id": 173,
+   "question": "How much cash and cash equivalents did IBM have at the end of fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM had $8.8 billion in cash, cash equivalents, restricted cash, and short-term marketable securities at year-end 2022, with cash and cash equivalents specifically reported as $699 million in the financial position table.",
+   "grade": "wrong",
+   "passage_found": true,
+   "seconds": 4.7
+  },
+  {
+   "id": 174,
+   "question": "What was IBM's shareholders' equity at the end of fiscal 2022, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's total stockholders' equity at December 31, 2022, was $21,944 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.4
+  },
+  {
+   "id": 175,
+   "question": "How much cash did IBM's operating activities provide in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's operating activities provided $10,435 million (or $10.4 billion) in net cash during fiscal year 2022.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.4
+  },
+  {
+   "id": 176,
+   "question": "What was IBM's income tax expense or benefit in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's total provision for/(benefit from) income taxes in fiscal year 2022 was a benefit of approximately $503 million.",
+   "grade": "wrong",
+   "passage_found": true,
+   "seconds": 3.7
+  },
+  {
+   "id": 177,
+   "question": "What were IBM's diluted earnings per share in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's diluted earnings per share from continuing operations was $1.95 in fiscal year 2022, while the operating (non-GAAP) diluted earnings per share was $9.13.",
+   "grade": "wrong",
+   "passage_found": true,
+   "seconds": 4.9
+  },
+  {
+   "id": 178,
+   "question": "What was IBM's total revenue in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's total revenue in fiscal year 2023 was $61,860 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 2.5
+  },
+  {
+   "id": 179,
+   "question": "What was IBM's net income or loss in fiscal 2023, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's net income for fiscal year 2023 was $7,502 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.8
+  },
+  {
+   "id": 180,
+   "question": "What were IBM's total assets at the end of fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's total consolidated assets at December 31, 2023, were $135,241 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 2.6
+  },
+  {
+   "id": 181,
+   "question": "How much cash and cash equivalents did IBM have at the end of fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM had $13.5 billion in cash and cash equivalents (including restricted cash and marketable securities) at December 31, 2023, as reported across multiple passages.",
+   "grade": "wrong",
+   "passage_found": false,
+   "seconds": 3.7
+  },
+  {
+   "id": 182,
+   "question": "What was IBM's shareholders' equity at the end of fiscal 2023, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's total IBM stockholders' equity at December 31, 2023 was $22,533 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.6
+  },
+  {
+   "id": 183,
+   "question": "How much cash did IBM's operating activities provide in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's operating activities provided $13.9 billion in cash during fiscal year 2023, representing an increase of $3.5 billion compared to the prior year due to improvements in financing receivables and working capital efficiencies.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.4
+  },
+  {
+   "id": 184,
+   "question": "What was IBM's income tax expense or benefit in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's total provision for/(benefit from) income taxes in fiscal year 2023 was approximately $1.2 billion ($1,167 million), as shown in the reconciliation table (Passage [5]). Additionally, IBM recorded a separate provision of approximately $2.9 billion for social security, real estate, personal property and other taxes included in net income (Passage [1]), bringing total taxes included in net income to approximately $4.0 billion.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.0
+  },
+  {
+   "id": 185,
+   "question": "What were IBM's diluted earnings per share in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's diluted earnings per share from continuing operations was $8.15, while consolidated diluted earnings per share assuming dilution was $8.14 in fiscal year 2023.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.6
+  },
+  {
+   "id": 186,
+   "question": "What was IBM's total revenue in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's total revenue in fiscal year 2024 was $62,753 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 2.7
+  },
+  {
+   "id": 187,
+   "question": "What was IBM's net income or loss in fiscal 2024, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's net income for fiscal year 2024 was $6,023 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.2
+  },
+  {
+   "id": 188,
+   "question": "What were IBM's total assets at the end of fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's total consolidated assets at December 31, 2024, were $137.175 billion (Passage [5]), while total reportable segment assets for that period were $101.769 billion (Passages [1], [5]).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.5
+  },
+  {
+   "id": 189,
+   "question": "How much cash and cash equivalents did IBM have at the end of fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM had $5.6 billion in cash and cash equivalents at December 31, 2024, as reported in its Annual Report to Shareholders.",
+   "grade": "wrong",
+   "passage_found": true,
+   "seconds": 4.3
+  },
+  {
+   "id": 190,
+   "question": "What was IBM's shareholders' equity at the end of fiscal 2024, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's total IBM stockholders' equity at December 31, 2024, was $27,307 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.4
+  },
+  {
+   "id": 191,
+   "question": "How much cash did IBM's operating activities provide in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's operating activities provided $13.4 billion (or $13,445 million) in cash during fiscal year 2024.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.4
+  },
+  {
+   "id": 192,
+   "question": "What was IBM's income tax expense or benefit in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM recorded a total provision for/(benefit from) income taxes of approximately $(212) million (a benefit) in fiscal year 2024, as shown in the table in Passage [4]. Additionally, the company included a separate provision for social security, real estate, personal property and other taxes of approximately $2.9 billion in net income during 2024 (Passage [1]).",
+   "grade": "wrong",
+   "passage_found": true,
+   "seconds": 5.1
+  },
+  {
+   "id": 193,
+   "question": "What were IBM's diluted earnings per share in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's diluted earnings per share from continuing operations was $6.42 in fiscal year 2024, while the total consolidated diluted earnings per share assuming dilution was $6.43.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.4
+  },
+  {
+   "id": 194,
+   "question": "What was IBM's total revenue in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's total revenue for fiscal year 2025 was $67,535 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 2.7
+  },
+  {
+   "id": 195,
+   "question": "What was IBM's net income or loss in fiscal 2025, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's net income for fiscal year 2025, excluding noncontrolling interests, was $10,593 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.2
+  },
+  {
+   "id": 196,
+   "question": "What were IBM's total assets at the end of fiscal 2025?",
+   "answerable": true,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "refused, but there is an answer",
+   "passage_found": false,
+   "seconds": 2.0
+  },
+  {
+   "id": 197,
+   "question": "How much cash and cash equivalents did IBM have at the end of fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM had $13.6 billion in cash and cash equivalents at the end of fiscal year 2025, as reported in the Consolidated Balance Sheet ($13,587 million). This figure is also consistent with the net change in cash, cash equivalents, and restricted cash shown in the Statement of Cash Flows.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.4
+  },
+  {
+   "id": 198,
+   "question": "What was IBM's shareholders' equity at the end of fiscal 2025, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's total IBM stockholders' equity at December 31, 2025 was $32,648 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.4
+  },
+  {
+   "id": 199,
+   "question": "How much cash did IBM's operating activities provide in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's operating activities provided $13.2 billion (or $13,193 million) in net cash during fiscal year 2025.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.7
+  },
+  {
+   "id": 200,
+   "question": "What was IBM's income tax expense or benefit in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM recognized a net benefit of $135 million related to interest and penalties on income tax liabilities during fiscal year 2025, while the total provision for/(benefit from) income taxes was $(262) million.",
+   "grade": "wrong",
+   "passage_found": true,
+   "seconds": 4.4
+  },
+  {
+   "id": 201,
+   "question": "What were IBM's diluted earnings per share in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's diluted earnings per share from continuing operations was $11.14, and on an operating (non-GAAP) basis, it was $11.59 in fiscal year 2025.",
+   "grade": "wrong",
+   "passage_found": true,
+   "seconds": 4.5
+  },
+  {
+   "id": 202,
+   "question": "What was Walmart's total revenue in fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's total revenue in fiscal 2021 was $559,151 million (approximately $559.2 billion).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.6
+  },
+  {
+   "id": 203,
+   "question": "What was Walmart's net income or loss in fiscal 2021, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's consolidated net income attributable to Walmart for fiscal year 2021 was $13,510 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.8
+  },
+  {
+   "id": 204,
+   "question": "What were Walmart's total assets at the end of fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's total assets at the end of fiscal 2021 were $252,496 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.8
+  },
+  {
+   "id": 205,
+   "question": "What was Walmart's operating income in fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's consolidated operating income for fiscal year 2021 was $22,548 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.5
+  },
+  {
+   "id": 206,
+   "question": "What was Walmart's total cost of sales in fiscal 2021?",
+   "answerable": true,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "refused, but there is an answer",
+   "passage_found": false,
+   "seconds": 2.2
+  },
+  {
+   "id": 207,
+   "question": "How much cash and cash equivalents did Walmart have at the end of fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart had $17,788 million (or approximately $17.7 billion) in cash, cash equivalents, and restricted cash at the end of fiscal year 2021, as reported on page [1] of the annual report.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.0
+  },
+  {
+   "id": 208,
+   "question": "What was Walmart's shareholders' equity at the end of fiscal 2021, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's total shareholders' equity at the end of fiscal 2021 (January 31, 2021) was $87.5 billion, and Walmart's portion of that total was $80.9 billion.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.5
+  },
+  {
+   "id": 209,
+   "question": "How much cash did Walmart's operating activities provide in fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's operating activities provided $36.1 billion (or $36,074 million) of net cash in fiscal 2021.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.9
+  },
+  {
+   "id": 210,
+   "question": "What was Walmart's income tax expense or benefit in fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's total provision for income taxes (income tax expense) in fiscal 2021 was $6,858 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.3
+  },
+  {
+   "id": 211,
+   "question": "What were Walmart's diluted earnings per share in fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's diluted earnings per share for fiscal 2021 was $4.75.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.0
+  },
+  {
+   "id": 212,
+   "question": "What was Walmart's total revenue in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's total revenue in fiscal 2022 was $572,754 million (or approximately $572.8 billion).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.6
+  },
+  {
+   "id": 213,
+   "question": "What was Walmart's net income or loss in fiscal 2022, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's consolidated net income attributable to Walmart (without noncontrolling interests) for fiscal year 2022 was $13,673 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.2
+  },
+  {
+   "id": 214,
+   "question": "What were Walmart's total assets at the end of fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's total assets at the end of fiscal 2022 were $244,860 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.3
+  },
+  {
+   "id": 215,
+   "question": "What was Walmart's operating income in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's consolidated operating income for fiscal year 2022 was $25,942 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.8
+  },
+  {
+   "id": 216,
+   "question": "What was Walmart's total cost of sales in fiscal 2022?",
+   "answerable": true,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "refused, but there is an answer",
+   "passage_found": false,
+   "seconds": 2.1
+  },
+  {
+   "id": 217,
+   "question": "How much cash and cash equivalents did Walmart have at the end of fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart had $14.8 billion in cash and cash equivalents as of January 31, 2022 (Passage [2]).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.6
+  },
+  {
+   "id": 218,
+   "question": "What was Walmart's shareholders' equity at the end of fiscal 2022, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's total shareholders' equity at the end of fiscal 2022 (January 31, 2022) was $83.3 billion, as shown in the Consolidated Statements of Shareholders' Equity table. This figure excludes noncontrolling interests, which were reported separately at $8.6 billion for a total combined equity of $91.9 billion.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 6.3
+  },
+  {
+   "id": 219,
+   "question": "How much cash did Walmart's operating activities provide in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's operating activities provided $24.2 billion (or $24,181 million) of net cash in fiscal 2022.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.3
+  },
+  {
+   "id": 220,
+   "question": "What was Walmart's income tax expense or benefit in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's total provision for income taxes (income tax expense) in fiscal 2022 was $4,756 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.4
+  },
+  {
+   "id": 221,
+   "question": "What were Walmart's diluted earnings per share in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's diluted earnings per share for fiscal 2022 was $4.87.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.6
+  },
+  {
+   "id": 222,
+   "question": "What was Walmart's total revenue in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's total revenue for fiscal year 2023 was $611,289 million (approximately $611.3 billion).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.5
+  },
+  {
+   "id": 223,
+   "question": "What was Walmart's net income or loss in fiscal 2023, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's consolidated net income attributable to Walmart (without noncontrolling interests) for fiscal year 2023 was $11,680 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.9
+  },
+  {
+   "id": 224,
+   "question": "What were Walmart's total assets at the end of fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's total assets at the end of fiscal 2023 were $243.2 billion.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.6
+  },
+  {
+   "id": 225,
+   "question": "What was Walmart's operating income in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's consolidated operating income for fiscal year 2023 was $20,428 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.8
+  },
+  {
+   "id": 226,
+   "question": "What was Walmart's total cost of sales in fiscal 2023?",
+   "answerable": true,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "refused, but there is an answer",
+   "passage_found": false,
+   "seconds": 2.0
+  },
+  {
+   "id": 227,
+   "question": "How much cash and cash equivalents did Walmart have at the end of fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart had $8.6 billion in cash and cash equivalents as of January 31, 2023 (Passage [1]).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.1
+  },
+  {
+   "id": 228,
+   "question": "What was Walmart's shareholders' equity at the end of fiscal 2023, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's total shareholders' equity (excluding noncontrolling interest) at the end of fiscal 2023 was $76,693 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.3
+  },
+  {
+   "id": 229,
+   "question": "How much cash did Walmart's operating activities provide in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's operating activities provided $28.8 billion (or $28,841 million) of net cash in fiscal 2023.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.8
+  },
+  {
+   "id": 230,
+   "question": "What was Walmart's income tax expense or benefit in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's total provision for income taxes (income tax expense) in fiscal 2023 was $5.7 billion.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.5
+  },
+  {
+   "id": 231,
+   "question": "What were Walmart's diluted earnings per share in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's diluted earnings per share for fiscal 2023 was $4.27.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.2
+  },
+  {
+   "id": 232,
+   "question": "What was Walmart's total revenue in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's total revenue for fiscal 2024 was $648,125 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 2.8
+  },
+  {
+   "id": 233,
+   "question": "What was Walmart's net income or loss in fiscal 2024, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's consolidated net income attributable to Walmart (excluding noncontrolling interests) for fiscal year 2024 was $15,511 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.9
+  },
+  {
+   "id": 234,
+   "question": "What were Walmart's total assets at the end of fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's total assets at the end of fiscal 2024 were $252,399 million (approximately $252.4 billion).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.0
+  },
+  {
+   "id": 235,
+   "question": "What was Walmart's operating income in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's consolidated operating income for fiscal year 2024 was $27,012 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.3
+  },
+  {
+   "id": 236,
+   "question": "What was Walmart's total cost of sales in fiscal 2024?",
+   "answerable": true,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "refused, but there is an answer",
+   "passage_found": false,
+   "seconds": 2.2
+  },
+  {
+   "id": 237,
+   "question": "How much cash and cash equivalents did Walmart have at the end of fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart had $9.9 billion in cash and cash equivalents as of January 31, 2024 (Passages [1], [2]).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.2
+  },
+  {
+   "id": 238,
+   "question": "What was Walmart's shareholders' equity at the end of fiscal 2024, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's total shareholders' equity (excluding noncontrolling interest) at the end of fiscal 2024 was $83,861 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.0
+  },
+  {
+   "id": 239,
+   "question": "How much cash did Walmart's operating activities provide in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's operating activities provided $35.7 billion (or $35,726 million) of net cash in fiscal 2024.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.6
+  },
+  {
+   "id": 240,
+   "question": "What was Walmart's income tax expense or benefit in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's total provision for income taxes (income tax expense) in fiscal 2024 was $5,578 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.2
+  },
+  {
+   "id": 241,
+   "question": "What were Walmart's diluted earnings per share in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's diluted earnings per share for fiscal 2024 was $1.91, as reported in the annual report (Passages [1], [2], and [3]).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.5
+  },
+  {
+   "id": 242,
+   "question": "What was Walmart's total revenue in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's total revenue in fiscal 2025 was $680.985 billion (or $680,985 million), as reported in the Consolidated Statements of Income and Management's Discussion and Analysis sections.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.8
+  },
+  {
+   "id": 243,
+   "question": "What was Walmart's net income or loss in fiscal 2025, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's consolidated net income attributable to Walmart (without noncontrolling interests) for fiscal year 2025 was $19,436 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.4
+  },
+  {
+   "id": 244,
+   "question": "What were Walmart's total assets at the end of fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's total assets at the end of fiscal 2025 were $260,823 million, as reported in both the Consolidated Balance Sheets and segment data.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.6
+  },
+  {
+   "id": 245,
+   "question": "What was Walmart's operating income in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's operating income for fiscal year 2025 was $29,348 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.5
+  },
+  {
+   "id": 246,
+   "question": "What was Walmart's total cost of sales in fiscal 2025?",
+   "answerable": true,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "refused, but there is an answer",
+   "passage_found": false,
+   "seconds": 2.5
+  },
+  {
+   "id": 247,
+   "question": "How much cash and cash equivalents did Walmart have at the end of fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart had $9.0 billion in cash and cash equivalents as of January 31, 2025 (Passage [2]) or approximately $9,037 million per the balance sheet (Passage [6]).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.9
+  },
+  {
+   "id": 248,
+   "question": "What was Walmart's shareholders' equity at the end of fiscal 2025, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's total shareholders' equity (excluding noncontrolling interests) at the end of fiscal 2025 was $91.0 billion, as shown in the Consolidated Balance Sheet and the Consolidated Statements of Shareholders' Equity.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.5
+  },
+  {
+   "id": 249,
+   "question": "How much cash did Walmart's operating activities provide in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's operating activities provided $36.4 billion (or $36,443 million) of net cash in fiscal 2025.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.8
+  },
+  {
+   "id": 250,
+   "question": "What was Walmart's income tax expense or benefit in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's total provision for income taxes (income tax expense) in fiscal 2025 was $6,152 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.2
+  },
+  {
+   "id": 251,
+   "question": "What were Walmart's diluted earnings per share in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's diluted earnings per share for fiscal 2025 was $2.41.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.2
+  },
+  {
+   "id": 252,
+   "question": "What was Walmart's total revenue in fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's total revenue in fiscal 2026 was $713.2 billion (or $713,163 million), as reported in the Consolidated Statements of Income and Management's Discussion and Analysis sections.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.6
+  },
+  {
+   "id": 253,
+   "question": "What was Walmart's net income or loss in fiscal 2026, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's consolidated net income attributable to Walmart (without noncontrolling interests) for fiscal year 2026 was $21,893 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.3
+  },
+  {
+   "id": 254,
+   "question": "What were Walmart's total assets at the end of fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's total assets at the end of fiscal 2026 were $284,668 million (approximately $284.7 billion).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.5
+  },
+  {
+   "id": 255,
+   "question": "What was Walmart's operating income in fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's operating income for fiscal year 2026 was $29,825 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.6
+  },
+  {
+   "id": 256,
+   "question": "What was Walmart's total cost of sales in fiscal 2026?",
+   "answerable": true,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "refused, but there is an answer",
+   "passage_found": false,
+   "seconds": 2.3
+  },
+  {
+   "id": 257,
+   "question": "How much cash and cash equivalents did Walmart have at the end of fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart had $11,321 million in cash, cash equivalents, and restricted cash at the end of fiscal year 2026.",
+   "grade": "wrong",
+   "passage_found": true,
+   "seconds": 4.3
+  },
+  {
+   "id": 258,
+   "question": "What was Walmart's shareholders' equity at the end of fiscal 2026, without noncontrolling interests?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's total shareholders' equity (excluding noncontrolling interest) at the end of fiscal 2026 was $99.6 billion, as shown in the Consolidated Balance Sheets and the Shareholders' Equity table.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 5.6
+  },
+  {
+   "id": 259,
+   "question": "How much cash did Walmart's operating activities provide in fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's operating activities provided $41,565 million in cash during fiscal 2026.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.0
+  },
+  {
+   "id": 260,
+   "question": "What was Walmart's income tax expense or benefit in fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's total provision for income taxes (income tax expense) in fiscal 2026 was $7.199 billion.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.2
+  },
+  {
+   "id": 261,
+   "question": "What were Walmart's diluted earnings per share in fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's diluted earnings per share for fiscal 2026 was $2.73, as reported in the annual report (Passages [1], [2]).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.7
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 from evals.grade import Question
-from evals.run import ask, summarize
+from evals.run import ask, keep_answers, summarize
 from filingproof.answer.pipeline import Engine
 from filingproof.config import Settings
 from tests.fakes import empty_store, passage
@@ -72,3 +72,14 @@ def test_summary():
     assert scores["refused_with_an_answer"] == "1 of 5"
     assert scores["waiting_for_a_person"] == 1
     assert scores["typical_seconds"] == 4.0
+
+
+def test_saved_answers_are_graded_again_and_follow_their_question():
+    old = dict(id=3, question=QUESTION, sentence="Sales were $66,952 million.", grade="wrong")
+    removed = dict(id=4, question="An old question?", sentence="Yes.", grade="right")
+    marked = dict(
+        id=5, question="Why?", sentence="Sales grew.", grade="right", marked_by="a person"
+    )
+    why = CHINA.model_copy(update={"id": 13, "question": "Why?", "expected_value": None})
+    kept = keep_answers([old, removed, marked], [CHINA, why])
+    assert [(r["id"], r["grade"]) for r in kept] == [(12, "right"), (13, "right")]

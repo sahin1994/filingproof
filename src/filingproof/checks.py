@@ -26,7 +26,7 @@ FIGURE = re.compile(
 )
 NEGATIVE = re.compile(
     r"\b(loss|losses|lost|negative|minus|decreas\w*|declin\w*|fell|fall|down|drop\w*|lower|reduc\w*"
-    r"|deficit|outflow|used)\b",
+    r"|deficit|outflow|used|benefit)\b",
     re.I,
 )
 # Rows where brackets mean below zero. On a row of payments they only mean money going out.
@@ -39,6 +39,7 @@ COMPARED_WITH = re.compile(
     r"(?:fiscal\s*)?(?:year\s*)?$",
     re.I,
 )
+TABLE_ROW = re.compile(r"\S {2,}[$(]*\s*\d")  # cells are kept apart by two spaces
 RESPECTIVELY = re.compile(r"\brespectively\b", re.I)
 SEVERITY = {"pass": 0, "nearby": 1, "unknown": 2, "fail": 3}
 
@@ -78,6 +79,27 @@ def check(draft: Draft, passage: Passage, scope: Scope) -> list[Check]:
         "year": _check_years(figures, draft, passage, scope),
     }
     return [Check(name=n, status=status, detail=detail) for n, (status, detail) in results.items()]
+
+
+def what_to_copy(draft: Draft, passage: Passage) -> str:
+    """Help for the model's next try: the line to quote, or the number behind a rounded figure."""
+    figures = find_figures(draft.sentence)
+    if not quote_is_in(draft.quote, passage):
+        digits = {f.digits for f in figures}
+        lines = [s for s in _sentences(passage.text) if digits & _numbers(s)]
+        if not lines:
+            return ""
+        wanted = set(_tokens(draft.quote))
+        closest = max(lines, key=lambda line: len(wanted & set(_tokens(line))))
+        return f'Quote this whole line: "{closest}"'
+    for figure in (f for f in figures if f.scale and f.digits not in _numbers(draft.quote)):
+        for text in NUMBER.findall(draft.quote):
+            number = _digits(text)
+            if len(number) >= len(_only_digits(figure)) and any(
+                _rounds_to(figure, float(number) * scale) for scale in SCALES.values()
+            ):
+                return f"Copy {text} as it is written."
+    return ""
 
 
 def find_figures(sentence: str) -> list[Figure]:
@@ -125,7 +147,7 @@ def _check_number(figure: Figure, draft: Draft, passage: Passage) -> Finding:
         source = passage.text
         found = "nearby"
     else:
-        return "fail", f"{figure.shown} is not in the quote.{_what_to_copy(figure, draft.quote)}"
+        return "fail", f"{figure.shown} is not in the quote."
     if _hides_a_loss(figure, draft, passage, source):
         return "fail", f"{figure.shown} is in brackets in the filing, which means below zero."
     if found == "nearby":
@@ -141,22 +163,17 @@ def _without_repeats(figures: Sequence[Figure]) -> list[Figure]:
         if not any(
             other.scale
             and figure.scale
-            and len(_only_digits(other)) > len(_only_digits(figure))
+            and _is_finer(other, figure)
             and _rounds_to(figure, float(other.digits) * SCALES[other.scale])
             for other in figures
         )
     ]
 
 
-def _what_to_copy(figure: Figure, quote: str) -> str:
-    """For a rounded figure, the number in the quote that it came from."""
-    for text in NUMBER.findall(quote) if figure.scale else ():
-        number = _digits(text)
-        if len(number) >= len(figure.digits) and any(
-            _rounds_to(figure, float(number) * scale) for scale in SCALES.values()
-        ):
-            return f" Copy {text} as it is written."
-    return ""
+def _is_finer(figure: Figure, other: Figure) -> bool:
+    """More digits, or the same digits in a smaller unit."""
+    digits, others = len(_only_digits(figure)), len(_only_digits(other))
+    return digits > others or (digits == others and SCALES[figure.scale] < SCALES[other.scale])
 
 
 def _rounds_to(figure: Figure, value: float) -> bool:
@@ -238,6 +255,8 @@ def _text_unit(figure: Figure, text: str) -> Finding:
             scale = following.scale  # "$1.2 and $3.4 billion"
         if (figure.scale, figure.percent) == (scale, found.percent):
             answers.append(("pass", scale or ("Percent" if found.percent else "As written")))
+        elif scale is None and TABLE_ROW.search(text):
+            answers.append(("unknown", "The table does not say which unit it uses."))
         else:
             answers.append(("fail", f"The filing says {found.shown}."))
     return _best(answers) if answers else ("unknown", "The unit is not clear.")
@@ -359,11 +378,15 @@ def _is_quoted(row: TableRow, quote: str) -> bool:
 def _around(figure: Figure, quote: str, text: str) -> str:
     """The sentence that holds the figure, from the quote if it is there."""
     for source in (quote, text):
-        sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z])|\n", source)
-        for sentence in sentences:
+        for sentence in _sentences(source):
             if figure.digits in _numbers(sentence):
                 return sentence
     return text
+
+
+def _sentences(text: str) -> list[str]:
+    """Sentences and table rows."""
+    return re.split(r"(?<=[.!?])\s+(?=[A-Z])|\n", text)
 
 
 def _tokens(text: str) -> list[str]:

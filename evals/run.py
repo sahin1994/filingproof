@@ -35,12 +35,11 @@ def main() -> None:
     settings = Settings()
     shown = settings.model_dump(mode="json", exclude={"data_dir", "ollama_url", "qdrant_url"})
     path = RESULTS / f"{options.name or f'{options.set}-{options.approach}'}.json"
-    done = [] if options.again or not path.exists() else _finished(path, shown)
-    engine = load_engine(settings, open_store(settings))
-    left = [q for q in load_questions(options.set) if q.id not in {r["id"] for r in done}]
-    for number, question in enumerate(left, start=1):
-        result = ask(question, options.approach, engine, settings)
-        done.append(result)
+    questions = load_questions(options.set)
+    fresh_start = options.again or not path.exists()
+    done = [] if fresh_start else keep_answers(_finished(path, shown), questions)
+
+    def save() -> None:
         saved = {
             "set": options.set,
             "approach": options.approach,
@@ -51,8 +50,25 @@ def main() -> None:
         }
         RESULTS.mkdir(exist_ok=True)
         path.write_text(json.dumps(saved, indent=1, ensure_ascii=False) + "\n")
-        print(f"{number}/{len(left)} {result['status']}: {result['grade']}", flush=True)
+
+    engine = load_engine(settings, open_store(settings))
+    left = [q for q in questions if q.id not in {r["id"] for r in done}]
+    for number, question in enumerate(left, start=1):
+        done.append(ask(question, options.approach, engine, settings))
+        print(f"{number}/{len(left)} {done[-1]['status']}: {done[-1]['grade']}", flush=True)
+        save()
+    save()
     print(json.dumps(summarize(done), indent=1))
+
+
+def keep_answers(results: list[dict], questions: list[Question]) -> list[dict]:
+    """Saved answers for the questions still in the set, graded again unless a person did it."""
+    by_text = {q.question: q for q in questions}
+    kept = [r | {"id": by_text[r["question"]].id} for r in results if r["question"] in by_text]
+    for result in kept:
+        if "marked_by" not in result:
+            result["grade"] = grade(by_text[result["question"]], result["sentence"])
+    return kept
 
 
 def ask(question: Question, approach: str, engine: Engine, settings: Settings) -> dict:

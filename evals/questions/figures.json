@@ -1,0 +1,2351 @@
+[
+ {
+  "id": 1,
+  "ticker": "AAPL",
+  "fiscal_year": 2021,
+  "question": "What was Apple's total revenue in fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])365,817(?![\\d,])",
+  "expected_value": 365817000000.0
+ },
+ {
+  "id": 2,
+  "ticker": "AAPL",
+  "fiscal_year": 2021,
+  "question": "What was Apple's net income or loss in fiscal 2021, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])94,680(?![\\d,])",
+  "expected_value": 94680000000.0
+ },
+ {
+  "id": 3,
+  "ticker": "AAPL",
+  "fiscal_year": 2021,
+  "question": "What were Apple's total assets at the end of fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])351,002(?![\\d,])",
+  "expected_value": 351002000000.0
+ },
+ {
+  "id": 4,
+  "ticker": "AAPL",
+  "fiscal_year": 2021,
+  "question": "What was Apple's operating income in fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])108,949(?![\\d,])",
+  "expected_value": 108949000000.0
+ },
+ {
+  "id": 5,
+  "ticker": "AAPL",
+  "fiscal_year": 2021,
+  "question": "What was Apple's total cost of sales in fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])212,981(?![\\d,])",
+  "expected_value": 212981000000.0
+ },
+ {
+  "id": 6,
+  "ticker": "AAPL",
+  "fiscal_year": 2021,
+  "question": "How much cash and cash equivalents did Apple have at the end of fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])34,940(?![\\d,])",
+  "expected_value": 34940000000.0
+ },
+ {
+  "id": 7,
+  "ticker": "AAPL",
+  "fiscal_year": 2021,
+  "question": "What was Apple's shareholders' equity at the end of fiscal 2021, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])63,090(?![\\d,])",
+  "expected_value": 63090000000.0
+ },
+ {
+  "id": 8,
+  "ticker": "AAPL",
+  "fiscal_year": 2021,
+  "question": "How much cash did Apple's operating activities provide in fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])104,038(?![\\d,])",
+  "expected_value": 104038000000.0
+ },
+ {
+  "id": 9,
+  "ticker": "AAPL",
+  "fiscal_year": 2021,
+  "question": "What was Apple's income tax expense or benefit in fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])14,527(?![\\d,])",
+  "expected_value": 14527000000.0
+ },
+ {
+  "id": 10,
+  "ticker": "AAPL",
+  "fiscal_year": 2021,
+  "question": "What were Apple's diluted earnings per share in fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])5\\.61(?![\\d,])",
+  "expected_value": 5.61
+ },
+ {
+  "id": 11,
+  "ticker": "AAPL",
+  "fiscal_year": 2022,
+  "question": "What was Apple's total revenue in fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])394,328(?![\\d,])",
+  "expected_value": 394328000000.0
+ },
+ {
+  "id": 12,
+  "ticker": "AAPL",
+  "fiscal_year": 2022,
+  "question": "What was Apple's net income or loss in fiscal 2022, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])99,803(?![\\d,])",
+  "expected_value": 99803000000.0
+ },
+ {
+  "id": 13,
+  "ticker": "AAPL",
+  "fiscal_year": 2022,
+  "question": "What were Apple's total assets at the end of fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])352,755(?![\\d,])",
+  "expected_value": 352755000000.0
+ },
+ {
+  "id": 14,
+  "ticker": "AAPL",
+  "fiscal_year": 2022,
+  "question": "What was Apple's operating income in fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])119,437(?![\\d,])",
+  "expected_value": 119437000000.0
+ },
+ {
+  "id": 15,
+  "ticker": "AAPL",
+  "fiscal_year": 2022,
+  "question": "What was Apple's total cost of sales in fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])223,546(?![\\d,])",
+  "expected_value": 223546000000.0
+ },
+ {
+  "id": 16,
+  "ticker": "AAPL",
+  "fiscal_year": 2022,
+  "question": "How much cash and cash equivalents did Apple have at the end of fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])23,646(?![\\d,])",
+  "expected_value": 23646000000.0
+ },
+ {
+  "id": 17,
+  "ticker": "AAPL",
+  "fiscal_year": 2022,
+  "question": "What was Apple's shareholders' equity at the end of fiscal 2022, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])50,672(?![\\d,])",
+  "expected_value": 50672000000.0
+ },
+ {
+  "id": 18,
+  "ticker": "AAPL",
+  "fiscal_year": 2022,
+  "question": "How much cash did Apple's operating activities provide in fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])122,151(?![\\d,])",
+  "expected_value": 122151000000.0
+ },
+ {
+  "id": 19,
+  "ticker": "AAPL",
+  "fiscal_year": 2022,
+  "question": "What was Apple's income tax expense or benefit in fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])19,300(?![\\d,])",
+  "expected_value": 19300000000.0
+ },
+ {
+  "id": 20,
+  "ticker": "AAPL",
+  "fiscal_year": 2022,
+  "question": "What were Apple's diluted earnings per share in fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])6\\.11(?![\\d,])",
+  "expected_value": 6.11
+ },
+ {
+  "id": 21,
+  "ticker": "AAPL",
+  "fiscal_year": 2023,
+  "question": "What was Apple's total revenue in fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])383,285(?![\\d,])",
+  "expected_value": 383285000000.0
+ },
+ {
+  "id": 22,
+  "ticker": "AAPL",
+  "fiscal_year": 2023,
+  "question": "What was Apple's net income or loss in fiscal 2023, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])96,995(?![\\d,])",
+  "expected_value": 96995000000.0
+ },
+ {
+  "id": 23,
+  "ticker": "AAPL",
+  "fiscal_year": 2023,
+  "question": "What were Apple's total assets at the end of fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])352,583(?![\\d,])",
+  "expected_value": 352583000000.0
+ },
+ {
+  "id": 24,
+  "ticker": "AAPL",
+  "fiscal_year": 2023,
+  "question": "What was Apple's operating income in fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])114,301(?![\\d,])",
+  "expected_value": 114301000000.0
+ },
+ {
+  "id": 25,
+  "ticker": "AAPL",
+  "fiscal_year": 2023,
+  "question": "What was Apple's total cost of sales in fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])214,137(?![\\d,])",
+  "expected_value": 214137000000.0
+ },
+ {
+  "id": 26,
+  "ticker": "AAPL",
+  "fiscal_year": 2023,
+  "question": "How much cash and cash equivalents did Apple have at the end of fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])29,965(?![\\d,])",
+  "expected_value": 29965000000.0
+ },
+ {
+  "id": 27,
+  "ticker": "AAPL",
+  "fiscal_year": 2023,
+  "question": "What was Apple's shareholders' equity at the end of fiscal 2023, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])62,146(?![\\d,])",
+  "expected_value": 62146000000.0
+ },
+ {
+  "id": 28,
+  "ticker": "AAPL",
+  "fiscal_year": 2023,
+  "question": "How much cash did Apple's operating activities provide in fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])110,543(?![\\d,])",
+  "expected_value": 110543000000.0
+ },
+ {
+  "id": 29,
+  "ticker": "AAPL",
+  "fiscal_year": 2023,
+  "question": "What was Apple's income tax expense or benefit in fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])16,741(?![\\d,])",
+  "expected_value": 16741000000.0
+ },
+ {
+  "id": 30,
+  "ticker": "AAPL",
+  "fiscal_year": 2023,
+  "question": "What were Apple's diluted earnings per share in fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])6\\.13(?![\\d,])",
+  "expected_value": 6.13
+ },
+ {
+  "id": 31,
+  "ticker": "AAPL",
+  "fiscal_year": 2024,
+  "question": "What was Apple's total revenue in fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])391,035(?![\\d,])",
+  "expected_value": 391035000000.0
+ },
+ {
+  "id": 32,
+  "ticker": "AAPL",
+  "fiscal_year": 2024,
+  "question": "What was Apple's net income or loss in fiscal 2024, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])93,736(?![\\d,])",
+  "expected_value": 93736000000.0
+ },
+ {
+  "id": 33,
+  "ticker": "AAPL",
+  "fiscal_year": 2024,
+  "question": "What were Apple's total assets at the end of fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])364,980(?![\\d,])",
+  "expected_value": 364980000000.0
+ },
+ {
+  "id": 34,
+  "ticker": "AAPL",
+  "fiscal_year": 2024,
+  "question": "What was Apple's operating income in fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])123,216(?![\\d,])",
+  "expected_value": 123216000000.0
+ },
+ {
+  "id": 35,
+  "ticker": "AAPL",
+  "fiscal_year": 2024,
+  "question": "What was Apple's total cost of sales in fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])210,352(?![\\d,])",
+  "expected_value": 210352000000.0
+ },
+ {
+  "id": 36,
+  "ticker": "AAPL",
+  "fiscal_year": 2024,
+  "question": "How much cash and cash equivalents did Apple have at the end of fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])29,943(?![\\d,])",
+  "expected_value": 29943000000.0
+ },
+ {
+  "id": 37,
+  "ticker": "AAPL",
+  "fiscal_year": 2024,
+  "question": "What was Apple's shareholders' equity at the end of fiscal 2024, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])56,950(?![\\d,])",
+  "expected_value": 56950000000.0
+ },
+ {
+  "id": 38,
+  "ticker": "AAPL",
+  "fiscal_year": 2024,
+  "question": "How much cash did Apple's operating activities provide in fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])118,254(?![\\d,])",
+  "expected_value": 118254000000.0
+ },
+ {
+  "id": 39,
+  "ticker": "AAPL",
+  "fiscal_year": 2024,
+  "question": "What was Apple's income tax expense or benefit in fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])29,749(?![\\d,])",
+  "expected_value": 29749000000.0
+ },
+ {
+  "id": 40,
+  "ticker": "AAPL",
+  "fiscal_year": 2024,
+  "question": "What were Apple's diluted earnings per share in fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])6\\.08(?![\\d,])",
+  "expected_value": 6.08
+ },
+ {
+  "id": 41,
+  "ticker": "AAPL",
+  "fiscal_year": 2025,
+  "question": "What was Apple's total revenue in fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])416,161(?![\\d,])",
+  "expected_value": 416161000000.0
+ },
+ {
+  "id": 42,
+  "ticker": "AAPL",
+  "fiscal_year": 2025,
+  "question": "What was Apple's net income or loss in fiscal 2025, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])112,010(?![\\d,])",
+  "expected_value": 112010000000.0
+ },
+ {
+  "id": 43,
+  "ticker": "AAPL",
+  "fiscal_year": 2025,
+  "question": "What were Apple's total assets at the end of fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])359,241(?![\\d,])",
+  "expected_value": 359241000000.0
+ },
+ {
+  "id": 44,
+  "ticker": "AAPL",
+  "fiscal_year": 2025,
+  "question": "What was Apple's operating income in fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])133,050(?![\\d,])",
+  "expected_value": 133050000000.0
+ },
+ {
+  "id": 45,
+  "ticker": "AAPL",
+  "fiscal_year": 2025,
+  "question": "What was Apple's total cost of sales in fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])220,960(?![\\d,])",
+  "expected_value": 220960000000.0
+ },
+ {
+  "id": 46,
+  "ticker": "AAPL",
+  "fiscal_year": 2025,
+  "question": "How much cash and cash equivalents did Apple have at the end of fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])35,934(?![\\d,])",
+  "expected_value": 35934000000.0
+ },
+ {
+  "id": 47,
+  "ticker": "AAPL",
+  "fiscal_year": 2025,
+  "question": "What was Apple's shareholders' equity at the end of fiscal 2025, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])73,733(?![\\d,])",
+  "expected_value": 73733000000.0
+ },
+ {
+  "id": 48,
+  "ticker": "AAPL",
+  "fiscal_year": 2025,
+  "question": "How much cash did Apple's operating activities provide in fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])111,482(?![\\d,])",
+  "expected_value": 111482000000.0
+ },
+ {
+  "id": 49,
+  "ticker": "AAPL",
+  "fiscal_year": 2025,
+  "question": "What was Apple's income tax expense or benefit in fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])20,719(?![\\d,])",
+  "expected_value": 20719000000.0
+ },
+ {
+  "id": 50,
+  "ticker": "AAPL",
+  "fiscal_year": 2025,
+  "question": "What were Apple's diluted earnings per share in fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])7\\.46(?![\\d,])",
+  "expected_value": 7.46
+ },
+ {
+  "id": 51,
+  "ticker": "AAPL",
+  "fiscal_year": 2026,
+  "question": "What was Apple's total revenue in fiscal 2026?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])478,834(?![\\d,])",
+  "expected_value": 478834000000.0
+ },
+ {
+  "id": 52,
+  "ticker": "AAPL",
+  "fiscal_year": 2026,
+  "question": "What was Apple's net income or loss in fiscal 2026, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])132,175(?![\\d,])",
+  "expected_value": 132175000000.0
+ },
+ {
+  "id": 53,
+  "ticker": "AAPL",
+  "fiscal_year": 2026,
+  "question": "What were Apple's total assets at the end of fiscal 2026?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])404,548(?![\\d,])",
+  "expected_value": 404548000000.0
+ },
+ {
+  "id": 54,
+  "ticker": "AAPL",
+  "fiscal_year": 2026,
+  "question": "What was Apple's operating income in fiscal 2026?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])158,063(?![\\d,])",
+  "expected_value": 158063000000.0
+ },
+ {
+  "id": 55,
+  "ticker": "AAPL",
+  "fiscal_year": 2026,
+  "question": "What was Apple's total cost of sales in fiscal 2026?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])245,232(?![\\d,])",
+  "expected_value": 245232000000.0
+ },
+ {
+  "id": 56,
+  "ticker": "AAPL",
+  "fiscal_year": 2026,
+  "question": "How much cash and cash equivalents did Apple have at the end of fiscal 2026?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])36,305(?![\\d,])",
+  "expected_value": 36305000000.0
+ },
+ {
+  "id": 57,
+  "ticker": "AAPL",
+  "fiscal_year": 2026,
+  "question": "What was Apple's shareholders' equity at the end of fiscal 2026, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])112,093(?![\\d,])",
+  "expected_value": 112093000000.0
+ },
+ {
+  "id": 58,
+  "ticker": "AAPL",
+  "fiscal_year": 2026,
+  "question": "How much cash did Apple's operating activities provide in fiscal 2026?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])145,097(?![\\d,])",
+  "expected_value": 145097000000.0
+ },
+ {
+  "id": 59,
+  "ticker": "AAPL",
+  "fiscal_year": 2026,
+  "question": "What was Apple's income tax expense or benefit in fiscal 2026?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])27,062(?![\\d,])",
+  "expected_value": 27062000000.0
+ },
+ {
+  "id": 60,
+  "ticker": "AAPL",
+  "fiscal_year": 2026,
+  "question": "What were Apple's diluted earnings per share in fiscal 2026?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])8\\.98(?![\\d,])",
+  "expected_value": 8.98
+ },
+ {
+  "id": 61,
+  "ticker": "COP",
+  "fiscal_year": 2020,
+  "question": "What was ConocoPhillips's net income or loss in fiscal 2020, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])2,701(?![\\d,])",
+  "expected_value": -2701000000.0
+ },
+ {
+  "id": 62,
+  "ticker": "COP",
+  "fiscal_year": 2020,
+  "question": "What were ConocoPhillips's total assets at the end of fiscal 2020?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])62,618(?![\\d,])",
+  "expected_value": 62618000000.0
+ },
+ {
+  "id": 63,
+  "ticker": "COP",
+  "fiscal_year": 2020,
+  "question": "How much cash and cash equivalents did ConocoPhillips have at the end of fiscal 2020?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])2,991(?![\\d,])",
+  "expected_value": 2991000000.0
+ },
+ {
+  "id": 64,
+  "ticker": "COP",
+  "fiscal_year": 2020,
+  "question": "What was ConocoPhillips's shareholders' equity at the end of fiscal 2020, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])29,849(?![\\d,])",
+  "expected_value": 29849000000.0
+ },
+ {
+  "id": 65,
+  "ticker": "COP",
+  "fiscal_year": 2020,
+  "question": "How much cash did ConocoPhillips's operating activities provide in fiscal 2020?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])4,802(?![\\d,])",
+  "expected_value": 4802000000.0
+ },
+ {
+  "id": 66,
+  "ticker": "COP",
+  "fiscal_year": 2020,
+  "question": "What was ConocoPhillips's income tax expense or benefit in fiscal 2020?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])485(?![\\d,])",
+  "expected_value": -485000000.0
+ },
+ {
+  "id": 67,
+  "ticker": "COP",
+  "fiscal_year": 2021,
+  "question": "What was ConocoPhillips's net income or loss in fiscal 2021, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])8,079(?![\\d,])",
+  "expected_value": 8079000000.0
+ },
+ {
+  "id": 68,
+  "ticker": "COP",
+  "fiscal_year": 2021,
+  "question": "What were ConocoPhillips's total assets at the end of fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])90,661(?![\\d,])",
+  "expected_value": 90661000000.0
+ },
+ {
+  "id": 69,
+  "ticker": "COP",
+  "fiscal_year": 2021,
+  "question": "How much cash and cash equivalents did ConocoPhillips have at the end of fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])5,028(?![\\d,])",
+  "expected_value": 5028000000.0
+ },
+ {
+  "id": 70,
+  "ticker": "COP",
+  "fiscal_year": 2021,
+  "question": "How much cash did ConocoPhillips's operating activities provide in fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])16,996(?![\\d,])",
+  "expected_value": 16996000000.0
+ },
+ {
+  "id": 71,
+  "ticker": "COP",
+  "fiscal_year": 2021,
+  "question": "What was ConocoPhillips's income tax expense or benefit in fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])4,633(?![\\d,])",
+  "expected_value": 4633000000.0
+ },
+ {
+  "id": 72,
+  "ticker": "COP",
+  "fiscal_year": 2021,
+  "question": "What were ConocoPhillips's diluted earnings per share in fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])6\\.07(?![\\d,])",
+  "expected_value": 6.07
+ },
+ {
+  "id": 73,
+  "ticker": "COP",
+  "fiscal_year": 2022,
+  "question": "What was ConocoPhillips's net income or loss in fiscal 2022, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])18,680(?![\\d,])",
+  "expected_value": 18680000000.0
+ },
+ {
+  "id": 74,
+  "ticker": "COP",
+  "fiscal_year": 2022,
+  "question": "What were ConocoPhillips's total assets at the end of fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])93,829(?![\\d,])",
+  "expected_value": 93829000000.0
+ },
+ {
+  "id": 75,
+  "ticker": "COP",
+  "fiscal_year": 2022,
+  "question": "How much cash and cash equivalents did ConocoPhillips have at the end of fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])6,458(?![\\d,])",
+  "expected_value": 6458000000.0
+ },
+ {
+  "id": 76,
+  "ticker": "COP",
+  "fiscal_year": 2022,
+  "question": "How much cash did ConocoPhillips's operating activities provide in fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])28,314(?![\\d,])",
+  "expected_value": 28314000000.0
+ },
+ {
+  "id": 77,
+  "ticker": "COP",
+  "fiscal_year": 2022,
+  "question": "What was ConocoPhillips's income tax expense or benefit in fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])9,548(?![\\d,])",
+  "expected_value": 9548000000.0
+ },
+ {
+  "id": 78,
+  "ticker": "COP",
+  "fiscal_year": 2022,
+  "question": "What were ConocoPhillips's diluted earnings per share in fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])14\\.57(?![\\d,])",
+  "expected_value": 14.57
+ },
+ {
+  "id": 79,
+  "ticker": "COP",
+  "fiscal_year": 2023,
+  "question": "What was ConocoPhillips's net income or loss in fiscal 2023, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])10,957(?![\\d,])",
+  "expected_value": 10957000000.0
+ },
+ {
+  "id": 80,
+  "ticker": "COP",
+  "fiscal_year": 2023,
+  "question": "What were ConocoPhillips's total assets at the end of fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])95,924(?![\\d,])",
+  "expected_value": 95924000000.0
+ },
+ {
+  "id": 81,
+  "ticker": "COP",
+  "fiscal_year": 2023,
+  "question": "How much cash and cash equivalents did ConocoPhillips have at the end of fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])5,635(?![\\d,])",
+  "expected_value": 5635000000.0
+ },
+ {
+  "id": 82,
+  "ticker": "COP",
+  "fiscal_year": 2023,
+  "question": "What was ConocoPhillips's shareholders' equity at the end of fiscal 2023, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])49,279(?![\\d,])",
+  "expected_value": 49279000000.0
+ },
+ {
+  "id": 83,
+  "ticker": "COP",
+  "fiscal_year": 2023,
+  "question": "How much cash did ConocoPhillips's operating activities provide in fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])19,965(?![\\d,])",
+  "expected_value": 19965000000.0
+ },
+ {
+  "id": 84,
+  "ticker": "COP",
+  "fiscal_year": 2023,
+  "question": "What was ConocoPhillips's income tax expense or benefit in fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])5,331(?![\\d,])",
+  "expected_value": 5331000000.0
+ },
+ {
+  "id": 85,
+  "ticker": "COP",
+  "fiscal_year": 2023,
+  "question": "What were ConocoPhillips's diluted earnings per share in fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])9\\.06(?![\\d,])",
+  "expected_value": 9.06
+ },
+ {
+  "id": 86,
+  "ticker": "COP",
+  "fiscal_year": 2024,
+  "question": "What was ConocoPhillips's net income or loss in fiscal 2024, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])9,245(?![\\d,])",
+  "expected_value": 9245000000.0
+ },
+ {
+  "id": 87,
+  "ticker": "COP",
+  "fiscal_year": 2024,
+  "question": "What were ConocoPhillips's total assets at the end of fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])122,780(?![\\d,])",
+  "expected_value": 122780000000.0
+ },
+ {
+  "id": 88,
+  "ticker": "COP",
+  "fiscal_year": 2024,
+  "question": "How much cash and cash equivalents did ConocoPhillips have at the end of fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])5,607(?![\\d,])",
+  "expected_value": 5607000000.0
+ },
+ {
+  "id": 89,
+  "ticker": "COP",
+  "fiscal_year": 2024,
+  "question": "What was ConocoPhillips's shareholders' equity at the end of fiscal 2024, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])64,796(?![\\d,])",
+  "expected_value": 64796000000.0
+ },
+ {
+  "id": 90,
+  "ticker": "COP",
+  "fiscal_year": 2024,
+  "question": "How much cash did ConocoPhillips's operating activities provide in fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])20,124(?![\\d,])",
+  "expected_value": 20124000000.0
+ },
+ {
+  "id": 91,
+  "ticker": "COP",
+  "fiscal_year": 2024,
+  "question": "What was ConocoPhillips's income tax expense or benefit in fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])4,427(?![\\d,])",
+  "expected_value": 4427000000.0
+ },
+ {
+  "id": 92,
+  "ticker": "COP",
+  "fiscal_year": 2024,
+  "question": "What were ConocoPhillips's diluted earnings per share in fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])7\\.81(?![\\d,])",
+  "expected_value": 7.81
+ },
+ {
+  "id": 93,
+  "ticker": "COP",
+  "fiscal_year": 2025,
+  "question": "What was ConocoPhillips's net income or loss in fiscal 2025, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])7,988(?![\\d,])",
+  "expected_value": 7988000000.0
+ },
+ {
+  "id": 94,
+  "ticker": "COP",
+  "fiscal_year": 2025,
+  "question": "What were ConocoPhillips's total assets at the end of fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])121,939(?![\\d,])",
+  "expected_value": 121939000000.0
+ },
+ {
+  "id": 95,
+  "ticker": "COP",
+  "fiscal_year": 2025,
+  "question": "How much cash and cash equivalents did ConocoPhillips have at the end of fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])6,497(?![\\d,])",
+  "expected_value": 6497000000.0
+ },
+ {
+  "id": 96,
+  "ticker": "COP",
+  "fiscal_year": 2025,
+  "question": "What was ConocoPhillips's shareholders' equity at the end of fiscal 2025, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])64,487(?![\\d,])",
+  "expected_value": 64487000000.0
+ },
+ {
+  "id": 97,
+  "ticker": "COP",
+  "fiscal_year": 2025,
+  "question": "How much cash did ConocoPhillips's operating activities provide in fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])19,796(?![\\d,])",
+  "expected_value": 19796000000.0
+ },
+ {
+  "id": 98,
+  "ticker": "COP",
+  "fiscal_year": 2025,
+  "question": "What was ConocoPhillips's income tax expense or benefit in fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])4,668(?![\\d,])",
+  "expected_value": 4668000000.0
+ },
+ {
+  "id": 99,
+  "ticker": "COP",
+  "fiscal_year": 2025,
+  "question": "What were ConocoPhillips's diluted earnings per share in fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])6\\.35(?![\\d,])",
+  "expected_value": 6.35
+ },
+ {
+  "id": 100,
+  "ticker": "FDX",
+  "fiscal_year": 2021,
+  "question": "What was FedEx's total revenue in fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])83,959(?![\\d,])",
+  "expected_value": 83959000000.0
+ },
+ {
+  "id": 101,
+  "ticker": "FDX",
+  "fiscal_year": 2021,
+  "question": "What was FedEx's net income or loss in fiscal 2021, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])5,231(?![\\d,])",
+  "expected_value": 5231000000.0
+ },
+ {
+  "id": 102,
+  "ticker": "FDX",
+  "fiscal_year": 2021,
+  "question": "What were FedEx's total assets at the end of fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])82,777(?![\\d,])",
+  "expected_value": 82777000000.0
+ },
+ {
+  "id": 103,
+  "ticker": "FDX",
+  "fiscal_year": 2021,
+  "question": "What was FedEx's operating income in fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])5,857(?![\\d,])",
+  "expected_value": 5857000000.0
+ },
+ {
+  "id": 104,
+  "ticker": "FDX",
+  "fiscal_year": 2021,
+  "question": "How much cash and cash equivalents did FedEx have at the end of fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])7,087(?![\\d,])",
+  "expected_value": 7087000000.0
+ },
+ {
+  "id": 105,
+  "ticker": "FDX",
+  "fiscal_year": 2021,
+  "question": "What was FedEx's shareholders' equity at the end of fiscal 2021, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])24,168(?![\\d,])",
+  "expected_value": 24168000000.0
+ },
+ {
+  "id": 106,
+  "ticker": "FDX",
+  "fiscal_year": 2021,
+  "question": "How much cash did FedEx's operating activities provide in fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])10,135(?![\\d,])",
+  "expected_value": 10135000000.0
+ },
+ {
+  "id": 107,
+  "ticker": "FDX",
+  "fiscal_year": 2021,
+  "question": "What was FedEx's income tax expense or benefit in fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])1,443(?![\\d,])",
+  "expected_value": 1443000000.0
+ },
+ {
+  "id": 108,
+  "ticker": "FDX",
+  "fiscal_year": 2021,
+  "question": "What were FedEx's diluted earnings per share in fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])19\\.45(?![\\d,])",
+  "expected_value": 19.45
+ },
+ {
+  "id": 109,
+  "ticker": "FDX",
+  "fiscal_year": 2022,
+  "question": "What was FedEx's total revenue in fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])93,512(?![\\d,])",
+  "expected_value": 93512000000.0
+ },
+ {
+  "id": 110,
+  "ticker": "FDX",
+  "fiscal_year": 2022,
+  "question": "What was FedEx's net income or loss in fiscal 2022, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])3,826(?![\\d,])",
+  "expected_value": 3826000000.0
+ },
+ {
+  "id": 111,
+  "ticker": "FDX",
+  "fiscal_year": 2022,
+  "question": "What were FedEx's total assets at the end of fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])85,994(?![\\d,])",
+  "expected_value": 85994000000.0
+ },
+ {
+  "id": 112,
+  "ticker": "FDX",
+  "fiscal_year": 2022,
+  "question": "What was FedEx's operating income in fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])6,245(?![\\d,])",
+  "expected_value": 6245000000.0
+ },
+ {
+  "id": 113,
+  "ticker": "FDX",
+  "fiscal_year": 2022,
+  "question": "How much cash and cash equivalents did FedEx have at the end of fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])6,897(?![\\d,])",
+  "expected_value": 6897000000.0
+ },
+ {
+  "id": 114,
+  "ticker": "FDX",
+  "fiscal_year": 2022,
+  "question": "What was FedEx's shareholders' equity at the end of fiscal 2022, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])24,939(?![\\d,])",
+  "expected_value": 24939000000.0
+ },
+ {
+  "id": 115,
+  "ticker": "FDX",
+  "fiscal_year": 2022,
+  "question": "How much cash did FedEx's operating activities provide in fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])9,832(?![\\d,])",
+  "expected_value": 9832000000.0
+ },
+ {
+  "id": 116,
+  "ticker": "FDX",
+  "fiscal_year": 2022,
+  "question": "What was FedEx's income tax expense or benefit in fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])1,070(?![\\d,])",
+  "expected_value": 1070000000.0
+ },
+ {
+  "id": 117,
+  "ticker": "FDX",
+  "fiscal_year": 2022,
+  "question": "What were FedEx's diluted earnings per share in fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])14\\.33(?![\\d,])",
+  "expected_value": 14.33
+ },
+ {
+  "id": 118,
+  "ticker": "FDX",
+  "fiscal_year": 2023,
+  "question": "What was FedEx's total revenue in fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])90,155(?![\\d,])",
+  "expected_value": 90155000000.0
+ },
+ {
+  "id": 119,
+  "ticker": "FDX",
+  "fiscal_year": 2023,
+  "question": "What was FedEx's net income or loss in fiscal 2023, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])3,972(?![\\d,])",
+  "expected_value": 3972000000.0
+ },
+ {
+  "id": 120,
+  "ticker": "FDX",
+  "fiscal_year": 2023,
+  "question": "What were FedEx's total assets at the end of fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])87,143(?![\\d,])",
+  "expected_value": 87143000000.0
+ },
+ {
+  "id": 121,
+  "ticker": "FDX",
+  "fiscal_year": 2023,
+  "question": "What was FedEx's operating income in fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])4,912(?![\\d,])",
+  "expected_value": 4912000000.0
+ },
+ {
+  "id": 122,
+  "ticker": "FDX",
+  "fiscal_year": 2023,
+  "question": "How much cash and cash equivalents did FedEx have at the end of fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])6,856(?![\\d,])",
+  "expected_value": 6856000000.0
+ },
+ {
+  "id": 123,
+  "ticker": "FDX",
+  "fiscal_year": 2023,
+  "question": "What was FedEx's shareholders' equity at the end of fiscal 2023, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])26,088(?![\\d,])",
+  "expected_value": 26088000000.0
+ },
+ {
+  "id": 124,
+  "ticker": "FDX",
+  "fiscal_year": 2023,
+  "question": "How much cash did FedEx's operating activities provide in fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])8,848(?![\\d,])",
+  "expected_value": 8848000000.0
+ },
+ {
+  "id": 125,
+  "ticker": "FDX",
+  "fiscal_year": 2023,
+  "question": "What was FedEx's income tax expense or benefit in fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])1,391(?![\\d,])",
+  "expected_value": 1391000000.0
+ },
+ {
+  "id": 126,
+  "ticker": "FDX",
+  "fiscal_year": 2023,
+  "question": "What were FedEx's diluted earnings per share in fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])15\\.48(?![\\d,])",
+  "expected_value": 15.48
+ },
+ {
+  "id": 127,
+  "ticker": "FDX",
+  "fiscal_year": 2024,
+  "question": "What was FedEx's total revenue in fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])87,693(?![\\d,])",
+  "expected_value": 87693000000.0
+ },
+ {
+  "id": 128,
+  "ticker": "FDX",
+  "fiscal_year": 2024,
+  "question": "What was FedEx's net income or loss in fiscal 2024, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])4,331(?![\\d,])",
+  "expected_value": 4331000000.0
+ },
+ {
+  "id": 129,
+  "ticker": "FDX",
+  "fiscal_year": 2024,
+  "question": "What were FedEx's total assets at the end of fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])87,007(?![\\d,])",
+  "expected_value": 87007000000.0
+ },
+ {
+  "id": 130,
+  "ticker": "FDX",
+  "fiscal_year": 2024,
+  "question": "What was FedEx's operating income in fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])5,559(?![\\d,])",
+  "expected_value": 5559000000.0
+ },
+ {
+  "id": 131,
+  "ticker": "FDX",
+  "fiscal_year": 2024,
+  "question": "How much cash and cash equivalents did FedEx have at the end of fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])6,501(?![\\d,])",
+  "expected_value": 6501000000.0
+ },
+ {
+  "id": 132,
+  "ticker": "FDX",
+  "fiscal_year": 2024,
+  "question": "What was FedEx's shareholders' equity at the end of fiscal 2024, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])27,582(?![\\d,])",
+  "expected_value": 27582000000.0
+ },
+ {
+  "id": 133,
+  "ticker": "FDX",
+  "fiscal_year": 2024,
+  "question": "How much cash did FedEx's operating activities provide in fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])8,312(?![\\d,])",
+  "expected_value": 8312000000.0
+ },
+ {
+  "id": 134,
+  "ticker": "FDX",
+  "fiscal_year": 2024,
+  "question": "What was FedEx's income tax expense or benefit in fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])1,505(?![\\d,])",
+  "expected_value": 1505000000.0
+ },
+ {
+  "id": 135,
+  "ticker": "FDX",
+  "fiscal_year": 2024,
+  "question": "What were FedEx's diluted earnings per share in fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])17\\.21(?![\\d,])",
+  "expected_value": 17.21
+ },
+ {
+  "id": 136,
+  "ticker": "FDX",
+  "fiscal_year": 2025,
+  "question": "What was FedEx's total revenue in fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])87,926(?![\\d,])",
+  "expected_value": 87926000000.0
+ },
+ {
+  "id": 137,
+  "ticker": "FDX",
+  "fiscal_year": 2025,
+  "question": "What was FedEx's net income or loss in fiscal 2025, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])4,092(?![\\d,])",
+  "expected_value": 4092000000.0
+ },
+ {
+  "id": 138,
+  "ticker": "FDX",
+  "fiscal_year": 2025,
+  "question": "What were FedEx's total assets at the end of fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])87,627(?![\\d,])",
+  "expected_value": 87627000000.0
+ },
+ {
+  "id": 139,
+  "ticker": "FDX",
+  "fiscal_year": 2025,
+  "question": "What was FedEx's operating income in fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])5,217(?![\\d,])",
+  "expected_value": 5217000000.0
+ },
+ {
+  "id": 140,
+  "ticker": "FDX",
+  "fiscal_year": 2025,
+  "question": "How much cash and cash equivalents did FedEx have at the end of fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])5,502(?![\\d,])",
+  "expected_value": 5502000000.0
+ },
+ {
+  "id": 141,
+  "ticker": "FDX",
+  "fiscal_year": 2025,
+  "question": "What was FedEx's shareholders' equity at the end of fiscal 2025, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])28,074(?![\\d,])",
+  "expected_value": 28074000000.0
+ },
+ {
+  "id": 142,
+  "ticker": "FDX",
+  "fiscal_year": 2025,
+  "question": "How much cash did FedEx's operating activities provide in fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])7,036(?![\\d,])",
+  "expected_value": 7036000000.0
+ },
+ {
+  "id": 143,
+  "ticker": "FDX",
+  "fiscal_year": 2025,
+  "question": "What was FedEx's income tax expense or benefit in fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])1,349(?![\\d,])",
+  "expected_value": 1349000000.0
+ },
+ {
+  "id": 144,
+  "ticker": "FDX",
+  "fiscal_year": 2025,
+  "question": "What were FedEx's diluted earnings per share in fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])16\\.81(?![\\d,])",
+  "expected_value": 16.81
+ },
+ {
+  "id": 145,
+  "ticker": "FDX",
+  "fiscal_year": 2026,
+  "question": "What was FedEx's total revenue in fiscal 2026?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])94,720(?![\\d,])",
+  "expected_value": 94720000000.0
+ },
+ {
+  "id": 146,
+  "ticker": "FDX",
+  "fiscal_year": 2026,
+  "question": "What was FedEx's net income or loss in fiscal 2026, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])4,433(?![\\d,])",
+  "expected_value": 4433000000.0
+ },
+ {
+  "id": 147,
+  "ticker": "FDX",
+  "fiscal_year": 2026,
+  "question": "What were FedEx's total assets at the end of fiscal 2026?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])98,937(?![\\d,])",
+  "expected_value": 98937000000.0
+ },
+ {
+  "id": 148,
+  "ticker": "FDX",
+  "fiscal_year": 2026,
+  "question": "What was FedEx's operating income in fiscal 2026?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])5,463(?![\\d,])",
+  "expected_value": 5463000000.0
+ },
+ {
+  "id": 149,
+  "ticker": "FDX",
+  "fiscal_year": 2026,
+  "question": "How much cash and cash equivalents did FedEx have at the end of fiscal 2026?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])13,311(?![\\d,])",
+  "expected_value": 13311000000.0
+ },
+ {
+  "id": 150,
+  "ticker": "FDX",
+  "fiscal_year": 2026,
+  "question": "What was FedEx's shareholders' equity at the end of fiscal 2026, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])31,647(?![\\d,])",
+  "expected_value": 31647000000.0
+ },
+ {
+  "id": 151,
+  "ticker": "FDX",
+  "fiscal_year": 2026,
+  "question": "How much cash did FedEx's operating activities provide in fiscal 2026?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])8,925(?![\\d,])",
+  "expected_value": 8925000000.0
+ },
+ {
+  "id": 152,
+  "ticker": "FDX",
+  "fiscal_year": 2026,
+  "question": "What was FedEx's income tax expense or benefit in fiscal 2026?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])1,360(?![\\d,])",
+  "expected_value": 1360000000.0
+ },
+ {
+  "id": 153,
+  "ticker": "FDX",
+  "fiscal_year": 2026,
+  "question": "What were FedEx's diluted earnings per share in fiscal 2026?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])18\\.55(?![\\d,])",
+  "expected_value": 18.55
+ },
+ {
+  "id": 154,
+  "ticker": "IBM",
+  "fiscal_year": 2020,
+  "question": "What was IBM's total revenue in fiscal 2020?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])73,620(?![\\d,])",
+  "expected_value": 73620000000.0
+ },
+ {
+  "id": 155,
+  "ticker": "IBM",
+  "fiscal_year": 2020,
+  "question": "What was IBM's net income or loss in fiscal 2020, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])5,590(?![\\d,])",
+  "expected_value": 5590000000.0
+ },
+ {
+  "id": 156,
+  "ticker": "IBM",
+  "fiscal_year": 2020,
+  "question": "What were IBM's total assets at the end of fiscal 2020?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])155,971(?![\\d,])",
+  "expected_value": 155971000000.0
+ },
+ {
+  "id": 157,
+  "ticker": "IBM",
+  "fiscal_year": 2020,
+  "question": "How much cash and cash equivalents did IBM have at the end of fiscal 2020?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])13,212(?![\\d,])",
+  "expected_value": 13212000000.0
+ },
+ {
+  "id": 158,
+  "ticker": "IBM",
+  "fiscal_year": 2020,
+  "question": "What was IBM's shareholders' equity at the end of fiscal 2020, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])20,597(?![\\d,])",
+  "expected_value": 20597000000.0
+ },
+ {
+  "id": 159,
+  "ticker": "IBM",
+  "fiscal_year": 2020,
+  "question": "How much cash did IBM's operating activities provide in fiscal 2020?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])18,197(?![\\d,])",
+  "expected_value": 18197000000.0
+ },
+ {
+  "id": 160,
+  "ticker": "IBM",
+  "fiscal_year": 2020,
+  "question": "What was IBM's income tax expense or benefit in fiscal 2020?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])864(?![\\d,])",
+  "expected_value": -864000000.0
+ },
+ {
+  "id": 161,
+  "ticker": "IBM",
+  "fiscal_year": 2020,
+  "question": "What were IBM's diluted earnings per share in fiscal 2020?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])6\\.23(?![\\d,])",
+  "expected_value": 6.23
+ },
+ {
+  "id": 162,
+  "ticker": "IBM",
+  "fiscal_year": 2021,
+  "question": "What was IBM's total revenue in fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])57,350(?![\\d,])",
+  "expected_value": 57350000000.0
+ },
+ {
+  "id": 163,
+  "ticker": "IBM",
+  "fiscal_year": 2021,
+  "question": "What was IBM's net income or loss in fiscal 2021, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])5,743(?![\\d,])",
+  "expected_value": 5743000000.0
+ },
+ {
+  "id": 164,
+  "ticker": "IBM",
+  "fiscal_year": 2021,
+  "question": "What were IBM's total assets at the end of fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])132,001(?![\\d,])",
+  "expected_value": 132001000000.0
+ },
+ {
+  "id": 165,
+  "ticker": "IBM",
+  "fiscal_year": 2021,
+  "question": "How much cash and cash equivalents did IBM have at the end of fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])6,650(?![\\d,])",
+  "expected_value": 6650000000.0
+ },
+ {
+  "id": 166,
+  "ticker": "IBM",
+  "fiscal_year": 2021,
+  "question": "What was IBM's shareholders' equity at the end of fiscal 2021, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])18,901(?![\\d,])",
+  "expected_value": 18901000000.0
+ },
+ {
+  "id": 167,
+  "ticker": "IBM",
+  "fiscal_year": 2021,
+  "question": "How much cash did IBM's operating activities provide in fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])12,796(?![\\d,])",
+  "expected_value": 12796000000.0
+ },
+ {
+  "id": 168,
+  "ticker": "IBM",
+  "fiscal_year": 2021,
+  "question": "What was IBM's income tax expense or benefit in fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])124(?![\\d,])",
+  "expected_value": 124000000.0
+ },
+ {
+  "id": 169,
+  "ticker": "IBM",
+  "fiscal_year": 2021,
+  "question": "What were IBM's diluted earnings per share in fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])6\\.35(?![\\d,])",
+  "expected_value": 6.35
+ },
+ {
+  "id": 170,
+  "ticker": "IBM",
+  "fiscal_year": 2022,
+  "question": "What was IBM's total revenue in fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])60,530(?![\\d,])",
+  "expected_value": 60530000000.0
+ },
+ {
+  "id": 171,
+  "ticker": "IBM",
+  "fiscal_year": 2022,
+  "question": "What was IBM's net income or loss in fiscal 2022, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])1,639(?![\\d,])",
+  "expected_value": 1639000000.0
+ },
+ {
+  "id": 172,
+  "ticker": "IBM",
+  "fiscal_year": 2022,
+  "question": "What were IBM's total assets at the end of fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])127,243(?![\\d,])",
+  "expected_value": 127243000000.0
+ },
+ {
+  "id": 173,
+  "ticker": "IBM",
+  "fiscal_year": 2022,
+  "question": "How much cash and cash equivalents did IBM have at the end of fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])7,886(?![\\d,])",
+  "expected_value": 7886000000.0
+ },
+ {
+  "id": 174,
+  "ticker": "IBM",
+  "fiscal_year": 2022,
+  "question": "What was IBM's shareholders' equity at the end of fiscal 2022, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])21,944(?![\\d,])",
+  "expected_value": 21944000000.0
+ },
+ {
+  "id": 175,
+  "ticker": "IBM",
+  "fiscal_year": 2022,
+  "question": "How much cash did IBM's operating activities provide in fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])10,435(?![\\d,])",
+  "expected_value": 10435000000.0
+ },
+ {
+  "id": 176,
+  "ticker": "IBM",
+  "fiscal_year": 2022,
+  "question": "What was IBM's income tax expense or benefit in fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])626(?![\\d,])",
+  "expected_value": -626000000.0
+ },
+ {
+  "id": 177,
+  "ticker": "IBM",
+  "fiscal_year": 2022,
+  "question": "What were IBM's diluted earnings per share in fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])1\\.80(?![\\d,])",
+  "expected_value": 1.8
+ },
+ {
+  "id": 178,
+  "ticker": "IBM",
+  "fiscal_year": 2023,
+  "question": "What was IBM's total revenue in fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])61,860(?![\\d,])",
+  "expected_value": 61860000000.0
+ },
+ {
+  "id": 179,
+  "ticker": "IBM",
+  "fiscal_year": 2023,
+  "question": "What was IBM's net income or loss in fiscal 2023, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])7,502(?![\\d,])",
+  "expected_value": 7502000000.0
+ },
+ {
+  "id": 180,
+  "ticker": "IBM",
+  "fiscal_year": 2023,
+  "question": "What were IBM's total assets at the end of fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])135,241(?![\\d,])",
+  "expected_value": 135241000000.0
+ },
+ {
+  "id": 181,
+  "ticker": "IBM",
+  "fiscal_year": 2023,
+  "question": "How much cash and cash equivalents did IBM have at the end of fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])13,068(?![\\d,])",
+  "expected_value": 13068000000.0
+ },
+ {
+  "id": 182,
+  "ticker": "IBM",
+  "fiscal_year": 2023,
+  "question": "What was IBM's shareholders' equity at the end of fiscal 2023, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])22,533(?![\\d,])",
+  "expected_value": 22533000000.0
+ },
+ {
+  "id": 183,
+  "ticker": "IBM",
+  "fiscal_year": 2023,
+  "question": "How much cash did IBM's operating activities provide in fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])13,931(?![\\d,])",
+  "expected_value": 13931000000.0
+ },
+ {
+  "id": 184,
+  "ticker": "IBM",
+  "fiscal_year": 2023,
+  "question": "What was IBM's income tax expense or benefit in fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])1,176(?![\\d,])",
+  "expected_value": 1176000000.0
+ },
+ {
+  "id": 185,
+  "ticker": "IBM",
+  "fiscal_year": 2023,
+  "question": "What were IBM's diluted earnings per share in fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])8\\.14(?![\\d,])",
+  "expected_value": 8.14
+ },
+ {
+  "id": 186,
+  "ticker": "IBM",
+  "fiscal_year": 2024,
+  "question": "What was IBM's total revenue in fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])62,753(?![\\d,])",
+  "expected_value": 62753000000.0
+ },
+ {
+  "id": 187,
+  "ticker": "IBM",
+  "fiscal_year": 2024,
+  "question": "What was IBM's net income or loss in fiscal 2024, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])6,023(?![\\d,])",
+  "expected_value": 6023000000.0
+ },
+ {
+  "id": 188,
+  "ticker": "IBM",
+  "fiscal_year": 2024,
+  "question": "What were IBM's total assets at the end of fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])137,175(?![\\d,])",
+  "expected_value": 137175000000.0
+ },
+ {
+  "id": 189,
+  "ticker": "IBM",
+  "fiscal_year": 2024,
+  "question": "How much cash and cash equivalents did IBM have at the end of fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])13,947(?![\\d,])",
+  "expected_value": 13947000000.0
+ },
+ {
+  "id": 190,
+  "ticker": "IBM",
+  "fiscal_year": 2024,
+  "question": "What was IBM's shareholders' equity at the end of fiscal 2024, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])27,307(?![\\d,])",
+  "expected_value": 27307000000.0
+ },
+ {
+  "id": 191,
+  "ticker": "IBM",
+  "fiscal_year": 2024,
+  "question": "How much cash did IBM's operating activities provide in fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])13,445(?![\\d,])",
+  "expected_value": 13445000000.0
+ },
+ {
+  "id": 192,
+  "ticker": "IBM",
+  "fiscal_year": 2024,
+  "question": "What was IBM's income tax expense or benefit in fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])218(?![\\d,])",
+  "expected_value": -218000000.0
+ },
+ {
+  "id": 193,
+  "ticker": "IBM",
+  "fiscal_year": 2024,
+  "question": "What were IBM's diluted earnings per share in fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])6\\.43(?![\\d,])",
+  "expected_value": 6.43
+ },
+ {
+  "id": 194,
+  "ticker": "IBM",
+  "fiscal_year": 2025,
+  "question": "What was IBM's total revenue in fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])67,535(?![\\d,])",
+  "expected_value": 67535000000.0
+ },
+ {
+  "id": 195,
+  "ticker": "IBM",
+  "fiscal_year": 2025,
+  "question": "What was IBM's net income or loss in fiscal 2025, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])10,593(?![\\d,])",
+  "expected_value": 10593000000.0
+ },
+ {
+  "id": 196,
+  "ticker": "IBM",
+  "fiscal_year": 2025,
+  "question": "What were IBM's total assets at the end of fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])151,880(?![\\d,])",
+  "expected_value": 151880000000.0
+ },
+ {
+  "id": 197,
+  "ticker": "IBM",
+  "fiscal_year": 2025,
+  "question": "How much cash and cash equivalents did IBM have at the end of fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])13,587(?![\\d,])",
+  "expected_value": 13587000000.0
+ },
+ {
+  "id": 198,
+  "ticker": "IBM",
+  "fiscal_year": 2025,
+  "question": "What was IBM's shareholders' equity at the end of fiscal 2025, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])32,648(?![\\d,])",
+  "expected_value": 32648000000.0
+ },
+ {
+  "id": 199,
+  "ticker": "IBM",
+  "fiscal_year": 2025,
+  "question": "How much cash did IBM's operating activities provide in fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])13,193(?![\\d,])",
+  "expected_value": 13193000000.0
+ },
+ {
+  "id": 200,
+  "ticker": "IBM",
+  "fiscal_year": 2025,
+  "question": "What was IBM's income tax expense or benefit in fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])242(?![\\d,])",
+  "expected_value": -242000000.0
+ },
+ {
+  "id": 201,
+  "ticker": "IBM",
+  "fiscal_year": 2025,
+  "question": "What were IBM's diluted earnings per share in fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])11\\.17(?![\\d,])",
+  "expected_value": 11.17
+ },
+ {
+  "id": 202,
+  "ticker": "WMT",
+  "fiscal_year": 2021,
+  "question": "What was Walmart's total revenue in fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])559,151(?![\\d,])",
+  "expected_value": 559151000000.0
+ },
+ {
+  "id": 203,
+  "ticker": "WMT",
+  "fiscal_year": 2021,
+  "question": "What was Walmart's net income or loss in fiscal 2021, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])13,510(?![\\d,])",
+  "expected_value": 13510000000.0
+ },
+ {
+  "id": 204,
+  "ticker": "WMT",
+  "fiscal_year": 2021,
+  "question": "What were Walmart's total assets at the end of fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])252,496(?![\\d,])",
+  "expected_value": 252496000000.0
+ },
+ {
+  "id": 205,
+  "ticker": "WMT",
+  "fiscal_year": 2021,
+  "question": "What was Walmart's operating income in fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])22,548(?![\\d,])",
+  "expected_value": 22548000000.0
+ },
+ {
+  "id": 206,
+  "ticker": "WMT",
+  "fiscal_year": 2021,
+  "question": "What was Walmart's total cost of sales in fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])420,315(?![\\d,])",
+  "expected_value": 420315000000.0
+ },
+ {
+  "id": 207,
+  "ticker": "WMT",
+  "fiscal_year": 2021,
+  "question": "How much cash and cash equivalents did Walmart have at the end of fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])17,741(?![\\d,])",
+  "expected_value": 17741000000.0
+ },
+ {
+  "id": 208,
+  "ticker": "WMT",
+  "fiscal_year": 2021,
+  "question": "What was Walmart's shareholders' equity at the end of fiscal 2021, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])80,925(?![\\d,])",
+  "expected_value": 80925000000.0
+ },
+ {
+  "id": 209,
+  "ticker": "WMT",
+  "fiscal_year": 2021,
+  "question": "How much cash did Walmart's operating activities provide in fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])36,074(?![\\d,])",
+  "expected_value": 36074000000.0
+ },
+ {
+  "id": 210,
+  "ticker": "WMT",
+  "fiscal_year": 2021,
+  "question": "What was Walmart's income tax expense or benefit in fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])6,858(?![\\d,])",
+  "expected_value": 6858000000.0
+ },
+ {
+  "id": 211,
+  "ticker": "WMT",
+  "fiscal_year": 2021,
+  "question": "What were Walmart's diluted earnings per share in fiscal 2021?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])4\\.75(?![\\d,])",
+  "expected_value": 4.75
+ },
+ {
+  "id": 212,
+  "ticker": "WMT",
+  "fiscal_year": 2022,
+  "question": "What was Walmart's total revenue in fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])572,754(?![\\d,])",
+  "expected_value": 572754000000.0
+ },
+ {
+  "id": 213,
+  "ticker": "WMT",
+  "fiscal_year": 2022,
+  "question": "What was Walmart's net income or loss in fiscal 2022, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])13,673(?![\\d,])",
+  "expected_value": 13673000000.0
+ },
+ {
+  "id": 214,
+  "ticker": "WMT",
+  "fiscal_year": 2022,
+  "question": "What were Walmart's total assets at the end of fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])244,860(?![\\d,])",
+  "expected_value": 244860000000.0
+ },
+ {
+  "id": 215,
+  "ticker": "WMT",
+  "fiscal_year": 2022,
+  "question": "What was Walmart's operating income in fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])25,942(?![\\d,])",
+  "expected_value": 25942000000.0
+ },
+ {
+  "id": 216,
+  "ticker": "WMT",
+  "fiscal_year": 2022,
+  "question": "What was Walmart's total cost of sales in fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])429,000(?![\\d,])",
+  "expected_value": 429000000000.0
+ },
+ {
+  "id": 217,
+  "ticker": "WMT",
+  "fiscal_year": 2022,
+  "question": "How much cash and cash equivalents did Walmart have at the end of fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])14,760(?![\\d,])",
+  "expected_value": 14760000000.0
+ },
+ {
+  "id": 218,
+  "ticker": "WMT",
+  "fiscal_year": 2022,
+  "question": "What was Walmart's shareholders' equity at the end of fiscal 2022, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])83,253(?![\\d,])",
+  "expected_value": 83253000000.0
+ },
+ {
+  "id": 219,
+  "ticker": "WMT",
+  "fiscal_year": 2022,
+  "question": "How much cash did Walmart's operating activities provide in fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])24,181(?![\\d,])",
+  "expected_value": 24181000000.0
+ },
+ {
+  "id": 220,
+  "ticker": "WMT",
+  "fiscal_year": 2022,
+  "question": "What was Walmart's income tax expense or benefit in fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])4,756(?![\\d,])",
+  "expected_value": 4756000000.0
+ },
+ {
+  "id": 221,
+  "ticker": "WMT",
+  "fiscal_year": 2022,
+  "question": "What were Walmart's diluted earnings per share in fiscal 2022?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])4\\.87(?![\\d,])",
+  "expected_value": 4.87
+ },
+ {
+  "id": 222,
+  "ticker": "WMT",
+  "fiscal_year": 2023,
+  "question": "What was Walmart's total revenue in fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])611,289(?![\\d,])",
+  "expected_value": 611289000000.0
+ },
+ {
+  "id": 223,
+  "ticker": "WMT",
+  "fiscal_year": 2023,
+  "question": "What was Walmart's net income or loss in fiscal 2023, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])11,680(?![\\d,])",
+  "expected_value": 11680000000.0
+ },
+ {
+  "id": 224,
+  "ticker": "WMT",
+  "fiscal_year": 2023,
+  "question": "What were Walmart's total assets at the end of fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])243,197(?![\\d,])",
+  "expected_value": 243197000000.0
+ },
+ {
+  "id": 225,
+  "ticker": "WMT",
+  "fiscal_year": 2023,
+  "question": "What was Walmart's operating income in fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])20,428(?![\\d,])",
+  "expected_value": 20428000000.0
+ },
+ {
+  "id": 226,
+  "ticker": "WMT",
+  "fiscal_year": 2023,
+  "question": "What was Walmart's total cost of sales in fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])463,721(?![\\d,])",
+  "expected_value": 463721000000.0
+ },
+ {
+  "id": 227,
+  "ticker": "WMT",
+  "fiscal_year": 2023,
+  "question": "How much cash and cash equivalents did Walmart have at the end of fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])8,625(?![\\d,])",
+  "expected_value": 8625000000.0
+ },
+ {
+  "id": 228,
+  "ticker": "WMT",
+  "fiscal_year": 2023,
+  "question": "What was Walmart's shareholders' equity at the end of fiscal 2023, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])76,693(?![\\d,])",
+  "expected_value": 76693000000.0
+ },
+ {
+  "id": 229,
+  "ticker": "WMT",
+  "fiscal_year": 2023,
+  "question": "How much cash did Walmart's operating activities provide in fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])28,841(?![\\d,])",
+  "expected_value": 28841000000.0
+ },
+ {
+  "id": 230,
+  "ticker": "WMT",
+  "fiscal_year": 2023,
+  "question": "What was Walmart's income tax expense or benefit in fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])5,724(?![\\d,])",
+  "expected_value": 5724000000.0
+ },
+ {
+  "id": 231,
+  "ticker": "WMT",
+  "fiscal_year": 2023,
+  "question": "What were Walmart's diluted earnings per share in fiscal 2023?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])4\\.27(?![\\d,])",
+  "expected_value": 4.27
+ },
+ {
+  "id": 232,
+  "ticker": "WMT",
+  "fiscal_year": 2024,
+  "question": "What was Walmart's total revenue in fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])648,125(?![\\d,])",
+  "expected_value": 648125000000.0
+ },
+ {
+  "id": 233,
+  "ticker": "WMT",
+  "fiscal_year": 2024,
+  "question": "What was Walmart's net income or loss in fiscal 2024, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])15,511(?![\\d,])",
+  "expected_value": 15511000000.0
+ },
+ {
+  "id": 234,
+  "ticker": "WMT",
+  "fiscal_year": 2024,
+  "question": "What were Walmart's total assets at the end of fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])252,399(?![\\d,])",
+  "expected_value": 252399000000.0
+ },
+ {
+  "id": 235,
+  "ticker": "WMT",
+  "fiscal_year": 2024,
+  "question": "What was Walmart's operating income in fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])27,012(?![\\d,])",
+  "expected_value": 27012000000.0
+ },
+ {
+  "id": 236,
+  "ticker": "WMT",
+  "fiscal_year": 2024,
+  "question": "What was Walmart's total cost of sales in fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])490,142(?![\\d,])",
+  "expected_value": 490142000000.0
+ },
+ {
+  "id": 237,
+  "ticker": "WMT",
+  "fiscal_year": 2024,
+  "question": "How much cash and cash equivalents did Walmart have at the end of fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])9,867(?![\\d,])",
+  "expected_value": 9867000000.0
+ },
+ {
+  "id": 238,
+  "ticker": "WMT",
+  "fiscal_year": 2024,
+  "question": "What was Walmart's shareholders' equity at the end of fiscal 2024, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])83,861(?![\\d,])",
+  "expected_value": 83861000000.0
+ },
+ {
+  "id": 239,
+  "ticker": "WMT",
+  "fiscal_year": 2024,
+  "question": "How much cash did Walmart's operating activities provide in fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])35,726(?![\\d,])",
+  "expected_value": 35726000000.0
+ },
+ {
+  "id": 240,
+  "ticker": "WMT",
+  "fiscal_year": 2024,
+  "question": "What was Walmart's income tax expense or benefit in fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])5,578(?![\\d,])",
+  "expected_value": 5578000000.0
+ },
+ {
+  "id": 241,
+  "ticker": "WMT",
+  "fiscal_year": 2024,
+  "question": "What were Walmart's diluted earnings per share in fiscal 2024?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])1\\.91(?![\\d,])",
+  "expected_value": 1.91
+ },
+ {
+  "id": 242,
+  "ticker": "WMT",
+  "fiscal_year": 2025,
+  "question": "What was Walmart's total revenue in fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])680,985(?![\\d,])",
+  "expected_value": 680985000000.0
+ },
+ {
+  "id": 243,
+  "ticker": "WMT",
+  "fiscal_year": 2025,
+  "question": "What was Walmart's net income or loss in fiscal 2025, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])19,436(?![\\d,])",
+  "expected_value": 19436000000.0
+ },
+ {
+  "id": 244,
+  "ticker": "WMT",
+  "fiscal_year": 2025,
+  "question": "What were Walmart's total assets at the end of fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])260,823(?![\\d,])",
+  "expected_value": 260823000000.0
+ },
+ {
+  "id": 245,
+  "ticker": "WMT",
+  "fiscal_year": 2025,
+  "question": "What was Walmart's operating income in fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])29,348(?![\\d,])",
+  "expected_value": 29348000000.0
+ },
+ {
+  "id": 246,
+  "ticker": "WMT",
+  "fiscal_year": 2025,
+  "question": "What was Walmart's total cost of sales in fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])511,753(?![\\d,])",
+  "expected_value": 511753000000.0
+ },
+ {
+  "id": 247,
+  "ticker": "WMT",
+  "fiscal_year": 2025,
+  "question": "How much cash and cash equivalents did Walmart have at the end of fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])9,037(?![\\d,])",
+  "expected_value": 9037000000.0
+ },
+ {
+  "id": 248,
+  "ticker": "WMT",
+  "fiscal_year": 2025,
+  "question": "What was Walmart's shareholders' equity at the end of fiscal 2025, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])91,013(?![\\d,])",
+  "expected_value": 91013000000.0
+ },
+ {
+  "id": 249,
+  "ticker": "WMT",
+  "fiscal_year": 2025,
+  "question": "How much cash did Walmart's operating activities provide in fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])36,443(?![\\d,])",
+  "expected_value": 36443000000.0
+ },
+ {
+  "id": 250,
+  "ticker": "WMT",
+  "fiscal_year": 2025,
+  "question": "What was Walmart's income tax expense or benefit in fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])6,152(?![\\d,])",
+  "expected_value": 6152000000.0
+ },
+ {
+  "id": 251,
+  "ticker": "WMT",
+  "fiscal_year": 2025,
+  "question": "What were Walmart's diluted earnings per share in fiscal 2025?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])2\\.41(?![\\d,])",
+  "expected_value": 2.41
+ },
+ {
+  "id": 252,
+  "ticker": "WMT",
+  "fiscal_year": 2026,
+  "question": "What was Walmart's total revenue in fiscal 2026?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])713,163(?![\\d,])",
+  "expected_value": 713163000000.0
+ },
+ {
+  "id": 253,
+  "ticker": "WMT",
+  "fiscal_year": 2026,
+  "question": "What was Walmart's net income or loss in fiscal 2026, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])21,893(?![\\d,])",
+  "expected_value": 21893000000.0
+ },
+ {
+  "id": 254,
+  "ticker": "WMT",
+  "fiscal_year": 2026,
+  "question": "What were Walmart's total assets at the end of fiscal 2026?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])284,668(?![\\d,])",
+  "expected_value": 284668000000.0
+ },
+ {
+  "id": 255,
+  "ticker": "WMT",
+  "fiscal_year": 2026,
+  "question": "What was Walmart's operating income in fiscal 2026?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])29,825(?![\\d,])",
+  "expected_value": 29825000000.0
+ },
+ {
+  "id": 256,
+  "ticker": "WMT",
+  "fiscal_year": 2026,
+  "question": "What was Walmart's total cost of sales in fiscal 2026?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])535,395(?![\\d,])",
+  "expected_value": 535395000000.0
+ },
+ {
+  "id": 257,
+  "ticker": "WMT",
+  "fiscal_year": 2026,
+  "question": "How much cash and cash equivalents did Walmart have at the end of fiscal 2026?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])10,727(?![\\d,])",
+  "expected_value": 10727000000.0
+ },
+ {
+  "id": 258,
+  "ticker": "WMT",
+  "fiscal_year": 2026,
+  "question": "What was Walmart's shareholders' equity at the end of fiscal 2026, without noncontrolling interests?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])99,617(?![\\d,])",
+  "expected_value": 99617000000.0
+ },
+ {
+  "id": 259,
+  "ticker": "WMT",
+  "fiscal_year": 2026,
+  "question": "How much cash did Walmart's operating activities provide in fiscal 2026?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])41,565(?![\\d,])",
+  "expected_value": 41565000000.0
+ },
+ {
+  "id": 260,
+  "ticker": "WMT",
+  "fiscal_year": 2026,
+  "question": "What was Walmart's income tax expense or benefit in fiscal 2026?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])7,199(?![\\d,])",
+  "expected_value": 7199000000.0
+ },
+ {
+  "id": 261,
+  "ticker": "WMT",
+  "fiscal_year": 2026,
+  "question": "What were Walmart's diluted earnings per share in fiscal 2026?",
+  "answerable": true,
+  "expected_pattern": "(?<![\\d,.])2\\.73(?![\\d,])",
+  "expected_value": 2.73
+ }
+]

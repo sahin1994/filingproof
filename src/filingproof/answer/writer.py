@@ -32,7 +32,7 @@ THREE_LINES = re.compile(
     r"ANSWER:\s*(?P<sentence>.+?)\s*PASSAGE:\s*\[?(?P<number>\d+)\]?[^\n]*\s*QUOTE:\s*(?P<quote>.+)",
     re.S,
 )
-NEXT_PART = re.compile(r"\n\s*(?:ANSWER|PASSAGE|QUOTE|NOT FOUND)")
+NEXT_PART = re.compile(r"\n\s*(?:ANSWER|PASSAGE|QUOTE|NOTE|NOT FOUND)")
 
 
 class BadReply(ValueError):

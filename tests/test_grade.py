@@ -23,6 +23,7 @@ def question(value=404_548_000_000, year=2026, answerable=True):
         "Total assets were $404.5 billion in fiscal 2026.",
         "At September 26, 2026, they were $404,548,000,000.",
         "They were $404,548 million in 2026, up from $359,241 million in 2025.",
+        "They were $350,000 million without leases and $404,548 million in total.",
     ],
 )
 def test_figure_is_right_in_any_scale(sentence):

@@ -8,7 +8,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from filingproof.checks import SCALES, find_figures, years_of
+from filingproof.checks import SCALES, Figure, find_figures, years_of
 from filingproof.models import Passage
 
 QUESTIONS = Path(__file__).parent / "questions"
@@ -56,15 +56,20 @@ def passage_found(question: Question, passages: Iterable[Passage]) -> bool:
 
 
 def _has_the_value(sentence: str, expected: float, fiscal_year: int) -> bool:
-    """The first figure given for the year has to match, within the rounding it is shown with."""
+    """One figure given for the year has to match, within the rounding it is shown with."""
     figures = find_figures(sentence)
     years = years_of(figures, sentence)
-    first = next((f for f, y in zip(figures, years, strict=True) if y in (None, fiscal_year)), None)
-    if first is None:
-        return False
-    scale = SCALES.get(first.scale, 1)
-    decimals = len(first.digits.partition(".")[2])
-    close = abs(float(first.digits) * scale - abs(expected)) <= 0.5 * scale / 10**decimals
-    words = re.sub(r"\([^)]*\)", "", sentence[: first.start])
-    negative = first.negative or bool(re.search(r"\b(?:loss|negative|benefit)\b", words, re.I))
+    return any(
+        _matches(figure, expected, sentence)
+        for figure, year in zip(figures, years, strict=True)
+        if year in (None, fiscal_year)
+    )
+
+
+def _matches(figure: Figure, expected: float, sentence: str) -> bool:
+    scale = SCALES.get(figure.scale, 1)
+    decimals = len(figure.digits.partition(".")[2])
+    close = abs(float(figure.digits) * scale - abs(expected)) <= 0.5 * scale / 10**decimals
+    words = re.sub(r"\([^)]*\)", "", sentence[: figure.start])
+    negative = figure.negative or bool(re.search(r"\b(?:loss|negative|benefit)\b", words, re.I))
     return close and negative == (expected < 0)

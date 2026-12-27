@@ -71,6 +71,11 @@ def test_failed_check_then_good_is_corrected():
     assert "$66.9 billion is not in the quote" in writer.corrections[1].problem
 
 
+def test_the_second_try_is_told_which_line_to_copy():
+    _, writer = run(reply("Sales were $66,952 million.", "Net sales | 66,952"), GOOD)
+    assert f'Quote this whole line: "{ROW}"' in writer.corrections[1].problem
+
+
 def test_failed_twice_is_blocked_with_no_sentence():
     result, _ = run(WRONG_YEAR, WRONG_YEAR)
     assert (result.status, result.sentence, result.quote) == ("blocked", None, None)

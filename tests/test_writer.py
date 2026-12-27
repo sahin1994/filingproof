@@ -22,7 +22,9 @@ def test_brackets_and_quote_marks_from_the_model_are_dropped():
     assert parse_reply(reply) == DRAFT
 
 
-@pytest.mark.parametrize("extra", ["\n\nANSWER: Again.", "\nNOT FOUND", "\nPASSAGE: 3"])
+@pytest.mark.parametrize(
+    "extra", ["\n\nANSWER: Again.", "\nNOT FOUND", "\nPASSAGE: 3", "\nNOTE: In millions."]
+)
 def test_reply_that_runs_on_after_the_quote_is_cut(extra):
     assert parse_reply(GOOD + extra) == DRAFT
 
