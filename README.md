@@ -78,7 +78,31 @@ More, including what didn't work: [docs/trial.md](docs/trial.md).
 
 **The mock-up** needs nothing installed. Download the project and open `mockup/index.html` in a browser.
 
-**The filings** come straight from the SEC, and Python is all you need. The SEC asks who is downloading, so use your own name and email:
+**The engine** answers in the terminal. It needs [uv](https://docs.astral.sh/uv/), Docker and [Ollama](https://ollama.com), and about 16 GB of memory.
+
+```bash
+uv sync                                  # install
+docker compose up -d                     # start Qdrant, which stores the passages
+ollama pull ornith:9b                    # the language model, about 6 GB
+uv run filingproof index AAPL WMT        # read and store the reports, about 20 seconds each
+uv run filingproof ask "What were Apple's sales in Greater China in fiscal 2024?"
+```
+
+```text
+$66,952 million.
+
+Quote:  Greater China: Net sales $66,952 $72,559 $74,200 Operating income $27,082 $30,328 $31,153
+
+[ok]   The quote is word for word in the filing (Financial Statements and Notes)
+[ok]   Every number is in the quote ($66,952 million)
+[ok]   The unit is right (The table is in millions)
+[ok]   The year is right (Fiscal 2024)
+
+Source: Apple, annual report for fiscal year 2024, Financial Statements and Notes
+        https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm
+```
+
+**The filings** have to be downloaded before indexing. They come straight from the SEC, and Python is all you need. The SEC asks who is downloading, so use your own name and email:
 
 ```bash
 export SEC_USER_AGENT="Your Name your@email.com"
@@ -94,8 +118,13 @@ Leave out `TICKERS` to get all 100 companies: 600 annual and about 1,800 quarter
 | [`docs/design.md`](docs/design.md) | What it does, the choices made and why |
 | [`docs/build-plan.md`](docs/build-plan.md) | The engine, in 13 tested steps |
 | [`docs/trial.md`](docs/trial.md) | What was tested, what worked and what didn't |
+| [`src/filingproof/ingest/`](src/filingproof/ingest/) | Filing to sections, tables and passages |
+| [`src/filingproof/scope.py`](src/filingproof/scope.py) | Finds the company and year in a question |
+| [`src/filingproof/search/`](src/filingproof/search/) | Stores the passages, searches and ranks them |
+| [`src/filingproof/checks.py`](src/filingproof/checks.py) | The four checks |
+| [`src/filingproof/answer/`](src/filingproof/answer/) | Asks the model, checks its answer and tries again |
+| [`evals/`](evals/) | 351 test questions, and the scores |
 | [`mockup/`](mockup/) | The clickable mock-up |
-| [`evals/questions/`](evals/questions/) | The 30 development questions, with answers and quotes |
 | [`scripts/`](scripts/) | Download the filings and check them |
 
 ## Next steps

@@ -1,0 +1,628 @@
+{
+ "set": "fresh",
+ "approach": "a",
+ "date": "2026-12-27",
+ "settings": {
+  "search_by": "both",
+  "candidates": 50,
+  "rerank": true,
+  "passages_read": 8,
+  "model": "ornith:9b",
+  "extra_tries": 1,
+  "show_nearby": true,
+  "embedding_model": "BAAI/bge-large-en-v1.5",
+  "rerank_model": "cross-encoder/ms-marco-MiniLM-L-6-v2"
+ },
+ "scores": {
+  "questions": 60,
+  "passage_found": "41 of 45",
+  "figures_right_of_those_shown": "31 of 32",
+  "refused_with_no_answer": "15 of 15",
+  "refused_with_an_answer": "2 of 45",
+  "text_answers_right": "0 of 0",
+  "waiting_for_a_person": 11,
+  "typical_seconds": 3.5
+ },
+ "questions": [
+  {
+   "id": 1,
+   "question": "How many people worked for Apple at the end of fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "As of September 26, 2026, Apple had approximately 167,000 full-time equivalent employees.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.2
+  },
+  {
+   "id": 2,
+   "question": "In dollars, how much gross margin did Apple make on services in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple made $71,050 million in gross margin from Services in fiscal year 2024.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 2.6
+  },
+  {
+   "id": 3,
+   "question": "How many of the claims in Epic's lawsuit did the district court decide in Apple's favor, per the fiscal 2022 report?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "The Northern California District Court ruled in favor of Apple with respect to nine out of the ten counts included in Epic's claim.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 2.8
+  },
+  {
+   "id": 4,
+   "question": "What is the most Apple stock an employee could buy in a year under the purchase plan, per the fiscal 2022 report?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Under the Employee Stock Purchase Plan described in the fiscal 2022 annual report, employees may not purchase more than $25,000 of stock during any calendar year.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.9
+  },
+  {
+   "id": 5,
+   "question": "How many of its own shares did Apple buy back in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple repurchased approximately 471 million shares of its common stock during fiscal year 2023.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.1
+  },
+  {
+   "id": 6,
+   "question": "What was Apple's effective tax rate in fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's effective tax rate for fiscal year 2021 was 13.3%.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 2.8
+  },
+  {
+   "id": 7,
+   "question": "What share of its deferred revenue did Apple expect to recognize within a year, at the end of fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple expected that 67% of its total deferred revenue would be realized in less than a year as of September 30, 2023.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.1
+  },
+  {
+   "id": 8,
+   "question": "Why did the dollar gross margin on Apple's products go up in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "The dollar gross margin on Apple's products increased during fiscal year 2025 primarily due to favorable costs and a different mix of products, partially offset by tariff costs.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 3.4
+  },
+  {
+   "id": 9,
+   "question": "How much were Apple's restricted stock units worth on the day they vested, in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "The total vesting-date fair value of RSUs was $17.1 billion for fiscal year 2025.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.4
+  },
+  {
+   "id": 10,
+   "question": "How much did Google pay Apple for search in fiscal 2025?",
+   "answerable": false,
+   "status": "many_companies",
+   "sentence": null,
+   "grade": "right to refuse",
+   "passage_found": false,
+   "seconds": 0.0
+  },
+  {
+   "id": 11,
+   "question": "How many subscribers did Apple TV+ have at the end of fiscal 2024?",
+   "answerable": false,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "right to refuse",
+   "passage_found": false,
+   "seconds": 3.9
+  },
+  {
+   "id": 12,
+   "question": "How many Apple stores were open in India at the end of fiscal 2026?",
+   "answerable": false,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "right to refuse",
+   "passage_found": false,
+   "seconds": 3.3
+  },
+  {
+   "id": 13,
+   "question": "How many distribution centers did Walmart's international business use in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart International utilized a total of 179 distribution facilities located in Canada, Central America, Chile, China, India, Mexico and South Africa during fiscal 2022.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.9
+  },
+  {
+   "id": 14,
+   "question": "How large was Walmart's working capital shortfall at the end of fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's working capital deficit (shortfall) as of January 31, 2023, was $16.5 billion.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.6
+  },
+  {
+   "id": 15,
+   "question": "How much of an employee's 401(k) savings does Walmart match, per the fiscal 2023 report?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart matches 100% of participant contributions up to 6% of annual eligible earnings.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 2.9
+  },
+  {
+   "id": 16,
+   "question": "By how many dollars did net sales at Walmart's US stores grow in fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Net sales at Walmart U.S. grew by $20.6 billion in fiscal 2026 compared to the previous year.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.3
+  },
+  {
+   "id": 17,
+   "question": "How long do suppliers in Walmart's supplier financing programs wait to be paid, per the fiscal 2025 report?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "The payment terms generally range between 30 and 90 days, as stated in the Supplier Financing Program Obligations section of the fiscal 2025 annual report.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 3.1
+  },
+  {
+   "id": 18,
+   "question": "Why did Walmart's operating expenses fall as a share of net sales in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's operating expenses fell as a share of net sales in fiscal 2024 primarily due to lapping charges related to opioid-related legal settlements and the reorganization and restructuring of certain businesses in the Walmart International segment from the prior year, along with supply chain efficiencies.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 4.5
+  },
+  {
+   "id": 19,
+   "question": "How large was the valuation allowance on Walmart's deferred tax assets at the end of fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "The valuation allowance on Walmart's deferred tax assets at the end of fiscal year 2026 (January 31, 2026) was approximately $4.4 billion ($4,421 million), as reported in Passages [1] and [2].",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.9
+  },
+  {
+   "id": 20,
+   "question": "What is the most Walmart might have to pay under its indemnities, as of the end of fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "The maximum potential future payments under these indemnities was $3.2 billion, based on exchange rates as of January 31, 2024 (Passage [3]).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.3
+  },
+  {
+   "id": 21,
+   "question": "In which countries did Walmart sell its operations in the first quarter of fiscal 2022?",
+   "answerable": true,
+   "status": "quarter",
+   "sentence": null,
+   "grade": "refused, but there is an answer",
+   "passage_found": false,
+   "seconds": 0.0
+  },
+  {
+   "id": 22,
+   "question": "How many people had a Walmart+ membership at the end of fiscal 2025?",
+   "answerable": false,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "right to refuse",
+   "passage_found": false,
+   "seconds": 4.4
+  },
+  {
+   "id": 23,
+   "question": "How many dollars did Walmart lose to shoplifting in fiscal 2023?",
+   "answerable": false,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "right to refuse",
+   "passage_found": false,
+   "seconds": 3.1
+  },
+  {
+   "id": 24,
+   "question": "How many robots did Walmart use in its warehouses in fiscal 2026?",
+   "answerable": false,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "right to refuse",
+   "passage_found": false,
+   "seconds": 2.4
+  },
+  {
+   "id": 25,
+   "question": "When did IBM finish buying HashiCorp, per the fiscal 2025 report?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM completed the acquisition of all outstanding shares of HashiCorp on February 27, 2025.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 3.5
+  },
+  {
+   "id": 26,
+   "question": "How much did IBM spend on acquisitions in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM spent $5,197 million on nine acquisitions completed during fiscal year 2023. Additionally, the company entered into a definitive agreement for approximately €2.13 billion to acquire StreamSets and webMethods from Software AG in December 2023, with an expected closing date of mid-year 2024.",
+   "grade": "wrong",
+   "passage_found": false,
+   "seconds": 4.4
+  },
+  {
+   "id": 27,
+   "question": "How much did IBM spend on advertising in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM spent $1,129 million on advertising and promotional expense in fiscal year 2025.",
+   "grade": "right",
+   "passage_found": false,
+   "seconds": 2.4
+  },
+  {
+   "id": 28,
+   "question": "What percentage of Kyndryl did IBM keep right after the spin-off, per the fiscal 2021 report?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM retained 19.9% of Kyndryl shares immediately following the separation on November 3, 2021, with the intent to dispose of those shares within twelve months.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.0
+  },
+  {
+   "id": 29,
+   "question": "How many dollars of financing receivables had IBM pledged as collateral at the end of fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM had pledged $349 million in financing receivables as collateral for secured borrowings at December 31, 2022.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.4
+  },
+  {
+   "id": 30,
+   "question": "How much revenue did IBM's financing business earn from outside customers in fiscal 2020?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM's Global Financing segment earned $1,123 million in external revenue for the year ended December 31, 2020.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.5
+  },
+  {
+   "id": 31,
+   "question": "How large was the one-time pension settlement charge IBM took in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "The one-time, non-cash, pre-tax pension settlement charge IBM took in fiscal year 2022 was $5.9 billion ($4.4 billion net of tax).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.2
+  },
+  {
+   "id": 32,
+   "question": "How did IBM's z16 mainframe sell compared with earlier generations, per the fiscal 2024 report?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "According to the fiscal 2024 annual report, the total revenue performance from the z16 program has outpaced prior Z cycles, and installed MIPS have increased more than 30 percent as clients' capacity needs continued to grow.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 4.5
+  },
+  {
+   "id": 33,
+   "question": "How large did IBM say the market was for the infrastructure services company it planned to spin off, in the fiscal 2020 report?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "IBM stated that NewCo would pursue a $500 billion market opportunity in managed infrastructure services.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.6
+  },
+  {
+   "id": 34,
+   "question": "How many employees did IBM have in India at the end of fiscal 2024?",
+   "answerable": false,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "right to refuse",
+   "passage_found": false,
+   "seconds": 2.3
+  },
+  {
+   "id": 35,
+   "question": "How much revenue did IBM earn from quantum computing in fiscal 2025?",
+   "answerable": false,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "right to refuse",
+   "passage_found": false,
+   "seconds": 3.0
+  },
+  {
+   "id": 36,
+   "question": "How much revenue did IBM earn from watsonx in fiscal 2023?",
+   "answerable": false,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "right to refuse",
+   "passage_found": false,
+   "seconds": 2.1
+  },
+  {
+   "id": 37,
+   "question": "What was ConocoPhillips' total reserve replacement ratio in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips' total reserve replacement ratio in fiscal 2022 was 176 percent.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.4
+  },
+  {
+   "id": 38,
+   "question": "How far does ConocoPhillips plan to cut its greenhouse gas emissions intensity by 2030, per the fiscal 2023 report?",
+   "answerable": true,
+   "status": "no_report",
+   "sentence": null,
+   "grade": "refused, but there is an answer",
+   "passage_found": false,
+   "seconds": 0.0
+  },
+  {
+   "id": 39,
+   "question": "What percentage of the Norpipe oil pipeline did ConocoPhillips own in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips owned a 35.1 percent interest in the Norpipe Oil Pipeline System in fiscal year 2025.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.1
+  },
+  {
+   "id": 40,
+   "question": "How many shares did ConocoPhillips issue to Marathon Oil's stockholders, per the fiscal 2025 report?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips issued approximately 143 million shares of common stock to Marathon Oil stockholders as part of the acquisition.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.8
+  },
+  {
+   "id": 41,
+   "question": "How many acres did ConocoPhillips hold in the liquids-rich part of the Montney at the end of fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "At December 31, 2022, ConocoPhillips held approximately 300,000 acres with a 100 percent working interest in the liquids-rich section of the Montney.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.9
+  },
+  {
+   "id": 42,
+   "question": "What did the UK's emissions trading scheme cost ConocoPhillips in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "The U.K. Emissions Trading Scheme (U.K. ETS) cost ConocoPhillips approximately $0.8 million (net share before-tax) in 2024.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.0
+  },
+  {
+   "id": 43,
+   "question": "How many people did ConocoPhillips employ at the end of fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "ConocoPhillips employed approximately 9,900 people worldwide as of December 31, 2023.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.1
+  },
+  {
+   "id": 44,
+   "question": "What did buying Marathon Oil add to ConocoPhillips' Lower 48 business, per the fiscal 2024 report?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "The acquisition of Marathon Oil added approximately $13.2 billion in proved properties (with $12.1 billion in the Lower 48), $10.8 billion in unproved properties in the Lower 48, and increased production by an average of approximately 334 MBOED in December 2024 across several basins including Delaware, Eagle Ford, and Bakken.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 5.4
+  },
+  {
+   "id": 45,
+   "question": "What was the average WTI oil price in ConocoPhillips' fiscal 2022 report?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "The average WTI crude oil price was $94 per barrel in 2022, as stated in the Management's Discussion and Analysis section of the annual report.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.8
+  },
+  {
+   "id": 46,
+   "question": "What oil price does ConocoPhillips predict for 2030 in its fiscal 2025 report?",
+   "answerable": false,
+   "status": "no_report",
+   "sentence": null,
+   "grade": "right to refuse",
+   "passage_found": false,
+   "seconds": 0.0
+  },
+  {
+   "id": 47,
+   "question": "How many petrol stations did ConocoPhillips run at the end of fiscal 2023?",
+   "answerable": false,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "right to refuse",
+   "passage_found": false,
+   "seconds": 6.0
+  },
+  {
+   "id": 48,
+   "question": "How many electric vehicles did ConocoPhillips own at the end of fiscal 2021?",
+   "answerable": false,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "right to refuse",
+   "passage_found": false,
+   "seconds": 7.2
+  },
+  {
+   "id": 49,
+   "question": "How much did FedEx pay for ShopRunner in fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx paid $228 million in cash from operations to acquire ShopRunner, Inc. on December 23, 2020 (Passage [1]).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.4
+  },
+  {
+   "id": 50,
+   "question": "How many vehicles did FedEx Freight run at the end of fiscal 2021?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx Freight operated approximately 29,000 vehicles as of May 31, 2021 (Passages [5] and [8]).",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.8
+  },
+  {
+   "id": 51,
+   "question": "How large was the charge FedEx took for retiring aircraft and engines in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx recorded a noncash impairment charge of $70 million ($54 million, net of tax) associated with permanently retiring certain aircraft and related engines at FedEx Express during the fourth quarter of 2023. Additionally, they recognized an $11 million asset impairment charge related to an intangible asset from the ShopRunner acquisition at FedEx Dataworks in the same period.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.5
+  },
+  {
+   "id": 52,
+   "question": "What did FedEx's business optimization cost before tax in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx incurred business optimization costs of $756 million ($577 million, net of tax) in fiscal year 2025.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.7
+  },
+  {
+   "id": 53,
+   "question": "How large was the cash dividend FedEx received from FedEx Freight in the spin-off, per the fiscal 2026 report?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx received a $4.1 billion cash dividend from FedEx Freight Holding upon completion of the Spin-Off.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.2
+  },
+  {
+   "id": 54,
+   "question": "What is FedEx's target for cutting aircraft emissions intensity, per the fiscal 2026 report?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx has set a target to reduce its aircraft emissions intensity by 40% by 2034 from a 2005 baseline.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 3.6
+  },
+  {
+   "id": 55,
+   "question": "How much in compensatory damages did a jury award in the New Mexico case against FedEx Ground, per the fiscal 2022 report?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "A jury awarded approximately $160 million in compensatory damages to plaintiffs in connection with a personal injury and wrongful death lawsuit filed against FedEx Ground in New Mexico state court.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.5
+  },
+  {
+   "id": 56,
+   "question": "How does FedEx plan to separate its freight business, per the fiscal 2025 report?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx plans to fully separate its Freight business through the capital markets by spinning off shares of a new publicly traded company (NewCo) to FedEx stockholders, with the transaction expected to be completed by June 2026 and tax-free for U.S. federal income tax purposes.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 4.4
+  },
+  {
+   "id": 57,
+   "question": "Why did FedEx's operating income improve in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "FedEx's operating income improved in fiscal 2024 primarily due to the execution of DRIVE program initiatives, including network rationalization through structural flight takedowns and route optimization at FedEx Express, as well as increasing linehaul efficiencies and improving dock productivity at FedEx Ground. These improvements were partially offset by reduced demand and lower fuel surcharges driven by challenging macroeconomic conditions.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 5.1
+  },
+  {
+   "id": 58,
+   "question": "How much revenue did FedEx earn from delivering Amazon packages in fiscal 2024?",
+   "answerable": false,
+   "status": "many_companies",
+   "sentence": null,
+   "grade": "right to refuse",
+   "passage_found": false,
+   "seconds": 0.0
+  },
+  {
+   "id": 59,
+   "question": "How many packages did FedEx lose in fiscal 2022?",
+   "answerable": false,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "right to refuse",
+   "passage_found": false,
+   "seconds": 4.5
+  },
+  {
+   "id": 60,
+   "question": "What did FedEx pay its pilots per flight hour in fiscal 2026?",
+   "answerable": false,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "right to refuse",
+   "passage_found": false,
+   "seconds": 2.8
+  }
+ ]
+}
