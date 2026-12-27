@@ -1,0 +1,207 @@
+import pytest
+
+from filingproof.checks import check
+from filingproof.ingest.tables import read_table
+from filingproof.models import Draft, Scope
+from tests.fakes import passage
+from tests.tables import APPLE_2024, APPLE_SEGMENTS, IBM_2025
+
+IN_2024 = Scope(ticker="AAPL", fiscal_year=2024, years=(2024,))
+CHINA_ROW = "Net sales  $  66,952  $  72,559  $  74,200"
+
+
+def table_passage(block=APPLE_SEGMENTS, above="(in millions):", report=APPLE_2024):
+    return passage(1, f"{above}\n{block}", report, read_table(block, above, report))
+
+
+CHINA = table_passage()
+
+
+def run(sentence, quote, source=CHINA, scope=IN_2024):
+    draft = Draft(sentence=sentence, passage_number=1, quote=quote)
+    checks = check(draft, source, scope)
+    assert [c.name for c in checks] == ["quote", "numbers", "unit", "year"]
+    return {c.name: c for c in checks}
+
+
+def statuses(*arguments, **named):
+    return {name: c.status for name, c in run(*arguments, **named).items()}
+
+
+ALL_PASS = dict.fromkeys(["quote", "numbers", "unit", "year"], "pass")
+
+
+@pytest.mark.parametrize(
+    "sentence, quote, name, status",
+    [
+        ("Sales were $66,952 million.", CHINA_ROW, "quote", "pass"),
+        ("Sales were $66,952 million.", "China $66,952", "quote", "fail"),  # not word for word
+        ("Sales were $66.9 billion.", CHINA_ROW, "numbers", "fail"),
+        ("Sales were $66,952 billion.", CHINA_ROW, "unit", "fail"),
+        ("Sales were $66,952.", CHINA_ROW, "unit", "fail"),  # would read as dollars
+        ("Sales were $72,559 million.", CHINA_ROW, "year", "fail"),  # that is fiscal 2023
+        ("Sales were $66,952 million.", CHINA_ROW, "year", "pass"),
+    ],
+)
+def test_table_answers(sentence, quote, name, status):
+    assert run(sentence, quote)[name].status == status
+
+
+# Quotes
+
+
+def test_a_right_answer_passes_everything():
+    assert statuses("Sales were $66,952 million in fiscal 2024.", CHINA_ROW) == ALL_PASS
+
+
+def test_spaces_bars_and_quote_marks_are_ignored_in_quotes():
+    source = passage(1, "The company\u2019s \u201cServices\u201d sales  grew.")
+    quote = '"The company\'s "Services" | sales grew."'
+    assert run("Services grew.", quote, source)["quote"].status == "pass"
+
+
+def test_part_of_a_number_is_not_a_quote():
+    assert run("Sales were $6,952 million.", "6,952")["quote"].status == "fail"
+
+
+@pytest.mark.parametrize("quote", ["", "  ", '""', "."])
+def test_an_empty_quote_fails(quote):
+    assert run("Sales grew.", quote)["quote"].status == "fail"
+
+
+# Numbers
+
+
+def test_number_elsewhere_in_the_passage_is_nearby():
+    text = "Gross profit rate increased 23 basis points. Pricing drove the increase."
+    checks = run("It rose 23 basis points.", "Pricing drove the increase.", passage(1, text))
+    assert checks["numbers"].status == "nearby"
+
+
+def test_dates_are_not_figures():
+    source = passage(1, "Apple is based in Cupertino.")
+    sentence = "As of September 28, 2024, in its fiscal 2024 10-K, Apple is in Cupertino."
+    assert statuses(sentence, source.text, source) == ALL_PASS
+
+
+LOSS = "2024  2023\nNet income (loss)  $  (2,701)  7,189\nDividends paid  (1,831)  (1,500)"
+LOSS_ROW = "Net income (loss)  $  (2,701)  7,189"
+
+
+@pytest.mark.parametrize(
+    "sentence, status",
+    [
+        ("It had a loss of $2,701 million.", "pass"),
+        ("Net income was $(2,701) million.", "pass"),
+        ("Net income was -$2,701 million.", "pass"),
+        ("Net income was $2,701 million.", "fail"),
+    ],
+)
+def test_losses(sentence, status):
+    assert run(sentence, LOSS_ROW, table_passage(LOSS))["numbers"].status == status
+
+
+def test_brackets_around_a_payment_are_not_a_loss():
+    quote = "Dividends paid  (1,831)  (1,500)"
+    checks = run("Dividends were $1,831 million.", quote, table_passage(LOSS))
+    assert checks["numbers"].status == "pass"
+
+
+# Units
+
+
+def test_unknown_unit_or_year_is_unknown_not_pass():
+    source = table_passage("Level 1  Level 2\nCash  5,100  6,200\nBonds  7,300  8,400", above="")
+    checks = run("Cash was $5,100 million.", "Cash  5,100  6,200", source)
+    assert (checks["unit"].status, checks["year"].status) == ("unknown", "unknown")
+
+
+def test_percent_cells_need_no_unit():
+    source = table_passage("2024  2023\nGross margin  46.2%  44.1%")
+    assert statuses("It was 46.2%.", "Gross margin  46.2%  44.1%", source) == ALL_PASS
+    assert (
+        run("It was 46.2 million.", "Gross margin  46.2%  44.1%", source)["unit"].status == "fail"
+    )
+
+
+def test_per_share_figures_need_no_unit():
+    block = "2025  2024\nNet income  $  10,593  $  6,023\nAssuming dilution  $  11.14  $  6.43"
+    source = table_passage(block, "($ in millions except per share amounts)", IBM_2025)
+    scope = Scope(ticker="IBM", fiscal_year=2025, years=(2025,))
+    row = "Assuming dilution  $  11.14  $  6.43"
+    assert statuses("Diluted earnings were $11.14 per share.", row, source, scope) == ALL_PASS
+    assert run("They were $11.14 million.", row, source, scope)["unit"].status == "fail"
+
+
+def test_a_count_in_a_money_table_is_not_an_error():
+    source = table_passage("2024  2023\nStores  4,605  4,615")
+    assert run("There were 4,605 stores.", "Stores  4,605  4,615", source)["unit"].status == (
+        "unknown"
+    )
+
+
+def test_units_in_text():
+    source = passage(1, "The company returned $23.5 billion to shareholders.")
+    assert statuses("It returned $23.5 billion.", source.text, source) == ALL_PASS
+    assert run("It returned $23.5 million.", source.text, source)["unit"].status == "fail"
+    assert run("It returned $23.5.", source.text, source)["unit"].status == "fail"
+
+
+def test_one_unit_word_can_cover_two_figures():
+    source = passage(1, "Costs were $1.2 and $3.4 billion for the two plants.")
+    assert run("They were $1.2 billion.", source.text, source)["unit"].status == "pass"
+
+
+def test_a_figure_in_a_report_without_readable_tables_is_unknown():
+    source = passage(1, "Total Assets\n\n62,618", section="Other, tables not readable")
+    checks = run("Total assets were $62,618 million.", "Total Assets 62,618", source)
+    assert (checks["quote"].status, checks["unit"].status) == ("pass", "unknown")
+
+
+# Years
+
+
+@pytest.mark.parametrize("rate, status", [("5.5%", "pass"), ("7.0%", "fail")])
+def test_respectively(rate, status):
+    source = passage(1, "Rates were 5.5% and 7.0% in fiscal 2024 and 2023, respectively.")
+    assert run(f"The rate was {rate}.", source.text, source)["year"].status == status
+
+
+def test_text_without_a_year_passes_with_the_report_named():
+    source = passage(1, "Sales grew 3% because of new phones.")
+    year = run("Sales grew 3%.", source.text, source)["year"]
+    assert (year.status, year.detail) == ("pass", "From the fiscal 2024 report")
+
+
+def test_text_with_the_wrong_year_fails():
+    source = passage(1, "Sales grew 2% in 2024. Sales grew 8% in 2023.")
+    assert run("Sales grew 8%.", "Sales grew 8% in 2023.", source)["year"].status == "fail"
+
+
+def test_a_year_that_is_only_compared_with_does_not_count():
+    source = passage(1, "Sales grew 2% compared to 2023.")
+    assert run("Sales grew 2%.", source.text, source)["year"].status == "pass"
+
+
+def test_text_without_a_year_is_unknown_for_an_earlier_year():
+    source = passage(1, "Sales grew 3% because of new phones.")
+    earlier = Scope(ticker="AAPL", fiscal_year=2024, years=(2022,))
+    assert run("Sales grew 3%.", source.text, source, earlier)["year"].status == "unknown"
+
+
+def test_change_question_checks_each_figure_against_its_own_year():
+    both = Scope(ticker="AAPL", fiscal_year=2024, years=(2023, 2024))
+    right = "Sales fell from $72,559 million in 2023 to $66,952 million in 2024."
+    swapped = "Sales went from $66,952 million in 2023 to $72,559 million in 2024."
+    assert run(right, CHINA_ROW, scope=both)["year"].status == "pass"
+    assert run(swapped, CHINA_ROW, scope=both)["year"].status == "fail"
+
+
+def test_an_answer_about_another_year_fails():
+    sentence = "Sales were $72,559 million in fiscal 2023."
+    assert run(sentence, CHINA_ROW)["year"].status == "fail"
+
+
+def test_a_row_with_a_missing_cell_has_no_certain_year():
+    source = table_passage("2024  2023  2022\nCash  5  6  7\nBonds  8  9  1\nLoans  30  40")
+    assert run("Loans were 30.", "Loans  30  40", source)["year"].status == "unknown"
