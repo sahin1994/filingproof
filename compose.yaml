@@ -1,0 +1,12 @@
+# The database that holds the passages. Start it with: docker compose up -d
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.17.0
+    ports:
+      - "127.0.0.1:6333:6333"
+    volumes:
+      - qdrant:/qdrant/storage
+    restart: unless-stopped
+
+volumes:
+  qdrant:
