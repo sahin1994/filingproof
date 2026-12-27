@@ -12,7 +12,9 @@ from dataclasses import dataclass
 from filingproof.ingest.tables import MONTHS
 from filingproof.models import Check, Draft, Passage, Scope, Table, TableRow
 
-SCALE = r"(?:thousand|million|billion|trillion)"
+SCALES = {"thousand": 1e3, "million": 1e6, "billion": 1e9, "trillion": 1e12}
+SCALE = rf"(?:{'|'.join(SCALES)})"
+NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?|\.\d+")
 YEAR = re.compile(r"(?<![\d,.$])(?:19|20)\d\d(?![\d%]|[,.]\d)")
 DATE = re.compile(rf"\b(?:{'|'.join(MONTHS)})\s+\d{{1,2}}(?:,?\s+(?:19|20)\d\d)?\b", re.I)
 FORM_NAME = re.compile(r"\b10-[KQ]\b", re.I)
@@ -37,6 +39,7 @@ COMPARED_WITH = re.compile(
     r"(?:fiscal\s*)?(?:year\s*)?$",
     re.I,
 )
+RESPECTIVELY = re.compile(r"\brespectively\b", re.I)
 SEVERITY = {"pass": 0, "nearby": 1, "unknown": 2, "fail": 3}
 
 
@@ -67,7 +70,7 @@ Finding = tuple[str, str]  # status, detail
 
 
 def check(draft: Draft, passage: Passage, scope: Scope) -> list[Check]:
-    figures = find_figures(draft.sentence)
+    figures = _without_repeats(find_figures(draft.sentence))
     results = {
         "quote": _check_quote(draft.quote, passage),
         "numbers": _worst([_check_number(f, draft, passage) for f in figures], "No figures"),
@@ -122,12 +125,48 @@ def _check_number(figure: Figure, draft: Draft, passage: Passage) -> Finding:
         source = passage.text
         found = "nearby"
     else:
-        return "fail", f"{figure.shown} is not in the quote."
+        return "fail", f"{figure.shown} is not in the quote.{_what_to_copy(figure, draft.quote)}"
     if _hides_a_loss(figure, draft, passage, source):
         return "fail", f"{figure.shown} is in brackets in the filing, which means below zero."
     if found == "nearby":
         return "nearby", f"{figure.shown} is in the passage, but not in the quote."
     return "pass", figure.shown
+
+
+def _without_repeats(figures: Sequence[Figure]) -> list[Figure]:
+    """Leave out figures that only repeat another, as in "$1,234 million (or $1.2 billion)"."""
+    return [
+        figure
+        for figure in figures
+        if not any(
+            other.scale
+            and figure.scale
+            and len(_only_digits(other)) > len(_only_digits(figure))
+            and _rounds_to(figure, float(other.digits) * SCALES[other.scale])
+            for other in figures
+        )
+    ]
+
+
+def _what_to_copy(figure: Figure, quote: str) -> str:
+    """For a rounded figure, the number in the quote that it came from."""
+    for text in NUMBER.findall(quote) if figure.scale else ():
+        number = _digits(text)
+        if len(number) >= len(figure.digits) and any(
+            _rounds_to(figure, float(number) * scale) for scale in SCALES.values()
+        ):
+            return f" Copy {text} as it is written."
+    return ""
+
+
+def _rounds_to(figure: Figure, value: float) -> bool:
+    scale = SCALES[figure.scale]
+    decimals = len(figure.digits.partition(".")[2])
+    return abs(float(figure.digits) * scale - value) <= 0.5 * scale / 10**decimals
+
+
+def _only_digits(figure: Figure) -> str:
+    return figure.digits.replace(".", "")
 
 
 def _hides_a_loss(figure: Figure, draft: Draft, passage: Passage, source: str) -> bool:
@@ -240,7 +279,8 @@ def _check_year(
         if set(found) & set(wanted):
             return "pass", f"Fiscal {next(y for y in found if y in wanted)}"
         return "fail", f"The filing gives {figure.shown} for {found[0]}."
-    if scope.fiscal_year in wanted and "not readable" not in passage.section:
+    clear = not RESPECTIVELY.search(text) and "not readable" not in passage.section
+    if scope.fiscal_year in wanted and clear:
         return "pass", f"From the fiscal {scope.fiscal_year} report"
     return "unknown", f"The filing does not say that {figure.shown} is for {_list(wanted)}."
 
@@ -263,8 +303,8 @@ def years_of(figures: Sequence[Figure], text: str) -> list[int | None]:
         if not COMPARED_WITH.search(plain[: m.start()])
         or any(f.end <= m.start() and _joined(plain[f.end : m.start()]) for f in figures)
     ]
-    if re.search(r"\brespectively\b", text, re.I) and len(years) == len(figures):
-        return [year for _, year in years]
+    if RESPECTIVELY.search(text):
+        return _years_in_order(figures, text)
 
     result: list[int | None] = []
     for number, figure in enumerate(figures):
@@ -274,6 +314,19 @@ def years_of(figures: Sequence[Figure], text: str) -> list[int | None]:
         preceding = [y for at, y in years if before <= at < figure.start]
         result.append(following[0] if following else preceding[-1] if preceding else None)
     return result
+
+
+def _years_in_order(figures: Sequence[Figure], text: str) -> list[int | None]:
+    """For "5% and 6% in 2024 and 2023, respectively": 2024, then 2023. All None if unclear."""
+    years = list(dict.fromkeys(int(y) for y in YEAR.findall(text)))
+    groups: list[int] = []  # "$1 billion or 2%" is one group, for one year
+    for number, figure in enumerate(figures):
+        between = text[figures[number - 1].end : figure.start] if number else ""
+        same = re.fullmatch(r"\W*or\W*", between, re.I)
+        groups.append(groups[-1] if same else len(set(groups)))
+    if not years or len(set(groups)) % len(years):
+        return [None] * len(figures)
+    return [years[group % len(years)] for group in groups]
 
 
 def _joined(words: str) -> bool:
@@ -304,11 +357,13 @@ def _is_quoted(row: TableRow, quote: str) -> bool:
 
 
 def _around(figure: Figure, quote: str, text: str) -> str:
-    """The quote, or the sentence of the passage that holds the figure."""
-    if figure.digits in _numbers(quote):
-        return quote
-    sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z])|\n", text)
-    return next((s for s in sentences if figure.digits in _numbers(s)), text)
+    """The sentence that holds the figure, from the quote if it is there."""
+    for source in (quote, text):
+        sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z])|\n", source)
+        for sentence in sentences:
+            if figure.digits in _numbers(sentence):
+                return sentence
+    return text
 
 
 def _tokens(text: str) -> list[str]:
@@ -330,7 +385,7 @@ def _contains(text: str, quote: str) -> bool:
 
 
 def _numbers(text: str) -> set[str]:
-    return {_digits(n) for n in re.findall(r"\d[\d,]*(?:\.\d+)?|\.\d+", text)}
+    return {_digits(n) for n in NUMBER.findall(text)}
 
 
 def _digits(text: str) -> str:

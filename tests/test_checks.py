@@ -205,3 +205,48 @@ def test_an_answer_about_another_year_fails():
 def test_a_row_with_a_missing_cell_has_no_certain_year():
     source = table_passage("2024  2023  2022\nCash  5  6  7\nBonds  8  9  1\nLoans  30  40")
     assert run("Loans were 30.", "Loans  30  40", source)["year"].status == "unknown"
+
+
+# Lists that end in "respectively"
+
+LISTS = [
+    # A second sentence follows, with a year of its own
+    ("Sales rose 2.3% and 14.6% in fiscal 2024 and 2023, respectively. For fiscal 2024, they grew.",
+     "2.3%", "14.6%"),
+    # Two figures for each year
+    ("Sales rose $1.8 billion or 2.2% and $10.8 billion or 14.7% for 2024 and 2023, respectively.",
+     "2.2%", "14.7%"),
+    # Two lists before the years
+    ("Rates were 5% and 6%, and margins 7% and 8%, in 2024 and 2023, respectively.", "7%", "8%"),
+    # The years come first, one of them in a date
+    ("As of September 28, 2024 and 2023, it had debt of $5 billion and $6 billion, respectively.",
+     "$5 billion", "$6 billion"),
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("text, this_year, year_before", LISTS)
+def test_respectively_in_longer_text(text, this_year, year_before):
+    source = passage(1, text)
+    assert run(f"It was {this_year}.", text, source)["year"].status == "pass"
+    assert run(f"It was {year_before}.", text, source)["year"].status == "fail"
+
+
+def test_a_list_that_does_not_match_its_years_is_unknown():
+    text = "Rates were 5%, 6% and 7% in fiscal 2024 and 2023, respectively."
+    assert run("It was 5%.", text, passage(1, text))["year"].status == "unknown"
+
+
+# Rounding
+
+
+def test_a_figure_repeated_in_rounded_form_is_fine():
+    assert statuses("Sales were $66,952 million (or $67.0 billion).", CHINA_ROW) == ALL_PASS
+    assert run("Sales were $66,952 million (or $66.9 billion).", CHINA_ROW)["numbers"].status == (
+        "fail"
+    )
+
+
+def test_a_rounded_figure_is_told_what_to_copy():
+    found = run("Sales were $67.0 billion.", CHINA_ROW)["numbers"]
+    assert (found.status, "Copy 66,952 as it is written" in found.detail) == ("fail", True)
+    assert "Copy" not in run("Sales were $66.9 billion.", CHINA_ROW)["numbers"].detail

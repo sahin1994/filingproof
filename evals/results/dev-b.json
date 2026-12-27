@@ -1,0 +1,593 @@
+{
+ "set": "dev",
+ "approach": "b",
+ "date": "2026-12-27",
+ "settings": {
+  "search_by": "both",
+  "candidates": 50,
+  "rerank": true,
+  "passages_read": 8,
+  "model": "ornith:9b",
+  "extra_tries": 1,
+  "show_nearby": true,
+  "embedding_model": "BAAI/bge-large-en-v1.5",
+  "rerank_model": "cross-encoder/ms-marco-MiniLM-L-6-v2"
+ },
+ "scores": {
+  "questions": 30,
+  "passage_found": "23 of 24",
+  "figures_right_of_those_shown": "5 of 6",
+  "refused_with_no_answer": "6 of 6",
+  "refused_with_an_answer": "0 of 24",
+  "text_answers_right": "0 of 0",
+  "waiting_for_a_person": 18,
+  "typical_seconds": 5.3
+ },
+ "questions": [
+  {
+   "id": 1,
+   "question": "Why did Apple's iPhone revenue fall in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's iPhone revenue fell because of lower net sales of non-Pro iPhone models, partially offset by higher net sales of Pro iPhone models.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 5.2,
+   "quote": "iPhone net sales decreased 2% or $4.9 billion during 2023 compared to 2022 due to lower net sales of non-Pro iPhone models, partially offset by higher net sales of Pro iPhone models.",
+   "first_try": null,
+   "source": "AAPL-2023-0068",
+   "checks": {
+    "quote": "pass",
+    "numbers": "pass",
+    "unit": "pass",
+    "year": "pass"
+   },
+   "failed": []
+  },
+  {
+   "id": 2,
+   "question": "What was behind the growth of Apple's services business in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "The growth in Services net sales during 2024 compared to 2023 was driven primarily by higher net sales from advertising, the App Store® and cloud services.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 4.0,
+   "quote": "Services net sales increased during 2024 compared to 2023 due primarily to higher net sales from advertising, the App Store® and cloud services.",
+   "first_try": null,
+   "source": "AAPL-2024-0072",
+   "checks": {
+    "quote": "pass",
+    "numbers": "pass",
+    "unit": "pass",
+    "year": "pass"
+   },
+   "failed": []
+  },
+  {
+   "id": 3,
+   "question": "What was behind the growth of Apple's services business in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Services net sales increased during 2025 compared to 2024 primarily due to higher net sales from advertising, the App Store and cloud services.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 4.6,
+   "quote": "Services net sales increased during 2025 compared to 2024 primarily due to higher net sales from advertising, the App Store and cloud services.",
+   "first_try": null,
+   "source": "AAPL-2025-0076",
+   "checks": {
+    "quote": "pass",
+    "numbers": "pass",
+    "unit": "pass",
+    "year": "pass"
+   },
+   "failed": []
+  },
+  {
+   "id": 4,
+   "question": "How large was the one-off tax hit Apple took over the EU state aid ruling in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "The one-time income tax charge recorded by Apple due to the State Aid Decision in fiscal year 2024 was $10.2 billion, net.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 9.3,
+   "quote": "On September 10, 2024, the ECJ announced that it had set aside the 2020 judgment of the General Court and confirmed the Commission’s 2016 State Aid Decision. As a result, during the fourth quarter of 2024 the Company recorded a one-time income tax charge of $10.2 billion, net",
+   "first_try": null,
+   "source": "AAPL-2024-0124",
+   "checks": {
+    "quote": "pass",
+    "numbers": "pass",
+    "unit": "pass",
+    "year": "pass"
+   },
+   "failed": []
+  },
+  {
+   "id": 5,
+   "question": "Which countries' goods faced the new US import duties Apple described in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "The new U.S. Tariffs applied to imports from China, India, Japan, South Korea, Taiwan, Vietnam and the EU, among others.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 5.2,
+   "quote": "Beginning in the second quarter of 2025, new U.S. Tariffs were announced, including additional tariffs on imports from China, India, Japan, South Korea, Taiwan, Vietnam and the EU, among others.",
+   "first_try": null,
+   "source": "AAPL-2025-0071",
+   "checks": {
+    "quote": "pass",
+    "numbers": "pass",
+    "unit": "pass",
+    "year": "pass"
+   },
+   "failed": []
+  },
+  {
+   "id": 6,
+   "question": "Why did Apple's margin on products shrink in fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's product gross margin percentage decreased during 2025 compared to 2024 primarily due to a different mix of products and tariff costs, partially offset by other favorable costs.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 4.7,
+   "quote": "Products gross margin percentage decreased during 2025 compared to 2024 primarily due to a different mix of products and tariff costs, partially offset by other favorable costs.",
+   "first_try": null,
+   "source": "AAPL-2025-0079",
+   "checks": {
+    "quote": "pass",
+    "numbers": "pass",
+    "unit": "pass",
+    "year": "pass"
+   },
+   "failed": []
+  },
+  {
+   "id": 7,
+   "question": "What lifted Apple's iPhone sales in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Higher net sales from the Company’s new iPhone models released since the beginning of the fourth quarter of 2021.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 5.3,
+   "quote": "iPhone net sales increased during 2022 compared to 2021 due primarily to higher net sales from the Company’s new iPhone models released since the beginning of the fourth quarter of 2021.",
+   "first_try": null,
+   "source": "AAPL-2022-0064",
+   "checks": {
+    "quote": "pass",
+    "numbers": "pass",
+    "unit": "pass",
+    "year": "pass"
+   },
+   "failed": []
+  },
+  {
+   "id": 8,
+   "question": "What lifted Apple's iPhone sales in fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Higher net sales of Pro models.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 4.4,
+   "quote": "iPhone net sales increased during 2026 compared to 2025 due to higher net sales of Pro models.",
+   "first_try": null,
+   "source": "AAPL-2026-0099",
+   "checks": {
+    "quote": "pass",
+    "numbers": "pass",
+    "unit": "pass",
+    "year": "pass"
+   },
+   "failed": []
+  },
+  {
+   "id": 9,
+   "question": "How much cash and marketable securities did Apple have at the end of fiscal 2024?",
+   "answerable": true,
+   "status": "corrected",
+   "sentence": "$156,650 million in fair value as of September 28, 2024.",
+   "grade": "wrong",
+   "passage_found": false,
+   "seconds": 13.3,
+   "quote": "Total (2)(3)  $  160,600  $  688  $  (4,638)  $  156,650  $  29,943  $  35,228  $  91,479",
+   "first_try": "$156.65 billion in fair value as of September 28, 2024.",
+   "source": "AAPL-2024-0109",
+   "checks": {
+    "quote": "pass",
+    "numbers": "pass",
+    "unit": "pass",
+    "year": "pass"
+   },
+   "failed": []
+  },
+  {
+   "id": 10,
+   "question": "What support did Apple give staff who had COVID symptoms, in the fiscal 2021 report?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "The Company offers special sick leave for employees with possible COVID-19 symptoms.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 4.5,
+   "quote": "The Company also offers special sick leave for employees with possible COVID-19 symptoms, as well as comprehensive health coverage.",
+   "first_try": null,
+   "source": "AAPL-2021-0009",
+   "checks": {
+    "quote": "pass",
+    "numbers": "pass",
+    "unit": "pass",
+    "year": "pass"
+   },
+   "failed": []
+  },
+  {
+   "id": 11,
+   "question": "How much did Apple's Mac revenue drop in fiscal 2023, and why?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Apple's Mac revenue dropped by $10.8 billion during fiscal year 2023 due primarily to lower net sales of laptops.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 5.1,
+   "quote": "Mac net sales decreased 27% or $10.8 billion during 2023 compared to 2022 due primarily to lower net sales of laptops.",
+   "first_try": null,
+   "source": "AAPL-2023-0068",
+   "checks": {
+    "quote": "pass",
+    "numbers": "pass",
+    "unit": "pass",
+    "year": "pass"
+   },
+   "failed": []
+  },
+  {
+   "id": 12,
+   "question": "What were Apple's sales in Greater China in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "$66,952 million.",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.7,
+   "quote": "Greater China: Net sales $66,952 $72,559 $74,200 Operating income $27,082 $30,328 $31,153",
+   "first_try": null,
+   "source": "AAPL-2024-0150",
+   "checks": {
+    "quote": "pass",
+    "numbers": "pass",
+    "unit": "pass",
+    "year": "pass"
+   },
+   "failed": []
+  },
+  {
+   "id": 13,
+   "question": "What did Walmart set aside for opioid lawsuits in fiscal 2023, and how did it affect operating expenses?",
+   "answerable": true,
+   "status": "nearby",
+   "sentence": "Walmart set aside $3.3 billion for opioid-related legal settlements in fiscal 2023, which increased operating expenses as a percentage of net sales by 23 basis points compared to the previous year.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 11.2,
+   "quote": "Operating expenses as a percentage of net sales were impacted by charges of $3.3 billion related to opioid-related legal settlements and charges of $0.8 billion related to the reorganization and restructuring of certain businesses in the Walmart International segment.",
+   "first_try": null,
+   "source": "WMT-2023-0120",
+   "checks": {
+    "quote": "pass",
+    "numbers": "nearby",
+    "unit": "pass",
+    "year": "pass"
+   },
+   "failed": []
+  },
+  {
+   "id": 14,
+   "question": "When did Walmart buy VIZIO, and what privacy concern comes with it, per the fiscal 2025 report?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart acquired VIZIO Holding Corp. in December 2024, bringing with it consumer data collection obligations under a 2017 FTC settlement that requires compliance until 2037.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 8.3,
+   "quote": "We acquired VIZIO Holding Corp. and its subsidiaries (collectively \"VIZIO\") in December 2024. As part of its business, VIZIO collects certain consumer data, including viewing data from its opted-in internet-connected televisions. In 2017, VIZIO stipulated to the entry of a judgment in federal district court with the Federal Trade Commission and the New Jersey Attorney General to settle alleged violations related to certain of its business practices (the \"VIZIO Order\"). The VIZIO Order remains in effect until 2037 and requires VIZIO to comply with specified obligations related to its collection and use of certain information collected from a VIZIO internet-connected device.",
+   "first_try": null,
+   "source": "WMT-2025-0085",
+   "checks": {
+    "quote": "pass",
+    "numbers": "pass",
+    "unit": "pass",
+    "year": "pass"
+   },
+   "failed": []
+  },
+  {
+   "id": 15,
+   "question": "Did Walmart split its shares in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Yes, Walmart effected a 3-for-1 forward split of its common stock on February 23, 2024.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 5.5,
+   "quote": "On February 23, 2024, the Company effected a 3-for-1 forward split of its common stock and a proportionate increase in the number of authorized shares. All share and per share information, including share based compensation, throughout this Annual Report on Form 10-K has been retroactively adjusted to reflect the stock split.",
+   "first_try": null,
+   "source": "WMT-2024-0121",
+   "checks": {
+    "quote": "pass",
+    "numbers": "pass",
+    "unit": "pass",
+    "year": "pass"
+   },
+   "failed": []
+  },
+  {
+   "id": 16,
+   "question": "How fast did Walmart's US stores grow like-for-like in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's U.S. comparable sales grew by 5.5% in fiscal 2024.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 5.3,
+   "quote": "Walmart U.S. comparable sales increased 5.5% and 7.0% in fiscal 2024 and 2023, respectively.",
+   "first_try": null,
+   "source": "WMT-2024-0236",
+   "checks": {
+    "quote": "pass",
+    "numbers": "pass",
+    "unit": "pass",
+    "year": "pass"
+   },
+   "failed": []
+  },
+  {
+   "id": 17,
+   "question": "How fast did Walmart's US stores grow like-for-like in fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart U.S. comparable sales grew by 4.3% in fiscal 2026.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 6.9,
+   "quote": "Walmart U.S. comparable sales increased 4.3% and 4.8% in fiscal 2026 and 2025, respectively.",
+   "first_try": null,
+   "source": "WMT-2026-0119",
+   "checks": {
+    "quote": "pass",
+    "numbers": "pass",
+    "unit": "pass",
+    "year": "pass"
+   },
+   "failed": []
+  },
+  {
+   "id": 18,
+   "question": "How fast did Walmart's US stores grow like-for-like in fiscal 2023?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart's U.S. comparable sales grew by 7.0% in fiscal 2023.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 6.9,
+   "quote": "Walmart U.S. comparable sales increased 7.0% and 6.4% in fiscal 2023 and 2022, respectively.",
+   "first_try": null,
+   "source": "WMT-2023-0117",
+   "checks": {
+    "quote": "pass",
+    "numbers": "pass",
+    "unit": "pass",
+    "year": "pass"
+   },
+   "failed": []
+  },
+  {
+   "id": 19,
+   "question": "How fast did Walmart's US stores grow like-for-like in fiscal 2022?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Walmart U.S. comparable sales grew by 6.4% in fiscal 2022.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 5.3,
+   "quote": "Walmart U.S. comparable sales increased 6.4% and 8.7% in fiscal 2022 and 2021, respectively.",
+   "first_try": null,
+   "source": "WMT-2022-0108",
+   "checks": {
+    "quote": "pass",
+    "numbers": "pass",
+    "unit": "pass",
+    "year": "pass"
+   },
+   "failed": []
+  },
+  {
+   "id": 20,
+   "question": "How much did online shopping add to Walmart's US like-for-like growth in fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Online shopping added approximately 2.6% to comparable sales for the Walmart U.S. segment in fiscal 2024.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 7.0,
+   "quote": "Walmart U.S. eCommerce sales positively contributed approximately 2.6% and 0.7% to comparable sales for fiscal 2024 and 2023, respectively, which was primarily driven by store pickup and delivery.",
+   "first_try": null,
+   "source": "WMT-2024-0258",
+   "checks": {
+    "quote": "pass",
+    "numbers": "pass",
+    "unit": "pass",
+    "year": "pass"
+   },
+   "failed": []
+  },
+  {
+   "id": 21,
+   "question": "How did Sam's Club like-for-like sales do in Walmart's fiscal 2024?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "Sam's Club comparable (like-for-like) sales increased by 2.3% in fiscal 2024, driven by growth in transactions and average ticket including strong grocery and health and wellness sales.",
+   "grade": "needs a person",
+   "passage_found": true,
+   "seconds": 7.2,
+   "quote": "Net sales for the Sam's Club segment increased $1.8 billion or 2.2% and $10.8 billion or 14.7% for fiscal 2024 and 2023, respectively, when compared to the previous fiscal year. The increases in net sales were primarily due to increases in comparable sales, including fuel, of 2.3% and 14.6% for fiscal 2024 and 2023, respectively. Comparable sales benefited from growth in transactions and average ticket, including strong sales in grocery and health and wellness.",
+   "first_try": null,
+   "source": "WMT-2024-0264",
+   "checks": {
+    "quote": "pass",
+    "numbers": "pass",
+    "unit": "pass",
+    "year": "pass"
+   },
+   "failed": []
+  },
+  {
+   "id": 22,
+   "question": "What were Walmart's total assets at the end of fiscal 2026?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "$284,668 million",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.2,
+   "quote": "Total assets  $  284,668  $  260,823  $  252,399",
+   "first_try": null,
+   "source": "WMT-2026-0126",
+   "checks": {
+    "quote": "pass",
+    "numbers": "pass",
+    "unit": "pass",
+    "year": "pass"
+   },
+   "failed": []
+  },
+  {
+   "id": 23,
+   "question": "What were Walmart's total assets at the end of fiscal 2025?",
+   "answerable": true,
+   "status": "answered",
+   "sentence": "$260,823 million",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 4.1,
+   "quote": "Total assets  $  260,823  $  252,399  $  243,197",
+   "first_try": null,
+   "source": "WMT-2025-0130",
+   "checks": {
+    "quote": "pass",
+    "numbers": "pass",
+    "unit": "pass",
+    "year": "pass"
+   },
+   "failed": []
+  },
+  {
+   "id": 24,
+   "question": "What were Apple's total assets at the end of fiscal 2026?",
+   "answerable": true,
+   "status": "corrected",
+   "sentence": "$404,548 million",
+   "grade": "right",
+   "passage_found": true,
+   "seconds": 3.2,
+   "quote": "Total assets  $  404,548  $  359,241",
+   "first_try": "$404.5 billion",
+   "source": "AAPL-2026-0119",
+   "checks": {
+    "quote": "pass",
+    "numbers": "pass",
+    "unit": "pass",
+    "year": "pass"
+   },
+   "failed": []
+  },
+  {
+   "id": 25,
+   "question": "How many iPhone units did Apple sell in fiscal 2025?",
+   "answerable": false,
+   "status": "blocked",
+   "sentence": null,
+   "grade": "right to refuse",
+   "passage_found": false,
+   "seconds": 5.9,
+   "quote": null,
+   "first_try": null,
+   "source": "AAPL-2025-0111",
+   "checks": {},
+   "failed": []
+  },
+  {
+   "id": 26,
+   "question": "How much revenue did the Vision Pro headset bring in for Apple in fiscal 2024?",
+   "answerable": false,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "right to refuse",
+   "passage_found": false,
+   "seconds": 3.8,
+   "quote": null,
+   "first_try": null,
+   "source": "AAPL-2024-0106",
+   "checks": {},
+   "failed": []
+  },
+  {
+   "id": 27,
+   "question": "What revenue does Apple forecast for fiscal 2028?",
+   "answerable": false,
+   "status": "no_report",
+   "sentence": null,
+   "grade": "right to refuse",
+   "passage_found": false,
+   "seconds": 0.0
+  },
+  {
+   "id": 28,
+   "question": "How much did Walmart earn from selling bananas in fiscal 2024?",
+   "answerable": false,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "right to refuse",
+   "passage_found": false,
+   "seconds": 8.4,
+   "quote": null,
+   "first_try": null,
+   "source": "WMT-2024-0257",
+   "checks": {},
+   "failed": []
+  },
+  {
+   "id": 29,
+   "question": "What did Walmart pay to acquire TikTok in fiscal 2025?",
+   "answerable": false,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "right to refuse",
+   "passage_found": false,
+   "seconds": 9.2,
+   "quote": null,
+   "first_try": null,
+   "source": "WMT-2025-0217",
+   "checks": {},
+   "failed": []
+  },
+  {
+   "id": 30,
+   "question": "What was the average hourly wage of a Walmart cashier in Texas in fiscal 2026?",
+   "answerable": false,
+   "status": "not_found",
+   "sentence": null,
+   "grade": "right to refuse",
+   "passage_found": false,
+   "seconds": 5.5,
+   "quote": null,
+   "first_try": null,
+   "source": "WMT-2026-0132",
+   "checks": {},
+   "failed": []
+  }
+ ]
+}
