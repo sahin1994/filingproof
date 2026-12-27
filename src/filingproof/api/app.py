@@ -4,8 +4,9 @@ from collections.abc import Callable
 from typing import Annotated
 
 from fastapi import FastAPI, Query
-from fastapi.responses import PlainTextResponse, StreamingResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from qdrant_client.http.exceptions import ResponseHandlingException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from filingproof.answer import writer
@@ -14,6 +15,7 @@ from filingproof.api.ask import Ask, Desk
 from filingproof.api.effect import load_rankings, still_found
 from filingproof.api.library import ShownReport, downloaded, list_reports, list_results
 from filingproof.config import SearchChoices
+from filingproof.search.store import NOT_RUNNING
 
 NOT_BUILT = "The screens aren't built yet. Run: cd web && npm ci && npm run build"
 
@@ -28,6 +30,10 @@ def create_app(desk: Desk, list_models: Callable[[], list[str]] | None = None) -
     app.state.desk = desk
     # Only this computer. It also stops other websites from reaching the app under their own name.
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+
+    @app.exception_handler(ResponseHandlingException)
+    def database_stopped(request, error) -> JSONResponse:
+        return JSONResponse({"detail": NOT_RUNNING}, status_code=503)
 
     @app.post("/api/ask")
     async def ask(question: Ask) -> StreamingResponse:

@@ -1,5 +1,7 @@
+import type { Report } from './logic/api'
+
 /** Questions to start with. The engine has answered, or rightly refused, each one in a test run. */
-export const EXAMPLES: Record<string, string[]> = {
+const EXAMPLES: Record<string, string[]> = {
   Figures: [
     "What were Apple's sales in Greater China in fiscal 2024?",
     'How much did IBM spend on advertising in fiscal 2025?',
@@ -18,4 +20,12 @@ export const EXAMPLES: Record<string, string[]> = {
     'How much revenue did IBM earn from quantum computing in fiscal 2025?',
     'How much did Walmart earn from selling bananas in fiscal 2024?',
   ],
+}
+
+/** The examples whose company has reports that are ready to search. */
+export function examplesFor(reports: Report[]): Record<string, string[]> {
+  const ready = new Set(reports.filter((report) => report.ready).map((report) => report.company))
+  const canAsk = (question: string) => [...ready].some((company) => question.includes(company))
+  const groups = Object.entries(EXAMPLES).map(([name, all]) => [name, all.filter(canAsk)] as const)
+  return Object.fromEntries(groups.filter(([, questions]) => questions.length))
 }

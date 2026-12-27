@@ -1,14 +1,15 @@
 import { useState } from 'react'
-import { EXAMPLES } from '../examples'
+import { examplesFor } from '../examples'
 import { useApp } from '../logic/app'
 import { AskBox } from '../parts/AskBox'
 import { Segmented } from '../parts/Controls'
 
-const GROUPS = Object.keys(EXAMPLES)
-
 export function AskScreen() {
   const { ask, notice, reports, reportsProblem } = useApp()
-  const [group, setGroup] = useState(GROUPS[0]!)
+  const [chosenGroup, setGroup] = useState('')
+  const examples = examplesFor(reports ?? [])
+  const groups = Object.keys(examples)
+  const group = groups.includes(chosenGroup) ? chosenGroup : groups[0]
   const nothingReady = reports !== null && !reports.some((report) => report.ready)
   return (
     <div className="ask-screen enter">
@@ -19,7 +20,10 @@ export function AskScreen() {
         <div className="message" role="alert">
           <p>{notice.message}</p>
           {notice.kind === 'error' && (
-            <button className="button" onClick={() => ask(notice.question.question)}>
+            <button
+              className="button"
+              onClick={() => ask(notice.question.question, notice.question)}
+            >
               Try again
             </button>
           )}
@@ -39,23 +43,23 @@ export function AskScreen() {
           <code>uv run filingproof index AAPL WMT</code>
         </p>
       )}
-      <div className="examples">
-        <Segmented
-          label="Example questions"
-          value={group}
-          options={GROUPS.map((name) => [name, name])}
-          onChange={setGroup}
-        />
-        <ul className="questions">
-          {EXAMPLES[group]!.map((question) => (
-            <li key={question}>
-              <button onClick={() => ask(question, { company: null, year: null })}>
-                {question}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
+      {group && (
+        <div className="examples">
+          <Segmented
+            label="Example questions"
+            value={group}
+            options={groups.map((name) => [name, name])}
+            onChange={setGroup}
+          />
+          <ul className="questions">
+            {examples[group]!.map((question) => (
+              <li key={question}>
+                <button onClick={() => ask(question)}>{question}</button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   )
 }

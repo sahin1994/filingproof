@@ -80,11 +80,14 @@ function readLines(text: string): Line[] {
 }
 
 function lineUp(lines: Line[]): TableRow[] {
-  const rows = lines.map(({ cells, start, end }) => {
-    const joined = joinSigns(cells)
-    return { cells: joined, heading: isHeading(joined), start, end }
+  const rows = lines.map(({ cells: raw, start, end }) => {
+    const cells = joinSigns(raw)
+    const heading = cells.length > 1 && !cells.some(isAmount)
+    // Rows without a name, such as "2024  2023" or a total, get an empty first cell.
+    const unnamed = cells.length > 1 && (isAmount(cells[0]!) || cells.every(isYear))
+    return { cells: unnamed ? ['', ...cells] : cells, heading, start, end }
   })
-  const width = Math.max(...rows.map((row) => row.cells.length + (row.heading ? 1 : 0)))
+  const width = Math.max(...rows.map((row) => row.cells.length))
   return rows.map((row) => {
     const gap = Array<string>(width - row.cells.length).fill('')
     const [name, ...values] = row.cells
@@ -104,9 +107,11 @@ function joinSigns(cells: string[]): string[] {
   return joined
 }
 
-/** A row without a name, such as "2024  2023", or one with several names and no figures. */
-function isHeading(cells: string[]): boolean {
-  const startsWithFigure = /^[$\d(—]/.test(cells[0]!) && cells[0]!.length < 12
-  const hasFigures = cells.some((cell) => /\d[,.]\d|^\$|^—/.test(cell))
-  return startsWithFigure || (cells.length > 1 && !hasFigures)
+function isYear(cell: string): boolean {
+  return /^(19|20)\d\d$/.test(cell)
+}
+
+/** A figure, such as "$1,200", "(176)", "38%" or a dash for nothing. A year isn't one. */
+function isAmount(cell: string): boolean {
+  return /^[-–—$(]*\s*(\d[\d,.]*|\.\d+)?\s*[)%]*$/.test(cell) && !isYear(cell)
 }

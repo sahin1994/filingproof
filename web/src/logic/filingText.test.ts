@@ -47,3 +47,23 @@ test('numbers are compared by their digits', () => {
   expect(digitsOf('$66,952 million')).toBe('66952')
   expect(digitsOf('(4.5)%.')).toBe('4.5')
 })
+
+test('small numbers, brackets and percentages are figures, not headings', () => {
+  const text = '2024  2023\nPurchase of investments  (176)  (84)\nStores  151  149\nShare  38%  4%'
+  expect(tableIn(text).rows.map((row) => row.heading)).toEqual([true, false, false, false])
+  expect(cells(text)[1]).toEqual(['Purchase of investments', '(176)', '(84)'])
+})
+
+test('a row can start with a year', () => {
+  const text = 'Year  Amount\n2027  3,708\n2028  2,150'
+  expect(cells(text)).toEqual([
+    ['Year', 'Amount'],
+    ['2027', '3,708'],
+    ['2028', '2,150'],
+  ])
+})
+
+test('a row of totals without a name is lined up with the figures', () => {
+  const text = '2024  2023\nCash  $  1,200  $  300\n$  1,443  $  383'
+  expect(tableIn(text).rows[2]).toMatchObject({ heading: false, cells: ['', '$1,443', '$383'] })
+})

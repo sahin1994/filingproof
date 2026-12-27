@@ -105,7 +105,7 @@ def test_a_nearby_first_try_is_kept_when_the_second_is_worse():
 
 def test_bad_format_counts_as_a_failed_try():
     result, writer = run("Sales were big.", GOOD)
-    assert result.status == "corrected"
+    assert (result.status, result.first_try) == ("corrected", None)
     assert "three lines" in writer.corrections[1].problem
     assert run("Sales were big.", "Still big.")[0].status == "blocked"
 

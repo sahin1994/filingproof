@@ -152,7 +152,7 @@ Source: Apple, annual report for fiscal year 2024, Financial Statements and Note
 
 ## Limits
 
-It covers annual reports only, one company at a time. The checks prove that the words and numbers are in the filing, not that the sentence reads them correctly, so the source is always shown beside the answer. An answer such as "No, the report doesn't mention that" is hard to prove with a quote, so read those with care. This is not investment advice.
+It covers annual reports only, one company at a time. The checks prove that the words and numbers are in the filing, not that the sentence reads them correctly, so the source is always shown beside the answer. They look at figures. Years and dates in a sentence, such as when a loan ends, are not checked, and the app says so. An answer such as "No, the report doesn't mention that" is hard to prove with a quote, so read those with care. This is not investment advice.
 
 ## Licence
 

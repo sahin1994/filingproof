@@ -2,7 +2,7 @@ import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 
 import type { Answer, Check } from '../logic/api'
 import { longDate, useApp } from '../logic/app'
 import { digitsOf } from '../logic/filingText'
-import { TESTED, differences } from '../logic/settings'
+import { LABELS, TESTED, differences } from '../logic/settings'
 import type { SavedAnswer } from '../logic/storage'
 import { AskBox } from '../parts/AskBox'
 import { FilingText } from '../parts/FilingText'
@@ -105,12 +105,12 @@ function Said({ saved, onShowSource }: { saved: SavedAnswer; onShowSource: () =>
           {answer.status === 'corrected' && <Corrected answer={answer} />}
           <h2>Checks</h2>
           <ul className="checks">
-            {answer.checks.map((check) => (
-              <li key={check.name}>
-                <CheckIcon status={check.status} />
+            {answer.checks.map(inWords).map(({ name, status, title, detail }) => (
+              <li key={name}>
+                <CheckIcon status={status} />
                 <span>
-                  {checkName(check)}
-                  <small>{check.detail}</small>
+                  {title}
+                  {detail && <small>{detail}</small>}
                 </span>
               </li>
             ))}
@@ -189,15 +189,19 @@ function Sentence({ answer, onShowSource }: { answer: Answer; onShowSource: () =
 }
 
 function Corrected({ answer }: { answer: Answer }) {
-  const same = !answer.first_try || answer.first_try === answer.sentence
+  const { first_try, sentence } = answer
   return (
     <div className="failed">
       <b>Corrected before you saw it</b>
-      {same ? (
+      {first_try === null && (
+        <p>The first reply had no quote that could be checked, so it was written again.</p>
+      )}
+      {first_try !== null && first_try === sentence && (
         <p>The first try had the same words, but its quote failed a check.</p>
-      ) : (
+      )}
+      {first_try !== null && first_try !== sentence && (
         <p>
-          The first try failed a check. It said: <s>{answer.first_try}</s>
+          The first try failed a check. It said: <s>{first_try}</s>
         </p>
       )}
     </div>
@@ -216,21 +220,27 @@ function NoAnswer({ answer }: { answer: Answer }) {
       </>
     )
   }
-  const failed = answer.checks.filter((check) => check.status !== 'pass')
+  if (!answer.checks.length) {
+    return (
+      <p className="sentence">
+        <strong>No answer is shown.</strong> The model's reply had no quote that could be checked.
+      </p>
+    )
+  }
+  const failed = answer.checks.filter((check) => check.status !== 'pass').map(inWords)
   return (
     <>
       <p className="sentence">
         <strong>No answer is shown.</strong> The model wrote one, but it failed a check.
       </p>
       <div className="failed">
-        {failed.map((check) => (
-          <p key={check.name}>
-            <b>{checkName(check)}</b>
+        {failed.map(({ name, title, detail }) => (
+          <p key={name}>
+            <b>{title}</b>
             <br />
-            <span>{check.detail}</span>
+            <span>{detail}</span>
           </p>
         ))}
-        {!failed.length && <p>The model's reply had no quote to check.</p>}
       </div>
     </>
   )
@@ -321,14 +331,19 @@ function Passages({ answer }: { answer: Answer }) {
 }
 
 function Steps({ answer }: { answer: Answer }) {
-  const { seconds } = answer
+  const { seconds, settings } = answer
   const times: [string, number | undefined][] = [
-    ['Search by meaning and keyword', seconds.search],
-    [`Rank ${answer.candidates.length} passages`, seconds.rank],
-    [`Write the answer with ${answer.settings.model}`, seconds.write],
+    [SEARCHES[settings.search_by], seconds.search],
+    [
+      settings.rerank
+        ? `Rank ${answer.candidates.length} passages`
+        : `Keep the first ${answer.read.length} passages found`,
+      seconds.rank,
+    ],
+    [`Write the answer with ${settings.model}`, seconds.write],
     ['Check it against the filing', seconds.check],
   ]
-  const changed = differences(answer.settings, TESTED)
+  const changed = differences(settings, TESTED).map((name) => LABELS[name])
   return (
     <div className="sheet">
       <h2>
@@ -353,7 +368,7 @@ function Steps({ answer }: { answer: Answer }) {
       <h2>Settings</h2>
       <p>
         {changed.length
-          ? `${changed.length} of the settings differed from the tested setup.`
+          ? `Not the same as in the tested setup: ${changed.join(', ')}.`
           : 'This answer was made with the tested setup.'}
       </p>
       <h2>What the model was told</h2>
@@ -363,6 +378,12 @@ function Steps({ answer }: { answer: Answer }) {
       </p>
     </div>
   )
+}
+
+const SEARCHES = {
+  both: 'Search by meaning and keyword',
+  meaning: 'Search by meaning',
+  keyword: 'Search by keyword',
 }
 
 const CHECK_NAMES: Record<Check['name'], Record<Check['status'], string>> = {
@@ -392,11 +413,21 @@ const CHECK_NAMES: Record<Check['name'], Record<Check['status'], string>> = {
   },
 }
 
-function checkName(check: Check): string {
-  if (check.detail === 'No figures') {
-    return check.name === 'unit' ? 'There is no unit to check' : 'There are no numbers to check'
+/** A check as the screen says it. A tick only stands beside something that was checked. */
+function inWords({ name, status, detail }: Check) {
+  if (detail === 'No figures') {
+    return name === 'unit'
+      ? { name, status: 'unknown' as const, title: 'There is no unit to check', detail: '' }
+      : {
+          name,
+          status: 'unknown' as const,
+          title: 'There are no figures to check',
+          detail: "Years and dates in the sentence aren't checked",
+        }
   }
-  return CHECK_NAMES[check.name][check.status]
+  // The filing names no year beside the figure, so all we know is which report it is from.
+  if (detail.startsWith('From the fiscal')) return { name, status, title: detail, detail: '' }
+  return { name, status, title: CHECK_NAMES[name][status], detail }
 }
 
 /** The numbers of a "nearby" answer that are in the passage but not in the quote. */

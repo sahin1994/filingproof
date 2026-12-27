@@ -53,6 +53,17 @@ export const ALLOWED: { [Name in keyof Settings]: (value: unknown) => boolean } 
   scores: isBoolean,
 }
 
+/** The names on the screen. */
+export const LABELS: Record<keyof Choices, string> = {
+  search_by: 'Search by',
+  candidates: 'Passages from each search',
+  rerank: 'Rank them again',
+  passages_read: 'Passages the model reads',
+  model: 'Model',
+  extra_tries: 'Extra tries after a failed check',
+  show_nearby: 'If a number is only near the quote',
+}
+
 const NAMES = Object.keys(TESTED) as (keyof Choices)[]
 const SEARCH_NAMES = ['search_by', 'candidates', 'rerank', 'passages_read'] as const
 

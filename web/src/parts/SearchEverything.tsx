@@ -1,5 +1,5 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
-import { EXAMPLES } from '../examples'
+import { examplesFor } from '../examples'
 import { go, useApp } from '../logic/app'
 import { SCREENS } from './Sidebar'
 
@@ -37,7 +37,7 @@ export function SearchEverything({ onClose }: { onClose: () => void }) {
       small: ticker,
       open: () => go(`/filings/${ticker}`),
     })),
-    ...Object.values(EXAMPLES)
+    ...Object.values(examplesFor(reports ?? []))
       .flat()
       .map((question) => ({ text: question, small: 'Example', open: () => ask(question) })),
   ]

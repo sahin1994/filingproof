@@ -158,6 +158,59 @@ test('a corrected answer says what the first try was', async () => {
   expect(screen.getByText('Sales were $66.9 billion.')).toBeTruthy()
 })
 
+test('a first reply without a quote is not called a failed answer', async () => {
+  await showing({ status: 'corrected', first_try: null })
+  expect(screen.getByText('Corrected before you saw it')).toBeTruthy()
+  expect(screen.getByText(/had no quote that could be checked/)).toBeTruthy()
+  expect(screen.queryByText(/same words/)).toBeNull()
+})
+
+test('replies without a quote are not called a failed check', async () => {
+  const nothing = { sentence: null, figures: [], quote: null, highlight: null, checks: [] }
+  await showing({ status: 'blocked', ...nothing })
+  expect(screen.getByText(/had no quote that could be checked/)).toBeTruthy()
+  expect(screen.queryByText(/failed a check/)).toBeNull()
+})
+
+test('a check never says more than was checked', async () => {
+  await showing({
+    sentence: 'The loan matures in 2031.',
+    figures: [],
+    checks: [
+      PASSED[0]!,
+      { name: 'numbers', status: 'pass', detail: 'No figures' },
+      { name: 'unit', status: 'pass', detail: 'No figures' },
+      { name: 'year', status: 'pass', detail: 'From the fiscal 2024 report' },
+    ],
+  })
+  expect(screen.queryByText('The year is right')).toBeNull()
+  expect(screen.getByText('From the fiscal 2024 report')).toBeTruthy()
+  expect(screen.getByText("Years and dates in the sentence aren't checked")).toBeTruthy()
+})
+
+test('a small number in a table is highlighted too', async () => {
+  const row = 'Purchase of investments  (176)  (84)'
+  const text = `2024  2023\n${row}`
+  await showing({
+    sentence: 'It spent $176 million.',
+    figures: [[9, 21]],
+    quote: row,
+    highlight: [11, text.length],
+    read: [{ ...answer().read[0]!, text }],
+  })
+  expect(highlighted()).toHaveLength(1)
+  expect(highlighted()[0]!.querySelector('.figure')!.textContent).toBe('(176)')
+})
+
+test('the steps describe the settings that were used', async () => {
+  const settings = { ...TESTED, search_by: 'keyword' as const, rerank: false }
+  const { user } = await showing({ settings })
+  await user.click(screen.getByRole('tab', { name: 'Steps' }))
+  expect(screen.getByText('Search by keyword')).toBeTruthy()
+  expect(screen.getByText('Keep the first 2 passages found')).toBeTruthy()
+  expect(screen.getByText(/Search by, Rank them again/)).toBeTruthy()
+})
+
 test('a blocked answer shows why, and no answer', async () => {
   const checks = [
     { ...PASSED[1]!, status: 'fail' as const, detail: '$66.9 billion is not in the quote.' },
@@ -208,6 +261,24 @@ test('a number that is only nearby is marked in the source', async () => {
   expect(document.querySelector('.sheet mark')!.textContent).toBe(quote)
 })
 
+test('only the nearby number itself is marked, in text and in tables', async () => {
+  const text = 'It rose 23 points, not 23,000 or 23.5%, or 2023.\n2024  2023\nPoints  23  19'
+  const quote = 'It rose'
+  await showing({
+    status: 'nearby',
+    sentence: 'It rose 23 points.',
+    figures: [[8, 10]],
+    quote,
+    highlight: [0, quote.length],
+    read: [{ ...answer().read[0]!, text }],
+  })
+  const marked = [...document.querySelectorAll('.sheet .near')]
+  expect(marked.map((one) => [one.tagName, one.textContent])).toEqual([
+    ['SPAN', '23'],
+    ['TD', '23'],
+  ])
+})
+
 test('a question without a company asks for one', async () => {
   const problem: Line = { type: 'problem', kind: 'no_company', message: 'Name one company.' }
   const { asked, user } = await askSomething(problem)
@@ -224,6 +295,28 @@ test('an error says what to do and can be tried again', async () => {
   expect(screen.getByRole('alert').textContent).toContain("Ollama isn't running.")
   await user.click(screen.getByRole('button', { name: 'Try again' }))
   expect(asked[1]!.body.question).toBe('Why?')
+})
+
+test('trying again after an error keeps the company and year', async () => {
+  const { asked, user } = await showing({})
+  await user.click(screen.getByRole('button', { name: 'Ask again' }))
+  await asked[1]!.send({ type: 'error', message: "Ollama isn't running." })
+  await user.click(screen.getByRole('button', { name: 'Try again' }))
+  expect(asked[2]!.body).toMatchObject({ company: 'AAPL', year: 2024 })
+})
+
+test('a company chosen for the ask box is not used for other questions', async () => {
+  const { asked, user } = await open('#/filings/AAPL')
+  await user.click(await screen.findByRole('button', { name: 'Ask about fiscal 2024' }))
+  await user.click(screen.getByRole('link', { name: 'Test results' }))
+  await user.click(await screen.findByRole('button', { name: 'What was revenue?' }))
+  expect(asked[0]!.body).toMatchObject({ company: null, year: null })
+})
+
+test('only examples about reports that are ready are offered', async () => {
+  await open()
+  expect(await screen.findByText(/Apple's sales in Greater China/)).toBeTruthy()
+  expect(screen.queryByText(/How much did IBM/)).toBeNull()
 })
 
 test('stopping ends the question and keeps its words', async () => {

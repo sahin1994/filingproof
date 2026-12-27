@@ -105,7 +105,8 @@ def answer(
             latest = Try(draft, source, check(draft, source, scope))
         on_done("check", latest.checks)
         tries.append(latest)
-        first_sentence = first_sentence or draft.sentence
+        if number == 0:
+            first_sentence = draft.sentence
         if not latest.has("fail") and not latest.has("nearby"):
             if number == 0:
                 return result("answered", latest)

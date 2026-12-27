@@ -21,7 +21,7 @@ export interface AppState {
   models: Models | null
   chosen: Chosen
   choose: (chosen: Chosen) => void
-  ask: (question: string, chosen?: Chosen) => void
+  ask: (question: string, chosen?: Chosen) => void // without `chosen`, both come from the question
   stop: () => void
   running: Running | null
   notice: Notice | null

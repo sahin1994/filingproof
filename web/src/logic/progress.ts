@@ -1,5 +1,6 @@
 /** Follows a question while it runs, from the lines the server sends. */
 import type { Check, Line, Scope, Step } from './api'
+import type { Choices } from './settings'
 
 const STEPS: [Step, string][] = [
   ['scope', 'Find the company and year'],
@@ -51,19 +52,24 @@ export function follow(progress: Progress, line: Line): Progress {
   return next
 }
 
-export function rows(progress: Progress, model: string): Row[] {
+export function rows(progress: Progress, settings: Choices): Row[] {
   const { now } = progress
   const reached = now ? STEPS.findIndex(([step]) => step === now.step) : -1
   return STEPS.map(([step, name], index) => {
     const done = index < reached || (index === reached && now!.done)
     const state = done ? 'done' : index === reached ? 'on' : 'waiting'
-    return { step, name, state, note: state === 'waiting' ? '' : note(step, done, progress, model) }
+    return {
+      step,
+      name: step === 'rank' && !settings.rerank ? 'Keep the first ones found' : name,
+      state,
+      note: state === 'waiting' ? '' : note(step, done, progress, settings.model),
+    }
   })
 }
 
 function note(step: Step, done: boolean, progress: Progress, model: string): string {
   if (step === 'write') {
-    return progress.tries > 1 ? `Try ${progress.tries}. The first one failed a check.` : model
+    return progress.tries > 1 ? `Try ${progress.tries}. The first one didn't pass.` : model
   }
   if (!done) return ''
   if (step === 'scope') return `${progress.scope!.company}, fiscal ${progress.scope!.fiscal_year}`

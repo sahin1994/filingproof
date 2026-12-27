@@ -9,7 +9,7 @@ export function AskBox({ start = '' }: { start?: string }) {
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (text.trim()) ask(text.trim())
+    if (text.trim()) ask(text.trim(), chosen)
     else setEmpty(true)
   }
 

@@ -13,6 +13,7 @@ interface FilingTextProps {
 export function FilingText({ text, highlight, figures = [], near = [] }: FilingTextProps) {
   const [from, to] = highlight ?? [-1, -1]
   const digits = new Set(figures.map(digitsOf))
+  const nearDigits = new Set(near.map(digitsOf))
   return (
     <div className="filing-text">
       {layOut(text).map((block, i) =>
@@ -29,7 +30,14 @@ export function FilingText({ text, highlight, figures = [], near = [] }: FilingT
             <table>
               <tbody>
                 {block.rows.map((row) => (
-                  <Row key={row.start} row={row} from={from} to={to} digits={digits} />
+                  <Row
+                    key={row.start}
+                    row={row}
+                    from={from}
+                    to={to}
+                    digits={digits}
+                    near={nearDigits}
+                  />
                 ))}
               </tbody>
             </table>
@@ -40,14 +48,25 @@ export function FilingText({ text, highlight, figures = [], near = [] }: FilingT
   )
 }
 
-function Row(props: { row: TableRow; from: number; to: number; digits: Set<string> }) {
-  const { row, from, to, digits } = props
-  const quoted = !row.heading && from < row.end && to > row.start
-  const isFigure = (cell: string, i: number) => quoted && i > 0 && digits.has(digitsOf(cell))
+interface RowProps {
+  row: TableRow
+  from: number
+  to: number
+  digits: Set<string>
+  near: Set<string>
+}
+
+function Row({ row, from, to, digits, near }: RowProps) {
+  const quoted = from < row.end && to > row.start
+  const look = (cell: string, i: number) => {
+    if (i === 0) return undefined
+    if (quoted && digits.has(digitsOf(cell))) return 'figure'
+    return near.has(digitsOf(cell)) ? 'near' : undefined
+  }
   return (
     <tr className={quoted ? 'quoted' : row.heading ? 'heading' : undefined}>
       {row.cells.map((cell, i) => (
-        <td key={i} className={isFigure(cell, i) ? 'figure' : undefined}>
+        <td key={i} className={look(cell, i)}>
           {cell}
         </td>
       ))}
@@ -78,7 +97,7 @@ function mark(
 function underline(text: string, near: string[]): ReactNode {
   if (!near.length) return text
   const escaped = near.map((figure) => figure.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-  const pieces = text.split(new RegExp(`(?<![\\d,.])(${escaped.join('|')})(?!\\d)`))
+  const pieces = text.split(new RegExp(`(?<![\\d,.])(${escaped.join('|')})(?!\\d|[.,]\\d)`))
   return pieces.map((piece, i) =>
     i % 2 ? (
       <span key={i} className="near">

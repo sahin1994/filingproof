@@ -110,7 +110,7 @@ def show(result: Answer | ScopeProblem) -> None:
     print()
     if result.sentence:
         print(result.sentence)
-        if result.status == "corrected":
+        if result.first_try:
             print(f"\nThe first try said: {result.first_try}")
         print(f"\nQuote:  {result.quote}")
     elif result.status == "not_found":

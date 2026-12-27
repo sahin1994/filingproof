@@ -6,7 +6,7 @@ import { PassageMap } from '../parts/PassageMap'
 export function WorkingScreen({ running }: { running: Running }) {
   const { stop } = useApp()
   const { question, progress } = running
-  const steps = rows(progress, question.settings.model)
+  const steps = rows(progress, question.settings)
   const now = steps.find((row) => row.state === 'on')
   return (
     <div className="working">

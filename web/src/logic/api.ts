@@ -128,6 +128,7 @@ export interface Models {
 const NOT_RUNNING =
   "The FilingProof server isn't running. Start it in the terminal with: uv run filingproof serve"
 const CUT_OFF = 'The connection to the server stopped before the answer was ready.'
+const PROBLEM = 'The FilingProof server had a problem. The terminal it runs in says more.'
 const REFUSED = "The server didn't accept this question. Try again with the tested setup."
 
 /** Asks a question. `hear` gets each line as it arrives. The last is an answer or a problem. */
@@ -151,7 +152,7 @@ export async function ask(
       signal: stop,
     })
     if (reply.status === 422) return pass({ type: 'error', message: REFUSED })
-    if (!reply.ok || !reply.body) return pass({ type: 'error', message: NOT_RUNNING })
+    if (!reply.ok || !reply.body) return pass({ type: 'error', message: await reason(reply) })
     started = true
     for await (const line of readLines(reply.body)) pass(JSON.parse(line))
     pass({ type: 'error', message: CUT_OFF })
@@ -181,6 +182,12 @@ export const getEffect = (choices: SearchChoices) =>
 
 async function get<T>(address: string): Promise<T> {
   const reply = await fetch(address).catch(() => null)
-  if (!reply?.ok) throw new Error(NOT_RUNNING)
+  if (!reply) throw new Error(NOT_RUNNING)
+  if (!reply.ok) throw new Error(await reason(reply))
   return reply.json()
+}
+
+async function reason(reply: Response): Promise<string> {
+  const body = await reply.json().catch(() => null)
+  return typeof body?.detail === 'string' ? body.detail : PROBLEM
 }

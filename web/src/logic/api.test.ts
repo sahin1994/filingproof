@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest'
 import { LINES } from '../testing/recorded'
-import { ask, type Line } from './api'
+import { ask, getReports, type Line } from './api'
 import { TESTED } from './settings'
 
 const QUESTION = { question: 'Why?', company: null, year: null, settings: TESTED }
@@ -85,4 +85,12 @@ test('nothing more is said after the question is stopped', async () => {
   const lines: Line[] = []
   await ask(QUESTION, (line) => lines.push(line), stop.signal)
   expect(lines).toEqual([])
+})
+
+test('a server with a problem says what it is, not that it is stopped', async () => {
+  const detail = "The Qdrant database isn't running."
+  vi.stubGlobal('fetch', async () => Response.json({ detail }, { status: 503 }))
+  await expect(getReports()).rejects.toThrow(detail)
+  vi.stubGlobal('fetch', async () => new Response('Internal Server Error', { status: 500 }))
+  await expect(getReports()).rejects.toThrow(/had a problem/)
 })

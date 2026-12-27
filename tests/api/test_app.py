@@ -2,6 +2,7 @@ import json
 
 import pytest
 from fastapi.testclient import TestClient
+from qdrant_client.http.exceptions import ResponseHandlingException
 
 from filingproof import cli
 from filingproof.answer.pipeline import Engine
@@ -9,6 +10,7 @@ from filingproof.answer.writer import WriterError
 from filingproof.api.app import create_app
 from filingproof.api.ask import Desk
 from filingproof.config import Settings
+from filingproof.search.store import NOT_RUNNING
 from tests.fakes import empty_store, passage
 from tests.tables import APPLE_2024
 from tests.test_filings import write_filings
@@ -45,6 +47,17 @@ def test_a_report_whose_tables_could_not_be_read_says_so(tmp_path):
     store = client.app.state.desk.engine.store
     store.save(APPLE_2024, [passage(1, "Sales", section="Results, tables not readable")])
     assert client.get("/api/reports").json()[0]["tables_readable"] is False
+
+
+def test_a_stopped_database_is_named(tmp_path, monkeypatch):
+    client = page(tmp_path)
+
+    def stopped():
+        raise ResponseHandlingException(ConnectionError("refused"))
+
+    monkeypatch.setattr(client.app.state.desk.engine.store, "reports", stopped)
+    reply = client.get("/api/reports")
+    assert (reply.status_code, reply.json()) == (503, {"detail": NOT_RUNNING})
 
 
 def test_results_put_both_versions_side_by_side(tmp_path):

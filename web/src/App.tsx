@@ -71,7 +71,7 @@ export default function App() {
       models,
       chosen,
       choose,
-      ask: (question, scope = chosen) => {
+      ask: (question, scope = NOTHING_CHOSEN) => {
         start({ question, ...scope, settings: choicesOf(settings) })
         go('/working')
       },

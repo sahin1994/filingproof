@@ -113,7 +113,7 @@ class Answer(Frozen):
     status: Literal["answered", "corrected", "nearby", "not_found", "blocked"]
     sentence: str | None
     quote: str | None
-    first_try: str | None
+    first_try: str | None  # none if the first reply could not be read
     source: Passage | None
     checks: tuple[Check, ...]
     read: tuple[Ranked, ...]
