@@ -1,0 +1,13 @@
+# SEC filings: 9 GB, downloaded with scripts/download_filings.py
+data/
+# Working notes that stay on this computer
+local/
+
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+.DS_Store
