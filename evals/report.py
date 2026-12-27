@@ -4,6 +4,7 @@ uv run python -m evals.report
 """
 
 import json
+from collections import Counter
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -15,6 +16,10 @@ SETS = {
     "figures": "Figure questions made from the SEC's own numbers",
 }
 NOTES = {
+    "fresh": "The questions were written before any score was seen, and asked once. A code review "
+    "came afterwards. Its fixes to the checks are not in these numbers, because a set that has "
+    "been seen is no longer a fair test. The text answers were marked by one person, the author, "
+    "beside the filing's own words and without seeing which version wrote them.",
     "figures": "This isn't a blind test: its mistakes were used to find and fix faults in the "
     "checks. The fresh questions are the fair test. Two kinds of question were left out, because "
     "the SEC's number doesn't point to one clear row: ConocoPhillips' revenue and cost of sales, "
@@ -27,6 +32,12 @@ TARGETS = [
     ("Refuses when there is no answer", "90%", "refused_with_no_answer", 0.90),
     ("Refuses when there is an answer", "under 10%", "refused_with_an_answer", -0.10),
     ("Text answers a person marked right", "none set", "text_answers_right", None),
+]
+WHO_REFUSED = [
+    "Rules that choose the report",
+    "The model found no answer",
+    "The checks blocked the answer",
+    "The model's reply had no quote to check",
 ]
 MOST_SECONDS = 8
 BAD = {"wrong", "refused, but there is an answer", "answered, but there is none"}
@@ -44,13 +55,16 @@ def make_report(runs: Mapping[str, Mapping]) -> str:
         "This page is written by `python -m evals.report` from the files in "
         "[`evals/results`](../evals/results). FilingProof is approach B. Approach A uses the same "
         "search and the same model, with a plain prompt and no checks. "
-        "**Bold** marks a missed target.",
+        "**Bold** marks a missed target. For both, a figure counts as right if any figure the "
+        "answer gives for the year is right. That favours the plain prompt a little, because its "
+        "answers are longer.",
     ]
     for name, title in SETS.items():
         if f"{name}-b" in runs:
             parts += [f"## {title}", _table(runs[f"{name}-b"], runs.get(f"{name}-a"))]
             parts += [NOTES[name]] if name in NOTES else []
             parts += [_about(runs[f"{name}-b"])]
+            parts += [_refusals(runs[f"{name}-b"], runs.get(f"{name}-a"))]
     if "fresh-b-10" in runs and "fresh-b" in runs:
         parts += ["## 10 passages from each search instead of 50"]
         parts += [_table(runs["fresh-b-10"], runs["fresh-b"], ("10", "50"))]
@@ -89,6 +103,29 @@ def _cell(score: str, needed: float | None) -> str:
         return text
     met = share < -needed if needed < 0 else share >= needed
     return text if met else f"**{text}**"
+
+
+def _refusals(first: Mapping, second: Mapping | None) -> str:
+    """Who said no, whether that was right or not."""
+    counts = [
+        Counter(_who_refused(q) for q in run["questions"] if q["sentence"] is None)
+        for run in ([first, second] if second else [first])
+    ]
+    names = " | ".join(["FilingProof", "Plain prompt"][: len(counts)])
+    lines = [f"| Questions refused by | {names} |", "|---|" + "---|" * len(counts)]
+    for who in WHO_REFUSED:
+        if any(count[who] for count in counts):
+            lines.append(f"| {who} | {' | '.join(str(count[who]) for count in counts)} |")
+    return "\n".join(lines)
+
+
+def _who_refused(question: Mapping) -> str:
+    rules, model, checks, no_quote = WHO_REFUSED
+    if question["status"] == "not_found":
+        return model
+    if question["status"] in ("blocked", "nearby"):
+        return checks if question.get("checks") else no_quote
+    return rules
 
 
 def _about(run: Mapping) -> str:

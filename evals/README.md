@@ -12,11 +12,11 @@ Each set is asked twice. **Approach B** is FilingProof: a quote, four checks and
 
 ```bash
 uv run python -m evals.run --set fresh --approach b   # ask and score. A stopped run carries on
-uv run python -m evals.mark evals/results/fresh-b.json   # a person marks the text answers
+uv run python -m evals.mark evals/results/fresh-b.json evals/results/fresh-a.json   # a person marks the text answers
 uv run python -m evals.report                         # write docs/results.md
 ```
 
-Code marks the figures and the refusals. A person marks text answers right or wrong, because in the trial a model used as the judge approved a wrong one.
+Code marks the figures and the refusals. A person marks text answers right or wrong, because in the trial a model used as the judge approved a wrong one. The answers of both versions are mixed and unnamed, so the person can't favour one.
 
 To compare a setting, change it for one run and give the results their own name:
 

@@ -24,23 +24,30 @@ FIGURE = re.compile(
     rf"\s*(?P<percent>%|percent\b|per cent\b)?\s*(?P<scale>{SCALE})?",
     re.I,
 )
-NEGATIVE = re.compile(
-    r"\b(loss|losses|lost|negative|minus|decreas\w*|declin\w*|fell|fall|down|drop\w*|lower|reduc\w*"
-    r"|deficit|outflow|used|benefit)\b",
-    re.I,
+BELOW_ZERO = re.compile(
+    r"\b(loss|losses|lost|negative|minus|deficit|outflow|benefit|cash used)\b", re.I
 )
+# "Fell 5%" says the change is below zero. "Fell to $5 million" says nothing about the $5 million.
+FALL = re.compile(r"\b(decreas\w*|declin\w*|fell|fall|down|drop\w*|lower|reduc\w*)\b", re.I)
+UP_TO_A_FIGURE = re.compile(r"\b(?:to|was|were|is|are)\s+(?:about |approximately )?$", re.I)
 # Rows where brackets mean below zero. On a row of payments they only mean money going out.
 CAN_BE_NEGATIVE = re.compile(
     r"income|loss|earnings|profit|gain|change|increase|growth|net cash|margin|return", re.I
 )
 PER_SHARE = re.compile(r"\bper (?:\w+ ){0,2}share\b", re.I)
 COMPARED_WITH = re.compile(
-    r"\b(?:compared (?:to|with)|from|since|versus|vs\.?|than(?: in)?|over)\s*"
+    r"\b(?:compared (?:to|with)|flat with|from|since|versus|vs\.?|than(?: in)?|over)\s*"
     r"(?:fiscal\s*)?(?:year\s*)?$",
     re.I,
 )
 TABLE_ROW = re.compile(r"\S {2,}[$(]*\s*\d")  # cells are kept apart by two spaces
+OPENING_YEAR = re.compile(  # "In 2024, sales were ...; during 2023, they were ..."
+    r"(?:^\W*|[;:.]\s*(?:and |but |while )?|,?\s*\b(?:and|but|while|whereas)\s+)"
+    r"(?:in|during|for)\s+(?:fiscal\s+)?(?:year\s+)?(?P<year>(?:19|20)\d\d)\b",
+    re.I,
+)
 RESPECTIVELY = re.compile(r"\brespectively\b", re.I)
+YEARS_COVERED = 3  # an annual report compares its own year with the two before it
 SEVERITY = {"pass": 0, "nearby": 1, "unknown": 2, "fail": 3}
 
 
@@ -187,13 +194,19 @@ def _only_digits(figure: Figure) -> str:
 
 
 def _hides_a_loss(figure: Figure, draft: Draft, passage: Passage, source: str) -> bool:
-    if figure.negative or NEGATIVE.search(draft.sentence):
+    if figure.negative or _says_below_zero(figure, draft.sentence):
         return False
     cells = _cells(figure, draft.quote, passage.table)
     if cells:
         return all("(" in c.text and CAN_BE_NEGATIVE.search(c.row.label) for c in cells)
     same = [f for f in find_figures(source) if f.digits == figure.digits]
     return bool(same) and all(f.negative for f in same) and bool(CAN_BE_NEGATIVE.search(source))
+
+
+def _says_below_zero(figure: Figure, sentence: str) -> bool:
+    if BELOW_ZERO.search(sentence):
+        return True
+    return bool(FALL.search(sentence)) and not UP_TO_A_FIGURE.search(sentence[: figure.start])
 
 
 # Unit
@@ -249,6 +262,7 @@ def _text_unit(figure: Figure, text: str) -> Finding:
         following = in_text[number + 1] if number + 1 < len(in_text) else None
         if (
             scale is None
+            and not found.percent
             and following
             and re.fullmatch(r"\s*(?:,|and|or|to|,\s*and)\s*", text[found.end : following.start])
         ):
@@ -272,7 +286,7 @@ def _check_years(
         return "pass", f"From the fiscal {scope.fiscal_year} report"
     claimed = years_of(figures, draft.sentence)
     named = [year for year in claimed if year]
-    if named and not set(named) & set(scope.years):
+    if named and not set(named) & set(scope.years) and _is_covered(named[0], scope):
         return "fail", f"The answer is about {named[0]}, not {_list(scope.years)}."
     findings = []
     for figure, year in zip(figures, claimed, strict=True):
@@ -296,12 +310,18 @@ def _check_year(
     found = [y for f, y in zip(in_text, years, strict=True) if f.digits == figure.digits and y]
     if found:
         if set(found) & set(wanted):
-            return "pass", f"Fiscal {next(y for y in found if y in wanted)}"
-        return "fail", f"The filing gives {figure.shown} for {found[0]}."
+            return "pass", f"The filing gives it for {next(y for y in found if y in wanted)}"
+        settled = _is_covered(found[0], scope) or wanted != scope.years
+        return "fail" if settled else "unknown", f"The filing gives {figure.shown} for {found[0]}."
     clear = not RESPECTIVELY.search(text) and "not readable" not in passage.section
     if scope.fiscal_year in wanted and clear:
         return "pass", f"From the fiscal {scope.fiscal_year} report"
     return "unknown", f"The filing does not say that {figure.shown} is for {_list(wanted)}."
+
+
+def _is_covered(year: int, scope: Scope) -> bool:
+    """A year the report has results for. Others are goals or old events, not a wrong column."""
+    return year in scope.years or 0 <= scope.fiscal_year - year < YEARS_COVERED
 
 
 def _cell_year(cell: Cell, wanted: tuple[int, ...], table: Table) -> Finding:
@@ -315,23 +335,32 @@ def _cell_year(cell: Cell, wanted: tuple[int, ...], table: Table) -> Finding:
 
 def years_of(figures: Sequence[Figure], text: str) -> list[int | None]:
     """The year each figure belongs to, going by the words around it. None if it isn't said."""
+    if RESPECTIVELY.search(text):
+        return _years_in_order(figures, text)
     plain = DATE.sub(lambda m: " " * len(m[0]), text)
-    years = [
-        (m.start(), int(m[0]))
+    opening = {m.start("year"): int(m["year"]) for m in OPENING_YEAR.finditer(plain)}
+    years = {
+        m.start(): int(m[0])
         for m in YEAR.finditer(plain)
         if not COMPARED_WITH.search(plain[: m.start()])
         or any(f.end <= m.start() and _joined(plain[f.end : m.start()]) for f in figures)
-    ]
-    if RESPECTIVELY.search(text):
-        return _years_in_order(figures, text)
+    }
 
     result: list[int | None] = []
+    taken = 0  # up to here, years belong to the figures before
     for number, figure in enumerate(figures):
-        before = figures[number - 1].end if number else 0
         after = figures[number + 1].start if number + 1 < len(figures) else len(text)
-        following = [y for at, y in years if figure.end <= at < after]
-        preceding = [y for at, y in years if before <= at < figure.start]
-        result.append(following[0] if following else preceding[-1] if preceding else None)
+        following = [at for at in years if figure.end <= at < after]
+        joined = [a for a in following if a not in opening and _joined(plain[figure.end : a])]
+        preceding = [at for at in years if taken <= at < figure.start]
+        opened = [at for at in opening if at < figure.start]
+        # A year right after the figure wins. Then a year that opens the sentence covers the rest.
+        if opened:
+            order = [*joined[:1], *preceding[-1:], *opened[-1:]]
+        else:
+            order = [*following[:1], *preceding[-1:]]
+        result.append((years | opening)[order[0]] if order else None)
+        taken = joined[0] + 1 if joined else figure.end
     return result
 
 

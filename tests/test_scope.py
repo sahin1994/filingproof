@@ -108,3 +108,51 @@ def test_the_users_choice_wins():
 def test_a_chosen_report_keeps_the_years_in_the_question():
     scope = find_scope("Apple sales in 2022", REPORTS, fiscal_year=2024)
     assert scope == Scope(ticker="AAPL", fiscal_year=2024, years=(2022,))
+
+
+@pytest.mark.parametrize(
+    "question, fiscal_year, years",
+    [
+        ("What is Apple's 2030 carbon goal?", 2026, (2026,)),
+        ("What does Apple plan by 2030, per the fiscal 2023 report?", 2023, (2023,)),
+        ("What did Apple say in 2024 about its 2030 goal?", 2024, (2024,)),
+        ("What does Apple expect for 2025, per its fiscal 2023 report?", 2023, (2023, 2025)),
+        ("How did Apple's sales change from fiscal 2023 to 2024?", 2024, (2023, 2024)),
+    ],
+)
+def test_a_goal_year_does_not_choose_the_report(question, fiscal_year, years):
+    scope = find_scope(question, REPORTS)
+    assert scope == Scope(ticker="AAPL", fiscal_year=fiscal_year, years=years)
+
+
+def test_a_fiscal_year_or_the_next_year_without_a_report_is_said():
+    assert find_scope("Apple's sales in fiscal 2030", REPORTS).kind == "no_report"
+    assert find_scope("Apple's sales in 2027", REPORTS).kind == "no_report"
+    assert find_scope("Apple's sales in 2019", REPORTS).kind == "no_report"
+
+
+@pytest.mark.parametrize(
+    "question, ticker",
+    [
+        ("What does Apple say about competition from Google and Samsung?", "AAPL"),
+        ("Does Walmart's annual report mention Amazon?", "WMT"),
+        ("Is Amazon named as a rival in Walmart's report?", "WMT"),
+        ("Did Apple's CRM spending rise?", "AAPL"),
+    ],
+)
+def test_a_second_company_can_be_what_the_question_is_about(question, ticker):
+    assert find_scope(question, REPORTS).ticker == ticker
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Apple and Walmart revenue",
+        "Who sold more, Apple or Walmart?",
+        "Is Apple's revenue higher than Walmart's?",
+        "How do Apple's margins differ from those of Walmart?",
+        "Apple vs Walmart margins",
+    ],
+)
+def test_comparing_two_companies_is_still_refused(question):
+    assert find_scope(question, REPORTS).kind == "many_companies"

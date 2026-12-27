@@ -51,3 +51,22 @@ def test_says_the_figure_set_is_not_blind_and_what_was_left_out():
     assert "isn't a blind test" in figures
     assert "ConocoPhillips" in figures and "IBM" in figures
     assert "blind" not in fresh.split("## 60 fresh questions")[1]
+
+
+def test_says_who_refused():
+    refusals = [
+        FAILURE | {"grade": "right to refuse", "sentence": None, "status": status, "checks": checks}
+        for status, checks in [
+            ("no_report", {}),
+            ("many_companies", {}),
+            ("not_found", {}),
+            ("not_found", {}),
+            ("blocked", {"quote": "fail"}),
+            ("blocked", {}),
+        ]
+    ]
+    page = make_report({"fresh-b": run(42, 27, 4.1, refusals)})
+    assert "| Rules that choose the report | 2 |" in page
+    assert "| The model found no answer | 2 |" in page
+    assert "| The checks blocked the answer | 1 |" in page
+    assert "| The model's reply had no quote to check | 1 |" in page

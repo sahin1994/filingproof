@@ -33,6 +33,16 @@ def test_a_database_that_is_not_running_gives_a_clear_message(monkeypatch):
         cli.main(["index", "AAPL"])
 
 
+def test_filings_that_are_not_downloaded_give_a_clear_message(tmp_path):
+    with pytest.raises(SystemExit, match="scripts/download_filings.py"):
+        cli.index(tmp_path, ["AAPL"], empty_store(), count_tokens=len)
+
+
+def test_two_companies_get_a_hint_to_choose_one(capsys):
+    problem = ScopeProblem(kind="many_companies", message="Ask about one company at a time.")
+    assert "--company" in shown(problem, capsys)
+
+
 def shown(result, capsys):
     cli.show(result)
     return capsys.readouterr().out

@@ -6,7 +6,7 @@ FilingProof answers questions about large US companies from their own annual rep
 
 ![A question is asked, the report's passages narrow down to one, and the answer appears beside the highlighted table row](docs/images/demo.gif)
 
-> **Status: in progress.** The design, a trial on real filings and a clickable mock-up are done. The engine is being built next, following the [build plan](docs/build-plan.md). The pictures on this page show the mock-up, with real answers saved from the trial.
+> **Status: in progress.** The engine works and answers in the terminal. The web app comes next. The pictures on this page show its mock-up, with real answers saved from an early trial.
 
 ## Why I built it this way
 
@@ -21,7 +21,7 @@ So the model has one narrow job: write one sentence and copy the quote that prov
 | The unit is right | $66,952 **billion** from a table in millions |
 | The year is right | Last year's figure given as this year's |
 
-The first two were tested in the trial. The unit and year checks are designed and come with the engine.
+The checks can't catch everything. A real figure from a similar but wrong row, such as cash that includes restricted cash, passes all four.
 
 ## How it works
 
@@ -52,7 +52,7 @@ Everything is open source and runs on one laptop, including the language model.
 
 ## What the trial showed
 
-30 questions on 12 Apple and Walmart annual reports. It is a small test, and I tuned the prompt on the same questions, so these are early signs, not proof. Fresh questions come with the engine.
+30 questions on 12 Apple and Walmart annual reports. It is a small test, and I tuned the prompt on the same questions, so these are early signs, not proof.
 
 | | Result |
 |---|---|
@@ -80,13 +80,27 @@ More, including what didn't work: [docs/trial.md](docs/trial.md).
 
 **The engine** answers in the terminal. It needs [uv](https://docs.astral.sh/uv/), Docker and [Ollama](https://ollama.com), and about 16 GB of memory.
 
-```bash
-uv sync                                  # install
-docker compose up -d                     # start Qdrant, which stores the passages
-ollama pull ornith:9b                    # the language model, about 6 GB
-uv run filingproof index AAPL WMT        # read and store the reports, about 20 seconds each
-uv run filingproof ask "What were Apple's sales in Greater China in fiscal 2024?"
-```
+1. Install it, start the database for the passages, and get the language model (about 6 GB):
+
+   ```bash
+   uv sync
+   docker compose up -d
+   ollama pull ornith:9b
+   ```
+
+2. Download the filings from the SEC. It asks who is downloading, so use your own name and email. Leave out `TICKERS` to get all 100 companies: 600 annual and about 1,800 quarterly reports, 9 GB.
+
+   ```bash
+   export SEC_USER_AGENT="Your Name your@email.com"
+   TICKERS="AAPL WMT" python3 scripts/download_filings.py
+   ```
+
+3. Read and store the reports, about 20 seconds for each report, then ask:
+
+   ```bash
+   uv run filingproof index AAPL WMT
+   uv run filingproof ask "What were Apple's sales in Greater China in fiscal 2024?"
+   ```
 
 ```text
 $66,952 million.
@@ -101,15 +115,6 @@ Quote:  Greater China: Net sales $66,952 $72,559 $74,200 Operating income $27,08
 Source: Apple, annual report for fiscal year 2024, Financial Statements and Notes
         https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm
 ```
-
-**The filings** have to be downloaded before indexing. They come straight from the SEC, and Python is all you need. The SEC asks who is downloading, so use your own name and email:
-
-```bash
-export SEC_USER_AGENT="Your Name your@email.com"
-TICKERS="AAPL WMT" python scripts/download_filings.py
-```
-
-Leave out `TICKERS` to get all 100 companies: 600 annual and about 1,800 quarterly reports, 9 GB.
 
 ## Find your way around
 
@@ -132,14 +137,14 @@ Leave out `TICKERS` to get all 100 companies: 600 annual and about 1,800 quarter
 - [x] Download and check the filings
 - [x] Trial: splitting, search, quotes
 - [x] Design and mock-up
-- [ ] Engine: answers in the terminal, with all four checks
-- [ ] Scores on about 360 new questions, beside a plain version without checks
+- [x] Engine: answers in the terminal, with all four checks
+- [ ] Scores on 321 more questions, beside a plain version without checks
 - [ ] The web app
 - [ ] All 100 companies, and a public demo with saved answers
 
 ## Limits
 
-It covers annual reports only, one company at a time. The checks prove that the words and numbers are in the filing, not that the sentence reads them correctly, so the source is always shown beside the answer. This is not investment advice.
+It covers annual reports only, one company at a time. The checks prove that the words and numbers are in the filing, not that the sentence reads them correctly, so the source is always shown beside the answer. An answer such as "No, the report doesn't mention that" is hard to prove with a quote, so read those with care. This is not investment advice.
 
 ## Licence
 

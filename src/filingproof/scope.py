@@ -1,7 +1,7 @@
 """Works out which company and which years a question is about. No model is used."""
 
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import date
 
 from filingproof.ingest.filings import COMPANIES, column_year
@@ -66,7 +66,12 @@ QUARTER = re.compile(
     re.I,
 )
 FULL_DATE = re.compile(rf"\b({'|'.join(MONTHS)})\s+(\d{{1,2}}),?\s+((?:19|20)\d\d)\b", re.I)
+COMPARING = re.compile(
+    r"\b(?:compar\w*|versus|vs|than|both|differ\w*|between|combined|together)\b", re.I
+)
 YEAR = re.compile(r"(?<![\d,.$])(?:19|20)\d\d(?![\d%]|[,.]\d)")
+FISCAL_YEAR = re.compile(r"\b(?:fy|fiscal(?: year)?)\s?((?:19|20)\d\d)\b", re.I)
+NAMED_REPORT = re.compile(r"\b((?:19|20)\d\d) (?:annual )?(?:report|filing|10-?k)\b", re.I)
 SHORT_YEAR = re.compile(r"\b(?:fy|fiscal(?: year)?)\s?['’]?(\d\d)\b", re.I)
 
 
@@ -91,10 +96,10 @@ def find_scope(
         found = _companies_in(question)
         if not found:
             return _problem("no_company", "Name one company, such as Apple or Walmart.")
-        if len(found) > 1:
+        if len(found) > 1 and _is_a_comparison(question, found):
             names = " and ".join(COMPANIES[t] for t in found)
             return _problem("many_companies", f"Ask about one company at a time, not {names}.")
-        [ticker] = found
+        ticker = _main_company(question, found)
 
     own = sorted((r for r in reports if r.ticker == ticker), key=lambda r: r.fiscal_year)
     company = COMPANIES.get(ticker, ticker)
@@ -102,7 +107,8 @@ def find_scope(
         return _problem("no_report", f"There are no reports for {company} yet.")
 
     years = _years_in(question, own[-1])
-    chosen = fiscal_year or (years[-1] if years else own[-1].fiscal_year)
+    named = NAMED_REPORT.search(question)
+    chosen = fiscal_year or (int(named[1]) if named else max(years, default=own[-1].fiscal_year))
     available = [r.fiscal_year for r in own]
     if chosen not in available:
         return _problem(
@@ -117,25 +123,53 @@ def _problem(kind: str, message: str) -> ScopeProblem:
     return ScopeProblem(kind=kind, message=message)
 
 
-def _companies_in(question: str) -> list[str]:
-    return [ticker for ticker in COMPANIES if _names(ticker, question)]
+def _companies_in(question: str) -> dict[str, re.Match]:
+    """Each company in the question and where it is first named, in that order."""
+    found = {ticker: _find_name(ticker, question) for ticker in COMPANIES}
+    named = {ticker: match for ticker, match in found.items() if match}
+    return dict(sorted(named.items(), key=lambda item: item[1].start()))
 
 
-def _names(ticker: str, question: str) -> bool:
+def _find_name(ticker: str, question: str) -> re.Match | None:
+    matches = []
     for name in [COMPANIES[ticker], *OTHER_NAMES.get(ticker, [])]:
         flags = re.NOFLAG if name in EVERYDAY_NAMES else re.IGNORECASE
         pattern = re.escape(name).replace("'", "['’]")
-        if re.search(rf"(?<!\w){pattern}(?!\w)", question, flags):
-            return True
+        matches.append(re.search(rf"(?<!\w){pattern}(?!\w)", question, flags))
     if len(ticker) == 1:  # one letter is only a ticker in brackets, as in "Ford (F)"
-        return f"({ticker})" in question
-    if ticker in EVERYDAY_TICKERS:
-        return not question.isupper() and bool(re.search(rf"\b{ticker}\b", question))
-    return bool(re.search(rf"\b{ticker}\b", question, re.IGNORECASE))
+        matches.append(re.search(rf"\({ticker}\)", question))
+    elif ticker not in EVERYDAY_TICKERS:
+        matches.append(re.search(rf"\b{ticker}\b", question, re.IGNORECASE))
+    elif not question.isupper():
+        matches.append(re.search(rf"\b{ticker}\b", question))
+    return min((m for m in matches if m), key=lambda m: m.start(), default=None)
+
+
+def _is_a_comparison(question: str, found: Mapping[str, re.Match]) -> bool:
+    """Is it about both companies, or about one and what its report says of the other?"""
+    first, second = list(found.values())[:2]
+    between = question[first.end() : second.start()]
+    side_by_side = re.fullmatch(r"(?:['’]s?)?\s*(?:,|&|/|,?\s*(?:and|or))\s*", between, re.I)
+    owners = sum(_is_owner(question, match) for match in found.values())
+    return bool(side_by_side or COMPARING.search(question)) or owners > 1
+
+
+def _main_company(question: str, found: Mapping[str, re.Match]) -> str:
+    """The one whose report it is, as in "Walmart's report", or else the first one named."""
+    owners = [ticker for ticker, match in found.items() if _is_owner(question, match)]
+    return (owners or list(found))[0]
+
+
+def _is_owner(question: str, match: re.Match) -> bool:
+    return bool(re.match(r"['’]", question[match.end() :]))
 
 
 def _years_in(question: str, report: Report) -> tuple[int, ...]:
-    """The fiscal years a question names, oldest first."""
+    """The fiscal years a question names, oldest first.
+
+    A year well after the latest report, as in "its 2030 goal", is what the question is about and
+    not the year of a report. "Fiscal 2030" is.
+    """
     years = {2000 + int(short) for short in SHORT_YEAR.findall(question)}
     for month, day, year in FULL_DATE.findall(question):
         try:
@@ -144,5 +178,7 @@ def _years_in(question: str, report: Report) -> tuple[int, ...]:
             years.add(int(year))
         else:
             years.add(column_year(end, report.period_end, report.fiscal_year))
-    years |= {int(year) for year in YEAR.findall(FULL_DATE.sub("", question))}
+    years |= {int(year) for year in FISCAL_YEAR.findall(question)}
+    others = {int(year) for year in YEAR.findall(FULL_DATE.sub("", question))}
+    years |= {year for year in others if year <= report.fiscal_year + 1}
     return tuple(sorted(years))

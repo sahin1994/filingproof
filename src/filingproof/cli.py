@@ -71,6 +71,8 @@ def index(
     data_dir: Path, tickers: Sequence[str] | None, store: Store, count_tokens: CountTokens
 ) -> None:
     """Read the reports, cut them into passages and save them. Safe to run again."""
+    if not (data_dir / "manifest.json").exists():
+        sys.exit("Download the filings first, with scripts/download_filings.py. See the README.")
     reports = load_reports(data_dir, tickers or None)
     missing = set(tickers or []) - {r.ticker for r in reports}
     if missing:
@@ -87,6 +89,8 @@ def show(result: Answer | ScopeProblem) -> None:
     """Print an answer with its proof, or say why there is none."""
     if isinstance(result, ScopeProblem):
         print(result.message)
+        if result.kind == "many_companies":
+            print("Or choose whose report to read, such as: --company AAPL")
         return
     print()
     if result.sentence:

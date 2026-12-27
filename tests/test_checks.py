@@ -277,3 +277,68 @@ def test_a_tax_benefit_is_not_a_hidden_loss():
 def test_a_table_row_without_its_heading_has_no_known_unit():
     row = "Net cash provided by operating activities  $  35,726  $28,841  $24,181"
     assert run("It was $35,726 million.", row, passage(1, row))["unit"].status == "unknown"
+
+
+def test_a_percent_does_not_take_the_unit_of_the_amount_after_it():
+    text = "iPhone net sales decreased 2% or $4.9 billion during 2024 compared to 2023."
+    assert statuses("They fell 2%.", text, passage(1, text)) == ALL_PASS
+
+
+@pytest.mark.parametrize(
+    "sentence, status",
+    [
+        ("Net income decreased to $2,701 million.", "fail"),
+        ("Net income used in the calculation was $2,701 million.", "fail"),
+        ("Net loss was $2,701 million.", "pass"),
+    ],
+)
+def test_only_words_that_say_below_zero_count_for_a_loss(sentence, status):
+    assert run(sentence, LOSS_ROW, table_passage(LOSS))["numbers"].status == status
+
+
+@pytest.mark.parametrize(
+    "sentence, status",
+    [
+        ("Sales decreased 5%.", "pass"),
+        ("Sales fell by 5%.", "pass"),
+        ("Sales grew 5%.", "fail"),
+    ],
+)
+def test_a_fall_in_a_row_of_changes(sentence, status):
+    source = table_passage("2024  2023\nChange in net sales  (5)%  8%")
+    checks = run(sentence, "Change in net sales  (5)%  8%", source)
+    assert checks["numbers"].status == status
+
+
+# Years that open a sentence, and years outside the report
+
+
+@pytest.mark.parametrize(
+    "text, this_year, year_before",
+    [
+        ("In 2023, sales were $383.3 billion, and in 2024 sales were $391.0 billion.",
+         "$391.0 billion", "$383.3 billion"),
+        ("During 2024, it bought back $95.0 billion; during 2023, it bought back $77.6 billion.",
+         "$95.0 billion", "$77.6 billion"),
+        ("In 2024, sales rose from $5.1 billion in 2023 to $6.2 billion.",
+         "$6.2 billion", "$5.1 billion"),
+    ],
+)  # fmt: skip
+def test_a_year_that_opens_a_sentence_covers_the_figures_after_it(text, this_year, year_before):
+    source = passage(1, text)
+    assert run(f"It was {this_year}.", text, source)["year"].status == "pass"
+    assert run(f"It was {year_before}.", text, source)["year"].status == "fail"
+
+
+def test_a_goal_for_a_later_year_is_not_a_wrong_year():
+    text = "We have set a target to reduce emissions intensity by 40% by 2034."
+    source = passage(1, text)
+    assert run("The target is a 40% cut by 2034.", text, source)["year"].status == "pass"
+    assert run("The target is a 40% cut by 2030.", text, source)["year"].status == "fail"
+    assert run("The target is a 40% cut.", text, source)["year"].status == "unknown"
+
+
+def test_an_old_event_is_not_confirmed_rather_than_wrong():
+    text = "In 2015, a jury awarded $160 million in damages."
+    checks = run("The jury awarded $160 million.", text, passage(1, text))
+    assert checks["year"].status == "unknown"
