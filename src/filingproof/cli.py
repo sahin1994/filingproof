@@ -17,7 +17,7 @@ from filingproof.ingest.passages import CountTokens, make_passages
 from filingproof.ingest.sections import read_sections
 from filingproof.models import Answer, ScopeProblem
 from filingproof.search.local_models import load_model
-from filingproof.search.store import Store, WrongModelError, load_embedder
+from filingproof.search.store import NOT_RUNNING, Store, WrongModelError, load_embedder
 
 MARKS = {"pass": "[ok]", "fail": "[no]", "nearby": "[near]", "unknown": "[?]"}
 CHECK_NAMES = {
@@ -49,7 +49,7 @@ def main(arguments: Sequence[str] | None = None) -> None:
             engine = load_engine(settings, store)
             show(answer(options.question, engine, settings, options.company, options.year))
     except ResponseHandlingException:
-        sys.exit("The Qdrant database isn't running. Start it with: docker compose up -d")
+        sys.exit(NOT_RUNNING)
     except (WrongModelError, WriterError) as error:
         sys.exit(str(error))
 

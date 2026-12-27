@@ -12,6 +12,7 @@ from filingproof.models import Passage, Report
 from filingproof.search.local_models import half_precision, load_model
 
 PASSAGES, REPORTS = "passages", "reports"
+NOT_RUNNING = "The Qdrant database isn't running. Start it with: docker compose up -d"
 PAGE = 500  # points sent or read in one request
 
 Embed = Callable[[list[str]], np.ndarray]
