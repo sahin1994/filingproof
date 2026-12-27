@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FilingProof</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="app">
+  <aside id="side" aria-label="App">
+    <div class="brand"><a class="logo" href="#ask" aria-label="FilingProof, ask a question"><span class="full">Filing<b>Proof</b></span><span class="tiny"><b>F</b></span></a><button class="icon" id="fold" aria-label="Collapse sidebar" aria-expanded="true"></button></div>
+    <button class="find" id="find"><span class="i" data-ic="search"></span><span class="full">Search</span><kbd class="full" id="kbd">Ctrl K</kbd></button>
+    <nav id="nav" aria-label="Main"></nav>
+    <section class="recent full" aria-labelledby="rh"><h2 id="rh">Recent</h2><ul id="recent"></ul></section>
+    <div class="foot"><button class="status" id="about"><i></i><span class="full">Mock-up with real test data</span></button></div>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+<dialog id="pal" aria-label="Search questions, companies and screens"><input id="pq" type="text" placeholder="Search questions, companies and screens" aria-label="Search" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="pl"><ul id="pl" role="listbox" aria-label="Results"></ul></dialog>
+<dialog id="info" aria-labelledby="ih"><h2 id="ih">What is real in this mock-up</h2>
+  <p><strong>Real, from the test run:</strong> the 30 questions, the answers, the quotes, the passages, the search rankings and the times. Changing a search setting re-ranks the real passages.</p>
+  <p><strong>Drawn for the design:</strong> the unit and year checks follow simple rules here and still have to be built and tested. New questions aren't connected to a model, so only the 30 saved ones work.</p>
+  <p>This is not investment advice.</p><form method="dialog"><button class="btn primary">Close</button></form></dialog>
+<div id="menu" class="menu" hidden></div>
+<div id="toast" role="status"></div><div id="live" class="sr" aria-live="polite"></div>
+<script src="data.js"></script><script src="app.js"></script>
+</body></html>
