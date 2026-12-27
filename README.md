@@ -1,0 +1,117 @@
+# FilingProof
+
+**Ask about a company. See the exact line that proves it.**
+
+FilingProof answers questions about large US companies from their own annual reports. Every answer comes with the quote behind it, and plain code checks that the quote and its numbers are really in the filing. If the filing doesn't answer the question, it says so.
+
+![A question is asked, the report's passages narrow down to one, and the answer appears beside the highlighted table row](docs/images/demo.gif)
+
+> **Status: in progress.** The design, a trial on real filings and a clickable mock-up are done. The engine is being built next, following the [build plan](docs/build-plan.md). The pictures on this page show the mock-up, with real answers saved from the trial.
+
+## Why I built it this way
+
+A language model can write a confident sentence with the wrong number in it. In finance that is worse than no answer. Asking a second model to judge the answer didn't help: in my trial, two models both approved a sentence that misread Apple's tax charge.
+
+So the model has one narrow job: write one sentence and copy the quote that proves it. Code does the checking.
+
+| Check | Example of what it stops |
+|---|---|
+| The quote is word for word in the filing | An invented or reworded quote |
+| Every number in the answer is in that quote | $404.5 billion, when the filing says $404,548 million |
+| The unit is right | $66,952 **billion** from a table in millions |
+| The year is right | Last year's figure given as this year's |
+
+The first two were tested in the trial. The unit and year checks are designed and come with the engine.
+
+## How it works
+
+```mermaid
+flowchart LR
+    Q[Question] --> S[Find the company<br>and year]
+    S --> R[Search that report<br>by meaning and keyword]
+    R --> K[Rank and keep<br>the best 8 passages]
+    K --> W[Local model writes<br>one sentence and a quote]
+    W --> C{Code checks the<br>quote and numbers}
+    C -->|pass| A[Answer beside<br>its source]
+    C -->|fail| T[Try once more]
+    T --> C
+    C -->|fails again| N[No answer shown,<br>only the closest passage]
+```
+
+Everything is open source and runs on one laptop, including the language model.
+
+| Step | Tool |
+|---|---|
+| Read SEC filings | edgartools |
+| Split text, keep tables whole | LangChain, plus a small rule of my own |
+| Search by meaning | bge-large-en-v1.5 in Qdrant |
+| Search by keyword | BM25 |
+| Rank | ms-marco-MiniLM-L-6-v2 |
+| Write the answer | ornith:9b in Ollama |
+| App | FastAPI, React, TypeScript |
+
+## What the trial showed
+
+30 questions on 12 Apple and Walmart annual reports. It is a small test, and I tuned the prompt on the same questions, so these are early signs, not proof. Fresh questions come with the engine.
+
+| | Result |
+|---|---|
+| Table figures kept with their row name and year | 774 of 774 |
+| Expected passage among the 8 the model reads | 23 of 24 |
+| Quotes found word for word in the filing | 24 of 24 |
+| Main answers right | 24 of 24 |
+| Refused when the filing had no answer | 6 of 6 |
+
+More, including what didn't work: [docs/trial.md](docs/trial.md).
+
+## A look at the app
+
+**A check catches a slip.** The first try rounded the figure to a number the filing never uses, so the answer was written again.
+
+![Apple's total assets, with a note showing the first answer that was corrected](docs/images/corrected.png)
+
+**Settings show their effect at once.** Let the model read only 3 passages, and the test questions that would miss their source are marked straight away.
+
+![Settings screen with a live count of test questions that still find their passage](docs/images/settings.png)
+
+## Try it
+
+**The mock-up** needs nothing installed. Download the project and open `mockup/index.html` in a browser.
+
+**The filings** come straight from the SEC, and Python is all you need. The SEC asks who is downloading, so use your own name and email:
+
+```bash
+export SEC_USER_AGENT="Your Name your@email.com"
+TICKERS="AAPL WMT" python scripts/download_filings.py
+```
+
+Leave out `TICKERS` to get all 100 companies: 600 annual and about 1,800 quarterly reports, 9 GB.
+
+## Find your way around
+
+| Folder | What's in it |
+|---|---|
+| [`docs/design.md`](docs/design.md) | What it does, the choices made and why |
+| [`docs/build-plan.md`](docs/build-plan.md) | The engine, in 13 tested steps |
+| [`docs/trial.md`](docs/trial.md) | What was tested, what worked and what didn't |
+| [`mockup/`](mockup/) | The clickable mock-up |
+| [`evals/questions/`](evals/questions/) | The 30 development questions, with answers and quotes |
+| [`scripts/`](scripts/) | Download the filings and check them |
+
+## Next steps
+
+- [x] Download and check the filings
+- [x] Trial: splitting, search, quotes
+- [x] Design and mock-up
+- [ ] Engine: answers in the terminal, with all four checks
+- [ ] Scores on about 360 new questions, beside a plain version without checks
+- [ ] The web app
+- [ ] All 100 companies, and a public demo with saved answers
+
+## Limits
+
+It covers annual reports only, one company at a time. The checks prove that the words and numbers are in the filing, not that the sentence reads them correctly, so the source is always shown beside the answer. This is not investment advice.
+
+## Licence
+
+[MIT](LICENSE). The filings are public documents from [SEC EDGAR](https://www.sec.gov/edgar).
