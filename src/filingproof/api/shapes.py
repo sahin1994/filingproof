@@ -45,6 +45,16 @@ class ShownAnswer(BaseModel):
     settings: Choices
 
 
+def figure_places(sentence: str) -> list[Place]:
+    """Where the figures are, without the spaces that can be around one."""
+    places = []
+    for figure in find_figures(sentence):
+        shown = sentence[figure.start : figure.end]
+        start = figure.start + len(shown) - len(shown.lstrip())
+        places.append((start, start + len(shown.strip())))
+    return places
+
+
 def show_answer(
     answer: Answer, report: Report, passages: int, candidates: list[Candidate]
 ) -> ShownAnswer:
@@ -60,7 +70,7 @@ def show_answer(
         passages=passages,
         status=answer.status,
         sentence=answer.sentence,
-        figures=[(f.start, f.end) for f in find_figures(answer.sentence or "")],
+        figures=figure_places(answer.sentence or ""),
         quote=answer.quote,
         highlight=find_quote(answer.quote, answer.source) if proved else None,
         first_try=answer.first_try,

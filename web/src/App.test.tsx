@@ -44,6 +44,15 @@ const RUN = {
       passage_found: true,
       failed: ['The answer is about 2034, not 2026.'],
     },
+    {
+      id: 3,
+      question: 'Why did sales fall?',
+      answerable: true,
+      status: 'answered',
+      sentence: 'Fewer stores.',
+      grade: 'needs a person',
+      passage_found: true,
+    },
   ],
 }
 const RESULTS: Results = {
@@ -195,6 +204,7 @@ test('a number that is only nearby is marked in the source', async () => {
     read: [{ ...answer().read[0]!, text }],
   })
   expect(document.querySelector('.sheet .near')!.textContent).toBe('23')
+  expect(document.querySelector('.sentence .near')!.textContent).toBe('23')
   expect(document.querySelector('.sheet mark')!.textContent).toBe(quote)
 })
 
@@ -251,6 +261,14 @@ test('missed targets are marked in words', async () => {
   const met = screen.getByText('Correct figure').closest('tr')!
   expect(within(met).queryByText('Missed')).toBeNull()
   expect(within(met).getAllByText('97%')).toHaveLength(2)
+})
+
+test('answers that no person has marked yet are counted', async () => {
+  await open('#/results')
+  const waiting = await screen.findByText(/no person has marked yet/)
+  expect(waiting.textContent).toBe(
+    'FilingProof has 1 text answer that no person has marked yet. It is not in these scores.',
+  )
 })
 
 test('test questions can be cut down to the mistakes', async () => {

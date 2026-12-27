@@ -10,6 +10,7 @@ from filingproof.answer.pipeline import Engine
 from filingproof.answer.writer import WriterError
 from filingproof.api.app import create_app
 from filingproof.api.ask import Ask, Desk
+from filingproof.api.shapes import figure_places
 from filingproof.config import Settings
 from tests.fakes import empty_store, passage
 from tests.tables import APPLE_2024
@@ -78,6 +79,11 @@ def test_the_answer_says_where_its_proof_is():
     assert [answer["sentence"][slice(*place)] for place in answer["figures"]] == ["$66,952 million"]
     assert (answer["company"], answer["fiscal_year"], answer["passages"]) == ("Apple", 2024, 3)
     assert answer["period_end"] == "2024-09-28"
+
+
+def test_the_place_of_a_figure_leaves_out_the_spaces_around_it():
+    text = "Costs rose by 23 basis points, or 7,000 jobs."
+    assert [text[slice(*place)] for place in figure_places(text)] == ["23", "7,000"]
 
 
 def test_the_answer_keeps_the_settings_it_was_made_with_and_no_others():

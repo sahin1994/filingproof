@@ -148,7 +148,8 @@ function Said({ saved, onShowSource }: { saved: SavedAnswer; onShowSource: () =>
 
 function Sentence({ answer, onShowSource }: { answer: Answer; onShowSource: () => void }) {
   const sentence = answer.sentence!
-  const [only] = answer.figures.length === 1 ? answer.figures : []
+  const near = numbersOutsideQuote(answer)
+  const [only] = answer.figures.length === 1 && !near.length ? answer.figures : []
   const figure = only && sentence.slice(...only)
   const nothingElse = figure === sentence.trim().replace(/\.$/, '')
   const cite = (
@@ -170,7 +171,7 @@ function Sentence({ answer, onShowSource }: { answer: Answer; onShowSource: () =
             piece.isFigure ? (
               <button
                 key={i}
-                className="number"
+                className={near.includes(digitsIn(piece.text)[0] ?? '') ? 'number near' : 'number'}
                 title="Show this number in the source"
                 onClick={onShowSource}
               >
@@ -239,11 +240,7 @@ function Source({ answer }: { answer: Answer }) {
   const passage = answer.read.find((p) => p.position === answer.source)
   if (!passage) return <p>There was no passage to show.</p>
   const figures = answer.figures.map((place) => answer.sentence!.slice(...place))
-  const quoted = digitsIn(answer.quote ?? '')
-  const near =
-    answer.status === 'nearby'
-      ? digitsIn(figures.join(' ')).filter((number) => !quoted.includes(number))
-      : []
+  const near = numbersOutsideQuote(answer)
   return (
     <>
       <article className="sheet" aria-label="Source passage">
@@ -400,6 +397,14 @@ function checkName(check: Check): string {
     return check.name === 'unit' ? 'There is no unit to check' : 'There are no numbers to check'
   }
   return CHECK_NAMES[check.name][check.status]
+}
+
+/** The numbers of a "nearby" answer that are in the passage but not in the quote. */
+function numbersOutsideQuote(answer: Answer): string[] {
+  if (answer.status !== 'nearby') return []
+  const quoted = digitsIn(answer.quote ?? '')
+  const said = answer.figures.flatMap((place) => digitsIn(answer.sentence!.slice(...place)))
+  return said.filter((number) => !quoted.includes(number))
 }
 
 function digitsIn(text: string): string[] {

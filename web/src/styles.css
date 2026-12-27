@@ -811,6 +811,9 @@ input[type='range'] {
   position: absolute;
   inset: -9px;
 }
+.number.near {
+  border-color: transparent;
+}
 .number:hover,
 .cite:hover {
   background: var(--filing);

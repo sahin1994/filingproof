@@ -62,6 +62,7 @@ export function ResultsScreen() {
 
 function Scores({ set, targets }: { set: TestSet; targets: Target[] }) {
   const shown = targets.filter((target) => share(set.filingproof, target) !== null)
+  const waiting = set.filingproof.questions.filter(FILTERS.waiting).length
   return (
     <section>
       <div className="scroll">
@@ -86,6 +87,12 @@ function Scores({ set, targets }: { set: TestSet; targets: Target[] }) {
           </tbody>
         </table>
       </div>
+      {waiting > 0 && (
+        <p className="quiet">
+          FilingProof has {waiting} text {waiting === 1 ? 'answer' : 'answers'} that no person has
+          marked yet. {waiting === 1 ? 'It is' : 'They are'} not in these scores.
+        </p>
+      )}
     </section>
   )
 }

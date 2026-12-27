@@ -39,7 +39,7 @@
   "sets": {
     "fresh": {
       "title": "60 fresh questions",
-      "note": "The questions were written before any score was seen, and asked once. A code review came afterwards. Its fixes to the checks are not in these numbers, because a set that has been seen is no longer a fair test. The text answers were marked by one person, the author, beside the filing's own words and without seeing which version wrote them."
+      "note": "The questions were written before any score was seen, and asked once. A code review came afterwards. Its fixes to the checks are not in these numbers, because a set that has been seen is no longer a fair test. The text answers are marked by one person, the author, beside the filing's own words and without seeing which version wrote them."
     },
     "figures": {
       "title": "Figure questions made from the SEC's own numbers",
