@@ -6,7 +6,16 @@ Run from the top folder of the project:
     python scripts/download_filings.py                 # all 100 companies, about 9 GB
     TICKERS="AAPL WMT" python scripts/download_filings.py
 """
-import html, json, os, re, shutil, sys, time, urllib.error, urllib.request
+
+import html
+import json
+import os
+import re
+import shutil
+import sys
+import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 USER_AGENT = os.environ.get("SEC_USER_AGENT", "")
@@ -30,29 +39,29 @@ TICKERS = os.environ.get("TICKERS", DEFAULT).split()
 FORMS = {"10-K", "10-Q", "10-K/A", "10-Q/A", "10-KT", "10-QT", "10-KT/A", "10-QT/A"}
 # SEC company numbers (CIKs) that the SEC's current ticker list doesn't lead to.
 OLDER_CIKS = {
-    "XOM": [34088],    # Exxon Mobil Corp, before the 2026 move to a new parent company
+    "XOM": [34088],  # Exxon Mobil Corp, before the 2026 move to a new parent company
     "BLK": [1364742],  # BlackRock, before the October 2024 GIP deal
-    "EA": [712515],    # Electronic Arts, no longer on the ticker list
+    "EA": [712515],  # Electronic Arts, no longer on the ticker list
 }
 SINCE = os.environ.get("SINCE", "2021-01-01")
 OUT = Path("data")
-MIN_FREE_GB = 10                               # stop before the disk fills up
+MIN_FREE_GB = 10  # stop before the disk fills up
 
 
 def get(url):
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     for attempt in range(4):
-        time.sleep(0.2)                        # at most 5 requests/second; the SEC allows 10
+        time.sleep(0.2)  # at most 5 requests/second; the SEC allows 10
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
-            if e.code in (403, 429):           # blocked or too fast: stop, don't hammer
+            if e.code in (403, 429):  # blocked or too fast: stop, don't hammer
                 sys.exit(f"SEC returned {e.code}. Wait 10 minutes, then re-run to continue.")
             if e.code < 500:
                 print("  skipped", e.code, url)
                 return None
-        except OSError:                        # dropped connection or timeout
+        except OSError:  # dropped connection or timeout
             pass
         time.sleep(5 * (attempt + 1))
     sys.exit(f"No response for {url}. Re-run to continue.")
@@ -73,15 +82,23 @@ def filings(cik):
         if f["filingTo"] >= SINCE:
             pages.append(json.loads(get(f"https://data.sec.gov/submissions/{f['name']}")))
     for p in pages:
-        for row in zip(p["form"], p["filingDate"], p["reportDate"],
-                       p["accessionNumber"], p["primaryDocument"]):
-            yield dict(zip(("form", "filed", "period", "accession", "doc"), row))
+        for row in zip(
+            p["form"],
+            p["filingDate"],
+            p["reportDate"],
+            p["accessionNumber"],
+            p["primaryDocument"],
+            strict=False,
+        ):
+            yield dict(zip(("form", "filed", "period", "accession", "doc"), row, strict=False))
 
 
 def annual_report_exhibits(cik, accession):
     """Names of the EX-13 files: the annual report some companies attach to the 10-K."""
-    page = get(f"https://www.sec.gov/Archives/edgar/data/{cik}/"
-               f"{accession.replace('-', '')}/{accession}-index.htm")
+    page = get(
+        f"https://www.sec.gov/Archives/edgar/data/{cik}/"
+        f"{accession.replace('-', '')}/{accession}-index.htm"
+    )
     names = []
     for row in re.findall(r"<tr.*?</tr>", (page or b"").decode("utf-8", "replace"), re.S | re.I):
         cells = re.findall(r"<td[^>]*>(.*?)</td>", row, re.S | re.I)
@@ -96,7 +113,7 @@ current = {c["ticker"]: c["cik_str"] for c in companies}
 
 manifest_path = OUT / "manifest.json"
 done = json.loads(manifest_path.read_text()) if manifest_path.exists() else []
-manifest = {m["path"]: m for m in done}        # keeps companies from earlier runs
+manifest = {m["path"]: m for m in done}  # keeps companies from earlier runs
 
 for n, ticker in enumerate(TICKERS, 1):
     ciks = [current[ticker]] if ticker in current else []
@@ -111,22 +128,30 @@ for n, ticker in enumerate(TICKERS, 1):
         for f in filings(cik):
             if f["form"] not in FORMS or f["filed"] < SINCE or not f["doc"]:
                 continue
-            folder = (f"https://www.sec.gov/Archives/edgar/data/{cik}/"
-                      f"{f['accession'].replace('-', '')}")
+            folder = (
+                f"https://www.sec.gov/Archives/edgar/data/{cik}/{f['accession'].replace('-', '')}"
+            )
             stem = f"{f['period']}_{f['form'].replace('/', '-')}_{f['accession']}"
 
             def fetch(doc, name, part):
                 """Save one document and list it in the manifest. True if we have it."""
                 global new
                 path = OUT / "filings" / ticker / name
-                if not path.exists():          # safe to re-run
+                if not path.exists():  # safe to re-run
                     page = get(f"{folder}/{doc}")
                     if page is None:
                         return False
                     save(path, page)
                     new += 1
-                manifest[str(path)] = {"ticker": ticker, "cik": cik, **f, "doc": doc, "part": part,
-                                       "url": f"{folder}/{doc}", "path": str(path)}
+                manifest[str(path)] = {
+                    "ticker": ticker,
+                    "cik": cik,
+                    **f,
+                    "doc": doc,
+                    "part": part,
+                    "url": f"{folder}/{doc}",
+                    "path": str(path),
+                }
                 return True
 
             if not fetch(f["doc"], stem + ".htm", "main"):

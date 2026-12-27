@@ -50,3 +50,6 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/download_filings.py" = ["B023"] # the helper runs inside the loop it is defined in
