@@ -1,0 +1,84 @@
+/* Replies in the shape the server sends, cut down from real ones. */
+import type { Answer, Check, Line } from '../logic/api'
+import { TESTED } from '../logic/settings'
+
+export const TABLE_TEXT = [
+  'The following table shows net sales (in millions):',
+  '2024  2023  2022',
+  'Greater China:',
+  'Net sales  $  66,952  $  72,559  $  74,200',
+  'Operating income  $  27,082  $  30,328  $  31,153',
+].join('\n')
+const ROW = 'Net sales  $  66,952  $  72,559  $  74,200'
+const start = TABLE_TEXT.indexOf(ROW)
+
+export const PASSED: Check[] = [
+  { name: 'quote', status: 'pass', detail: 'Financial Statements and Notes' },
+  { name: 'numbers', status: 'pass', detail: '$66,952 million' },
+  { name: 'unit', status: 'pass', detail: 'The table is in millions' },
+  { name: 'year', status: 'pass', detail: 'Fiscal 2024' },
+]
+
+export function answer(changes: Partial<Answer> = {}): Answer {
+  const sentence = 'Net sales in Greater China were $66,952 million.'
+  const figure = '$66,952 million'
+  const at = sentence.indexOf(figure)
+  return {
+    question: "What were Apple's sales in Greater China in fiscal 2024?",
+    ticker: 'AAPL',
+    company: 'Apple',
+    fiscal_year: 2024,
+    years: [2024],
+    period_end: '2024-09-28',
+    url: 'https://www.sec.gov/filing.htm',
+    passages: 6,
+    status: 'answered',
+    sentence,
+    figures: [[at, at + figure.length]],
+    quote: ROW,
+    highlight: [start, start + ROW.length],
+    first_try: null,
+    checks: PASSED,
+    source: 2,
+    read: [
+      {
+        position: 2,
+        section: 'Financial Statements and Notes',
+        text: TABLE_TEXT,
+        meaning_rank: 1,
+        keyword_rank: 3,
+        score: 7.25,
+      },
+      {
+        position: 5,
+        section: 'Risk Factors',
+        text: 'Sales in China depend on trade rules.',
+        meaning_rank: 2,
+        keyword_rank: null,
+        score: -1.5,
+      },
+    ],
+    candidates: [2, 5, 6],
+    seconds: { scope: 0.01, search: 0.1, rank: 0.4, write: 4, check: 0.01 },
+    settings: TESTED,
+    ...changes,
+  }
+}
+
+export const LINES: Line[] = [
+  { type: 'start', step: 'scope' },
+  {
+    type: 'done',
+    step: 'scope',
+    scope: { ticker: 'AAPL', company: 'Apple', fiscal_year: 2024, years: [2024], passages: 6 },
+  },
+  { type: 'start', step: 'search' },
+  { type: 'done', step: 'search', positions: [2, 5, 6] },
+  { type: 'start', step: 'rank' },
+  { type: 'done', step: 'rank', positions: [2, 5] },
+  { type: 'start', step: 'write' },
+  { type: 'done', step: 'write' },
+  { type: 'start', step: 'check' },
+  { type: 'done', step: 'check', checks: PASSED },
+  { type: 'answer', answer: answer() },
+]
