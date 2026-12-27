@@ -1,0 +1,109 @@
+"""Ask questions about companies and see the line of the filing that proves the answer."""
+
+import argparse
+import sys
+import time
+from collections.abc import Sequence
+from pathlib import Path
+
+from qdrant_client import QdrantClient
+from qdrant_client.http.exceptions import ResponseHandlingException
+
+from filingproof.answer.pipeline import answer, load_engine
+from filingproof.answer.writer import WriterError
+from filingproof.config import Settings
+from filingproof.ingest.filings import load_reports
+from filingproof.ingest.passages import CountTokens, make_passages
+from filingproof.ingest.sections import read_sections
+from filingproof.models import Answer, ScopeProblem
+from filingproof.search.local_models import load_model
+from filingproof.search.store import Store, WrongModelError, load_embedder
+
+MARKS = {"pass": "[ok]", "fail": "[no]", "nearby": "[near]", "unknown": "[?]"}
+CHECK_NAMES = {
+    "quote": "The quote is word for word in the filing",
+    "numbers": "Every number is in the quote",
+    "unit": "The unit is right",
+    "year": "The year is right",
+}
+MOST_SHOWN = 600  # characters of a passage
+
+
+def main(arguments: Sequence[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(prog="filingproof", description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    index_command = commands.add_parser("index", help="read filings and save their passages")
+    index_command.add_argument("tickers", nargs="*", help="such as AAPL WMT. Default: all")
+    ask_command = commands.add_parser("ask", help="answer one question")
+    ask_command.add_argument("question")
+    ask_command.add_argument("--company", help="ticker, such as AAPL")
+    ask_command.add_argument("--year", type=int, help="fiscal year of the report")
+    options = parser.parse_args(arguments)
+
+    settings = Settings()
+    try:
+        store = open_store(settings)
+        if options.command == "index":
+            index(settings.data_dir, options.tickers, store, token_counter(settings))
+        else:
+            engine = load_engine(settings, store)
+            show(answer(options.question, engine, settings, options.company, options.year))
+    except ResponseHandlingException:
+        sys.exit("The Qdrant database isn't running. Start it with: docker compose up -d")
+    except (WrongModelError, WriterError) as error:
+        sys.exit(str(error))
+
+
+def open_store(settings: Settings) -> Store:
+    client = QdrantClient(url=settings.qdrant_url, timeout=60, check_compatibility=False)
+    return Store(client, load_embedder(settings), settings.embedding_model)
+
+
+def token_counter(settings: Settings) -> CountTokens:
+    from transformers import AutoTokenizer, logging
+
+    logging.set_verbosity_error()  # it warns about long texts, which are counted to be split
+    tokenizer = load_model(AutoTokenizer.from_pretrained, settings.embedding_model)
+    return lambda text: len(tokenizer.encode(text, add_special_tokens=False))
+
+
+def index(
+    data_dir: Path, tickers: Sequence[str] | None, store: Store, count_tokens: CountTokens
+) -> None:
+    """Read the reports, cut them into passages and save them. Safe to run again."""
+    reports = load_reports(data_dir, tickers or None)
+    missing = set(tickers or []) - {r.ticker for r in reports}
+    if missing:
+        sys.exit(f"No downloaded reports for {', '.join(sorted(missing))}.")
+    for report in reports:
+        start = time.perf_counter()
+        passages = make_passages(report, read_sections(report), count_tokens)
+        store.save(report, passages)
+        seconds = time.perf_counter() - start
+        print(f"{report.id}: {len(passages)} passages in {seconds:.0f} s", flush=True)
+
+
+def show(result: Answer | ScopeProblem) -> None:
+    """Print an answer with its proof, or say why there is none."""
+    if isinstance(result, ScopeProblem):
+        print(result.message)
+        return
+    print()
+    if result.sentence:
+        print(result.sentence)
+        if result.status == "corrected":
+            print(f"\nThe first try said: {result.first_try}")
+        print(f"\nQuote:  {result.quote}")
+    elif result.status == "not_found":
+        print("The filing doesn't answer this.")
+    else:
+        print("No answer is shown, because the one the model wrote failed a check.")
+    if result.checks:
+        print()
+        for check in result.checks:
+            print(f"{MARKS[check.status]:7}{CHECK_NAMES[check.name]} ({check.detail})")
+    if result.source:
+        if not result.sentence:
+            print(f"\nClosest passage:\n{result.source.text[:MOST_SHOWN]}")
+        print(f"\nSource: {result.source.label}\n        {result.source.url}")
+    print(f"\n{sum(result.seconds.values()):.1f} seconds")
