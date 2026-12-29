@@ -78,7 +78,9 @@ test('a statement says whose report it is from', async () => {
     lines: [{ text, cites: ['S1'], result: null, about: 'Apple, fiscal 2025', doubt: null }],
     figures: [],
     results: [],
-    statements: [{ id: 'S1', company: 'Apple', year: 2025, text, reading: reading!.id }],
+    statements: [
+      { id: 'S1', company: 'Apple', year: 2025, text, doubt: null, reading: reading!.id },
+    ],
   })
   expect(screen.getByText('Apple, fiscal 2025')).toBeTruthy()
   expect(screen.queryByRole('heading', { name: 'Figures' })).toBeNull()
@@ -120,7 +122,6 @@ test('a doubt goes along when the answer is copied', async () => {
 test('a statement that is not confirmed has no tick', async () => {
   const statement = {
     id: 'S1',
-    ticker: 'IBM',
     company: 'IBM',
     year: 2025,
     text: 'IBM sold it.',

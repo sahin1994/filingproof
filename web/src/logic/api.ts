@@ -78,6 +78,7 @@ export interface Statement {
   company: string
   year: number
   text: string
+  doubt: string | null
   reading: string
 }
 

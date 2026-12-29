@@ -41,6 +41,7 @@ class ShownStatement(BaseModel):
     company: str
     year: int
     text: str
+    doubt: str | None
     reading: str
 
 

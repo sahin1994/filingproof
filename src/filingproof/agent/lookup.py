@@ -95,7 +95,7 @@ class Lookup:
 
     def figures(self, ticker: str, measure: str, years: Sequence[int]) -> Found:
         """One figure for each year, and what is missing or was restated."""
-        measure = " ".join(measure.lower().split()).replace("u.s.", "U.S.")
+        measure = _tidy(measure)
         found = Found()
         own = self.reports.get(ticker)
         if not own:
@@ -269,6 +269,12 @@ def _add(row: Sequence[Figure], known: dict[int, Figure], basis: int) -> None:
         before = known.get(figure.year)
         if before is None or (before.doubt and not figure.doubt):
             known[figure.year] = figure.model_copy(update={"basis": basis})
+
+
+def _tidy(measure: str) -> str:
+    """Small letters, but for names that are always written in capitals."""
+    words = [{"u.s.": "U.S.", "eps": "EPS"}.get(w, w) for w in measure.lower().split()]
+    return " ".join(words)
 
 
 def possessive(company: str) -> str:
