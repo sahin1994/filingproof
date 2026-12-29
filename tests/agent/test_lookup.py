@@ -150,7 +150,7 @@ def test_there_is_a_limit_to_the_readings():
     look, _ = lookup(most=1)
     look.figures("IBM", "total revenue", [2024])
     with pytest.raises(OutOfReadings):
-        look.figures("IBM", "total revenue", [2021])
+        look.statement("IBM", 2021, "What was sold?")
 
 
 def test_a_statement_is_the_checked_sentence():
@@ -209,3 +209,61 @@ def test_years_from_separate_reports_are_not_counted_alike():
     assert amounts(found) == {2024: 191, 2023: 427}
     assert [f.basis for f in found.figures] == [0, 1]
     assert found.not_linked == [(2024, 2023)]
+
+
+def test_rounding_is_not_a_restatement():
+    from filingproof.agent.lookup import same_amount
+
+    look, _ = lookup()
+    [exact] = look.figures("IBM", "total revenue", [2024]).figures
+    rounded = exact.model_copy(update={"amount": 62.8e9, "step": 1e8})
+    assert same_amount(exact.model_copy(update={"amount": 62.76e9}), rounded)
+    assert not same_amount(exact.model_copy(update={"amount": 61e9}), rounded)
+
+
+def test_the_limit_keeps_what_was_already_read():
+    look, _ = lookup(most=1)
+    found = look.figures("IBM", "total revenue", [2025, 2020])
+    assert amounts(found) == {2025: 67_535}
+    assert "as many reports as it may" in texts(found)[0]
+
+
+class TwoRows(RowWriter):
+    """Reads the row of one region first, and the total when asked about 2023 or later alone."""
+
+    def write(self, question, passages, correction=None):
+        text = passages[0].text
+        name = "Total" if "2023" in question else "Americas"
+        row = next(r for r in text.splitlines() if r.startswith(name))
+        cells = row.replace("$  ", "").split("  ")
+        amount = cells[3] if "2023" in question else cells[1]
+        if amount == "-":
+            return "NOT FOUND"
+        return f"ANSWER: It was ${amount} million.\nPASSAGE: 1\nQUOTE: {row}"
+
+
+def test_two_rows_that_disagree_are_not_joined():
+    both = "2025  2024  2023\nAmericas  $  30,000  $  28,000  $  -\n" + (
+        "Total revenue  $  67,535  $  62,753  $  61,860"
+    )
+    look, _ = lookup({2025: both})
+    look.engine = Engine(store=look.engine.store, rank=look.engine.rank, writer=TwoRows())
+    found = look.figures("IBM", "total revenue", [2025, 2023])
+    assert amounts(found) == {2025: 30_000, 2023: 61_860}
+    assert len({f.basis for f in found.figures}) == 2
+
+
+class DoubtsTheNewest(RowWriter):
+    def write(self, question, passages, correction=None):
+        reply = super().write(question, passages, correction)
+        if "2025" not in question:
+            return reply
+        return re.sub("QUOTE: .*", "QUOTE: (in millions):", reply)  # the wrong line
+
+
+def test_a_clear_figure_beside_a_later_answer_replaces_a_doubtful_one():
+    look, _ = lookup()
+    look.engine = Engine(store=look.engine.store, rank=look.engine.rank, writer=DoubtsTheNewest())
+    found = look.figures("IBM", "total revenue", [2025, 2024])
+    assert amounts(found) == {2025: 67_535, 2024: 62_753}
+    assert [f.doubt for f in found.figures] == [None, None]

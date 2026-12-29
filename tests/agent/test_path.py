@@ -24,6 +24,11 @@ REPORTS = [
         "What is the trend in Apple's research spending?",
         "What was Apple's revenue over the last five years?",
         "How much has IBM's revenue changed since fiscal 2008?",
+        "In which years did IBM's revenue fall?",
+        "Rank the companies by revenue.",
+        "How fast is Walmart growing?",
+        "What was IBM's best year for revenue?",
+        "What was Apple's average net income over three years?",
         "What percentage of Walmart's revenue was operating income?",
     ],
 )

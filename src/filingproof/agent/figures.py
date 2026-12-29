@@ -62,6 +62,7 @@ class Figure(Frozen):
     called: str | None  # the filing's own name for the row
     doubt: str | None = None  # why it can't be used in a calculation
     reading: str = ""  # the answer it came from
+    report: int = 0  # the fiscal year of the report it was read in
     made_from: tuple[str, ...] = ()  # the figures behind it, if it was calculated
     basis: int = 0  # figures of a company with another number were counted in another way
 
@@ -124,6 +125,7 @@ def _from_row(answer: Answer, measure: str, report: Report, written: list[Writte
             kind=kind,
             shown=show(amount, step, kind),
             cell=cell.text,
+            report=report.fiscal_year,
             called=main.row.label.strip(" :") or None,
             doubt=doubt or problem,
         )
@@ -210,6 +212,7 @@ def _from_sentence(answer: Answer, measure: str, report: Report, written: list[W
         kind=kind,
         shown=show(amount, step, kind),
         cell=figure.shown,
+        report=report.fiscal_year,
         called=None,
         doubt=doubt,
     )

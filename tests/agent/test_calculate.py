@@ -47,8 +47,8 @@ def test_the_difference_over_time_goes_forward_whatever_the_order():
 
 
 def test_a_fall_is_called_a_fall():
-    sales = [figure("IBM", 2024, 60), figure("IBM", 2025, 50)]
-    assert says("difference", *sales).startswith("IBM's total revenue fell by $10 million, from")
+    sales = [figure("IBM", 2024, 6_000), figure("IBM", 2025, 5_000)]
+    assert says("difference", *sales).startswith("IBM's total revenue fell by $1,000 million, from")
     assert says("percent_change", *sales).startswith("IBM's total revenue fell 16.7%, from")
     assert calculate("percent_change", sales).amount == pytest.approx(-16.667, abs=0.001)
 
@@ -190,9 +190,68 @@ def test_a_result_is_no_more_precise_than_its_figures():
         ("difference", [APPLE, figure("AAPL", 2020, 5, basis=1)], "restated"),
         ("average", [figure("IBM", y, 5, kind="percent", step=1) for y in (2024, 2025)], "percent"),
         ("times", [APPLE, figure("IBM", 2025, 0)], "zero"),
-        ("guess", [APPLE, IBM], "no operation called guess"),
+        ("guess", [APPLE, IBM], "no such operation"),
     ],
 )  # fmt: skip
 def test_what_would_mislead_is_refused(operation, figures, reason):
     with pytest.raises(Refused, match=reason):
         calculate(operation, figures)
+
+
+def test_amounts_too_rounded_to_tell_apart_have_no_winner():
+    rounded = figure("AAPL", 2025, 16_300, step=1e8)
+    exact = figure("IBM", 2025, 16_290)
+    sentence = says("highest", rounded, exact, figure("FDX", 2025, 5))
+    assert sentence == (
+        "Apple and IBM are too close to say which had the highest total revenue in fiscal 2025, "
+        "once rounding is allowed for: $16.3 billion and $16,290 million."
+    )
+    for operation in ("difference", "times"):
+        with pytest.raises(Refused, match="rounding"):
+            calculate(operation, [rounded, exact])
+
+
+def test_a_percentage_is_no_more_precise_than_its_figures():
+    sales = [figure("IBM", 2024, 1_400, step=1e8), figure("IBM", 2025, 1_500, step=1e8)]
+    with pytest.raises(Refused, match="rounded"):
+        calculate("percent_change", sales)
+    sales = [figure("IBM", 2024, 50), figure("IBM", 2025, 80)]
+    assert says("percent_change", *sales).startswith("IBM's total revenue rose 60%, from")
+
+
+def test_no_change_is_not_a_fall():
+    sales = [figure("IBM", 2024, 100), figure("IBM", 2025, 100)]
+    expected = "IBM's total revenue stayed at $100 million from fiscal 2024 to 2025."
+    assert says("percent_change", *sales) == says("difference", *sales) == expected
+
+
+def test_what_can_not_be_added_up():
+    assets = [figure("AAPL", y, 5, measure="total assets") for y in (2024, 2025)]
+    with pytest.raises(Refused, match="at one date"):
+        calculate("total", assets)
+    shares = [
+        figure(t, 2025, 6.08, measure="earnings per share", kind="per_share", step=0.01)
+        for t in ("AAPL", "IBM")
+    ]
+    for operation in ("total", "average"):
+        with pytest.raises(Refused, match="per share"):
+            calculate(operation, shares)
+
+
+@pytest.mark.parametrize(
+    ("measure", "verb"),
+    [
+        ("dividends paid", "were"),
+        ("shares outstanding", "were"),
+        ("income before income taxes", "was"),
+        ("net income attributable to shareholders", "was"),
+    ],
+)
+def test_the_verb_follows_the_main_word(measure, verb):
+    a, b = (figure(t, 2025, n, measure=measure) for t, n in [("IBM", 9), ("AAPL", 5)])
+    assert f"{measure} {verb} $9 million" in says("difference", a, b)
+
+
+def test_a_sentence_starts_with_a_capital():
+    same = [figure("IBM", 2024, 9), figure("IBM", 2025, 9)]
+    assert says("highest", *same).startswith("Fiscal 2024 and fiscal 2025 tie")

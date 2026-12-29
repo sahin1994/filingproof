@@ -4,17 +4,24 @@ The model only chooses the operation and the figures. What would mislead is refu
 the model can act on.
 """
 
+import re
 from collections.abc import Callable, Sequence
 from typing import Literal
 
 from filingproof.agent.figures import Figure, Kind, show
+from filingproof.agent.lookup import possessive
 from filingproof.models import Frozen
 
 Operation = Literal[
     "difference", "percent_change", "share", "times", "total", "average", "highest", "lowest"
 ]
 IN_PAIRS = {"difference", "percent_change", "share", "times"}
-TIE = 1e-9
+# Counted at one date, so two years of it can't be added up.
+AT_ONE_DATE = re.compile(
+    r"\b(?:assets|liabilities|equity|debt|cash and cash equivalents|inventor(?:y|ies)|receivables?"
+    r"|payables?|goodwill|outstanding|employees|stores|backlog)\b",
+    re.I,
+)
 
 
 class Refused(ValueError):
@@ -34,7 +41,7 @@ class Result(Frozen):
 
 def calculate(operation: str, figures: Sequence[Figure]) -> Result:
     if operation not in OPERATIONS:
-        raise Refused(f"There is no operation called {operation}. Use {', '.join(OPERATIONS)}.")
+        raise Refused(f"There is no such operation. Use {', '.join(OPERATIONS)}.")
     _refuse_doubtful(figures)
     if operation in IN_PAIRS:
         if len(figures) != 2:
@@ -56,13 +63,14 @@ def _difference(figures: Sequence[Figure]) -> Result:
     _same_kind(figures)
     if _over_time(a, b):
         old, new = sorted(figures, key=lambda f: f.year)
+        if new.amount == old.amount:
+            return _result("difference", (new, old), 0, _gap(0, figures), _stayed(old, new), "−")
+        _refuse_too_close(old, new)
         amount = new.amount - old.amount
         gap = _gap(abs(amount), figures)
         if min(old.amount, new.amount) < 0:
             change = f"went from {old.shown} {_when(old)} to {new.shown} {_when(new)}"
             sentence = f"{_named(new)} {change}, a change of {_gap(amount, figures)}."
-        elif amount == 0:
-            sentence = f"{_named(new)} stayed at {new.shown} from fiscal {old.year} to {new.year}."
         else:
             verb = "rose" if amount > 0 else "fell"
             sentence = (
@@ -72,6 +80,7 @@ def _difference(figures: Sequence[Figure]) -> Result:
         return _result("difference", (new, old), amount, _gap(amount, figures), sentence, "−")
     larger, smaller = _larger_first(figures)
     _comparable(larger, smaller)
+    _refuse_too_close(larger, smaller)
     amount = larger.amount - smaller.amount
     gap = _gap(amount, figures)
     if amount == 0:
@@ -94,18 +103,26 @@ def _percent_change(figures: Sequence[Figure]) -> Result:
     if old.amount <= 0 or new.amount < 0:
         raise Refused("A percent change from zero or a loss would mislead. Use difference.")
     amount = (new.amount / old.amount - 1) * 100
-    shown = show(abs(amount), 0.1, "percent")
-    verb = "rose" if amount > 0 else "fell"
-    sentence = (
-        f"{_named(new)} {verb} {shown}, from {old.shown} {_when(old)} to {new.shown} {_when(new)}."
-    )
-    growth = _made(new, f"growth in {new.measure}", amount, since=old.year)
-    formula = f"{new.shown} ÷ {old.shown} − 1 = {show(amount, 0.1, 'percent')}"
+    step = _percent_step(new, old)
+    if amount == 0:
+        sentence = _stayed(old, new)
+    elif step > 1 or step * 5 > abs(amount) * 10:
+        raise Refused(
+            "The change is too small, or the amounts too rounded, for a percentage. Use difference."
+        )
+    else:
+        verb = "rose" if amount > 0 else "fell"
+        sentence = (
+            f"{_named(new)} {verb} {show(abs(amount), step, 'percent')}, from {old.shown} "
+            f"{_when(old)} to {new.shown} {_when(new)}."
+        )
+    growth = _made(new, f"growth in {new.measure}", amount, step, since=old.year)
+    formula = f"{new.shown} ÷ {old.shown} − 1 = {show(amount, step, 'percent')}"
     return Result(
         operation="percent_change",
         figures=(new, old),
         amount=amount,
-        shown=show(amount, 0.1, "percent"),
+        shown=show(amount, step, "percent"),
         sentence=sentence,
         formula=formula,
         figure=growth,
@@ -120,12 +137,15 @@ def _share(figures: Sequence[Figure]) -> Result:
     if whole.amount <= 0:
         raise Refused(f"{whole.measure} is zero or below, so a share of it would mislead.")
     amount = part.amount / whole.amount * 100
-    shown = show(amount, 0.1, "percent")
+    step = _percent_step(part, whole)
+    if step > 1:
+        raise Refused("These are too rounded to give a share.")
+    shown = show(amount, step, "percent")
     sentence = (
         f"{_named(part)} {_was(part.measure)} {shown} of its {whole.measure} {_when(part)}: "
         f"{part.shown} of {whole.shown}."
     )
-    margin = _made(part, f"{part.measure} as a share of {whole.measure}", amount)
+    margin = _made(part, f"{part.measure} as a share of {whole.measure}", amount, step)
     result = _result("share", (part, whole), amount, shown, sentence, "÷")
     return result.model_copy(update={"figure": margin})
 
@@ -142,6 +162,7 @@ def _times(figures: Sequence[Figure]) -> Result:
         _comparable(first, second)
     if second.amount <= 0 or first.amount < 0:
         raise Refused("One of these is zero or a loss, so it can't be divided. Use difference.")
+    _refuse_too_close(first, second)
     amount = first.amount / second.amount
     shown = f"{amount:,.{1 if amount >= 2 else 2}f} times"
     sentence = f"{_said(first)}, {shown} {_other(first, second)}."
@@ -178,10 +199,15 @@ def _added(operation: Operation, figures: Sequence[Figure], amount: float) -> Re
     _same_measure(figures)
     if figures[0].kind == "percent":
         raise Refused(f"A {operation} of percentages would mislead.")
+    one_company = len({f.ticker for f in figures}) == 1
+    if figures[0].kind == "per_share" and not one_company:
+        raise Refused(f"A {operation} of amounts per share of different companies means nothing.")
+    if operation == "total" and one_company and AT_ONE_DATE.search(figures[0].measure):
+        raise Refused(f"{figures[0].measure} is counted at one date, so years can't be added up.")
     figures = sorted(figures, key=lambda f: (f.year, f.company))
     first = figures[0]
     shown = show(amount, max(f.step for f in figures), first.kind)
-    if len({f.ticker for f in figures}) == 1:
+    if one_company:
         subject = _named(first)
         when = f"over fiscal {_list([str(f.year) for f in figures])}"
     elif len({(f.year, f.since) for f in figures}) == 1:
@@ -223,13 +249,21 @@ def _ranked(word: Operation, figures: Sequence[Figure]) -> Result:
             return f"{f.company} {_when(f)}"
         return f.company if companies else _when(f).removeprefix("in ")
 
-    tied = [f for f in figures if abs(f.amount - first.amount) <= TIE * abs(first.amount)]
+    tied = [f for f in figures if f.amount == first.amount]
+    close = [f for f in figures if f == first or _too_close(f, first)]
     measure = first.measure
-    if len(tied) > 1:
+    if len(close) > 1:
         whose = "" if companies else f" for {first.company}"
         when = "" if years else f" {_when(first)}"
-        names = _list([name(f) for f in tied])
-        sentence = f"{names} tie for the {word} {measure}{whose}{when}, with {first.shown}."
+        names = _list([name(f) for f in close])
+        names = names[0].upper() + names[1:]
+        if close == tied:
+            sentence = f"{names} tie for the {word} {measure}{whose}{when}, with {first.shown}."
+        else:
+            sentence = (
+                f"{names} are too close to say which had the {word} {measure}{whose}{when}, once "
+                f"rounding is allowed for: {_list([f.shown for f in close])}."
+            )
     elif companies:
         what = "figures" if years else "companies"
         had = f"had the {word} {measure}"
@@ -281,6 +315,26 @@ def _refuse_doubtful(figures: Sequence[Figure]) -> None:
                 f"These years of {_named(f)} can't be compared. They come from separate reports, "
                 "and the figure was restated in between, or may have been."
             )
+
+
+def _too_close(a: Figure, b: Figure) -> bool:
+    """Rounding could hide which one is larger."""
+    return a == b or abs(a.amount - b.amount) < (a.step + b.step) / 2 * (1 - 1e-9)
+
+
+def _refuse_too_close(a: Figure, b: Figure) -> None:
+    if a.amount != b.amount and _too_close(a, b):
+        raise Refused(
+            f"{a.shown} and {b.shown} are the same once rounding is allowed for, so the "
+            "difference between them is not known."
+        )
+
+
+def _percent_step(a: Figure, b: Figure) -> float:
+    """How precisely a ÷ b is known, in percent. Rounding can move both."""
+    ratio = abs(a.amount / b.amount)
+    off = 100 * (a.step / 2 + ratio * b.step / 2) / abs(b.amount)
+    return 0.1 if off <= 0.5 else 1 if off <= 5 else 10
 
 
 def _same_kind(figures: Sequence[Figure]) -> None:
@@ -348,16 +402,16 @@ def _result(
     )
 
 
-def _made(f: Figure, measure: str, amount: float, since: int | None = None) -> Figure:
+def _made(f: Figure, measure: str, amount: float, step: float, since: int | None = None) -> Figure:
     """A percentage worked out from other figures, ready to be compared itself."""
     return f.model_copy(
         update={
             "measure": measure,
             "since": since,
             "amount": amount,
-            "step": 0.1,
+            "step": step,
             "kind": "percent",
-            "shown": show(amount, 0.1, "percent"),
+            "shown": show(amount, step, "percent"),
             "cell": "",
             "called": None,
             "basis": 0,
@@ -370,6 +424,10 @@ def _gap(amount: float, figures: Sequence[Figure]) -> str:
     if kind == "percent":
         return f"{show(amount, max(step, 0.1), 'percent').removesuffix('%')} percentage points"
     return show(amount, step, kind)
+
+
+def _stayed(old: Figure, new: Figure) -> str:
+    return f"{_named(new)} stayed at {new.shown} from fiscal {old.year} to {new.year}."
 
 
 def _said(f: Figure) -> str:
@@ -395,17 +453,12 @@ def _named(f: Figure) -> str:
     return f"{possessive(f.company)} {f.measure}"
 
 
-def possessive(company: str) -> str:
-    if company.endswith("'s"):  # such as McDonald's
-        return company
-    return f"{company}'" if company.endswith("s") else f"{company}'s"
-
-
 def _was(measure: str) -> str:
     """ "Total assets were", but "number of employees was"."""
     head = measure
-    for joint in (" of ", " per ", " from ", " in ", " as ", " for ", " to ", " by "):
+    for joint in (" of ", " per ", " from ", " in ", " as ", " for ", " to ", " by ", " before "):
         head = head.split(joint)[0]
+    head = re.sub(r" (?:paid|outstanding|attributable|used|provided|issued)$", "", head)
     return "were" if head.endswith("s") and not head.endswith("ss") else "was"
 
 

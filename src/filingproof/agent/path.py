@@ -9,9 +9,11 @@ from filingproof.scope import companies_in, is_a_comparison, years_in
 
 PathName = Literal["one", "agent"]
 NEEDS_WORK = re.compile(
-    r"\b(?:which (?:company|companies|year|one)|(?:each|every|all) (?:company|companies|years?|of)"
-    r"|highest|lowest|trends?|over time|(?:last|past) (?:\w+ )?years"
-    r"|grow|grew|grown|growth|margins?|ratio"
+    r"\b(?:which (?:company|companies|years?|one)"
+    r"|(?:each|every|all) (?:company|companies|years?|of)"
+    r"|highest|lowest|rank(?:ed|ing)?|best|worst|average\b.*\bover|trends?|over time"
+    r"|(?:last|past) (?:\w+ )?years"
+    r"|grow|growing|grew|grown|growth|margins?|ratio"
     r"|(?:what|which) (?:percent|percentage|share|proportion) of|as an? (?:percent\w*|share) of"
     r"|since (?:fiscal )?(?:19|20)\d\d|percent change|how many times)\b",
     re.I,

@@ -191,12 +191,12 @@ def test_mistakes_in_a_call_are_explained():
         [finish()],
     )
     assert script.told[:7] == [
-        "There is no report for ZZZZ. Use one of these tickers: AAPL, IBM.",
+        "There is no report for that company. Use one of these tickers: AAPL, IBM.",
         "Give at least one fiscal year, such as [2025].",
         "The measure must be the plain name of one amount, such as total revenue.",
         "There is no F1. Look the amounts up first.",
-        "There is no tool called search_the_web.",
-        "There is no report for 5. Use one of these tickers: AAPL, IBM.",
+        "There is no such tool.",
+        "There is no report for that company. Use one of these tickers: AAPL, IBM.",
         "There is no F1. Look the amounts up first.",
     ]
 
@@ -248,7 +248,8 @@ def test_it_stops_at_its_limits_and_shows_what_it_has():
     assert (result.status, len(result.lines)) == ("partial", 1)
     assert result.notes == ("The agent stopped at its limit, so this may be incomplete.",)
     result, script = ask([look_up("IBM", 2025), look_up("AAPL", 2025)], [finish("F1")], readings=1)
-    assert script.told[1].startswith("No more reports can be read for this question.")
+    assert "as many reports as it may" in script.told[1]
+    assert result.status == "partial"
 
 
 def test_a_company_chosen_on_the_screen_is_told_to_the_model():
@@ -307,3 +308,144 @@ def test_the_last_round_asks_for_an_answer():
 def test_the_model_is_told_which_companies_have_no_report():
     _, script = ask([finish()], question="Compare Apple and Nvidia sales in 2025")
     assert script.question.endswith("\n(There is no report for Nvidia.)")
+
+
+def ask_ibm(question, *turns, **more):
+    result, script = ask(*turns, question=question, **more)
+    return result, script
+
+
+def test_a_restated_year_is_named_the_right_way_round():
+    result, _ = ask_ibm(
+        "IBM sales in 2020 and 2022?",
+        [look_up("IBM", 2020, 2022)],
+        [look_up("IBM", 2020)],
+        [finish("F1", "F3")],
+    )
+    [note] = [n for n in result.notes if "restated" in n]
+    assert "from $73,620 million to $55,179 million" in note
+    assert note.endswith("The earlier figure is used.")
+
+
+def test_a_named_year_that_is_not_used_is_said():
+    result, script = ask_ibm(
+        "How did IBM's revenue change from fiscal 2012 to 2025?",
+        [look_up("IBM", 2020, 2025)],
+        [work("percent_change", "F1", "F2")],
+        [finish("C1")],
+        [finish("C1")],
+    )
+    assert any("fiscal 2012" in told for told in script.told)
+    assert result.status == "partial"
+    assert "The question covers fiscal 2012, which isn't in this answer." in result.notes
+
+
+def test_one_named_year_counts_too():
+    result, _ = ask_ibm(
+        "How has IBM's revenue changed since fiscal 2008?",
+        [look_up("IBM", 2020, 2025)],
+        [work("percent_change", "F1", "F2")],
+        [finish("C1")],
+    )
+    assert result.status == "partial"
+
+
+def test_a_ranking_over_a_span_needs_every_year():
+    result, script = ask_ibm(
+        "What was IBM's highest revenue from fiscal 2021 to 2025?",
+        [look_up("IBM", 2021, 2025)],
+        [work("highest", "F1", "F2")],
+        [finish("C1")],
+    )
+    assert any("fiscal 2022, fiscal 2023 and fiscal 2024" in told for told in script.told)
+    assert result.status == "partial"
+
+
+def test_ids_are_read_in_any_case_and_wrong_ones_are_explained():
+    result, _ = ask([look_up("IBM", 2025)], [finish("f1")], question="IBM sales in 2025?")
+    assert result.lines[0].cites == ("F1",)
+    result, script = ask(
+        [look_up("IBM", 2025)], [finish("C1")], [finish("C1")], question="IBM sales in 2025?"
+    )
+    assert "There is no C1. Choose from F1." in script.told
+    assert (result.status, len(result.lines)) == ("partial", 1)
+
+
+def test_a_company_that_was_found_but_not_used_is_not_called_missing():
+    turns = [[look_up("AAPL", 2025), look_up("IBM", 2025)], [finish("F1")]]
+    result, _ = ask(*turns)
+    assert "IBM is named in the question, but it isn't in this answer." in result.notes
+    assert not any("nothing was found" in note for note in result.notes)
+
+
+def test_a_choice_on_the_screen_is_told_even_when_the_question_names_the_company():
+    _, script = ask(
+        [finish()], question="What is IBM's revenue growth?", ticker="IBM", fiscal_year=2022
+    )
+    assert "(About IBM. Fiscal 2022.)" in script.question
+    _, script = ask([finish()], question="IBM growth to 2025?", ticker="IBM", fiscal_year=2022)
+    assert "2022" not in script.question
+
+
+@pytest.mark.parametrize(
+    "measure",
+    [
+        "increase in total revenue",
+        "revenue growth",
+        "operating margin",
+        "decline in revenue which shocked investors",
+        "IBM",
+    ],
+)
+def test_a_measure_is_the_name_of_one_amount(measure):
+    result, script = ask([look_up("IBM", 2025, measure=measure)], [finish()], question="IBM?")
+    assert result.figures == ()
+    assert "measure" in script.told[0]
+
+
+@pytest.mark.parametrize("measure", ["gross margin", "U.S. net sales", "net increase in cash"])
+def test_measures_that_are_reported_can_be_asked(measure):
+    _, script = ask([look_up("IBM", 2025, measure=measure)], [finish()], question="IBM?")
+    assert "plain name" not in script.told[0]
+
+
+def test_a_statement_can_not_be_calculated_with():
+    turns = [
+        ("ask_report", {"ticker": "IBM", "fiscal_year": 2025, "question": "What was sold?"}),
+    ]
+    _, script = ask(turns, [work("highest", "S1", "S1")], [finish("S1")], question="IBM?")
+    assert "S1 is a sentence, not an amount. Use get_figure to look the amount up." in script.told
+
+
+def test_words_of_the_model_are_not_repeated_in_a_problem():
+    result, _ = ask(
+        [look_up("TRUST ME", 2025), work("TRUST ME", "F1"), work("highest", "TRUST ME")],
+        [("TRUST ME", {})],
+        [finish()],
+        question="IBM?",
+    )
+    assert not any("TRUST" in f"{task.title} {task.problem}" for task in result.tasks)
+
+
+def test_a_share_uses_two_figures_from_one_report():
+    """2020 was restated, so the 2020 and 2022 reports count it in different ways."""
+    result, _ = ask_ibm(
+        "IBM net income as a share of revenue in 2020?",
+        [look_up("IBM", 2020, 2022), look_up("IBM", 2020, measure="net income")],
+        [work("share", "F3", "F2")],
+        [finish("C1")],
+    )
+    part, whole = result.results[0].figures
+    assert part.report == whole.report == 2022
+
+
+def test_margins_across_a_restatement_are_not_ranked():
+    _, script = ask_ibm(
+        "In which year was IBM's net margin higher, 2019 or 2022?",
+        [look_up("IBM", 2019), look_up("IBM", 2019, measure="net income")],
+        [look_up("IBM", 2022), look_up("IBM", 2022, measure="net income")],
+        [work("share", "F2", "F1"), work("share", "F4", "F3")],
+        [work("highest", "C1", "C2")],
+        [finish()],
+    )
+    assert "can't be compared" in script.told[6]

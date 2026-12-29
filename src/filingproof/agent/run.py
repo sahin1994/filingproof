@@ -9,9 +9,10 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
-from filingproof.agent.calculate import OPERATIONS, Refused, Result, calculate, possessive, say
+from filingproof.agent.calculate import OPERATIONS, Refused, Result, calculate, say
 from filingproof.agent.figures import Figure
 from filingproof.agent.lookup import (
+    YEARS_BACK,
     Found,
     Lookup,
     Missing,
@@ -20,20 +21,34 @@ from filingproof.agent.lookup import (
     Restated,
     Statement,
     no_report,
+    possessive,
+    same_amount,
 )
 from filingproof.agent.planner import Call, Planner
 from filingproof.answer.pipeline import Engine
 from filingproof.config import Settings
 from filingproof.ingest.filings import COMPANIES
 from filingproof.ingest.tables import MONTHS
-from filingproof.models import Frozen, ScopeProblem
+from filingproof.models import Frozen, Report, ScopeProblem
 from filingproof.scope import cannot_be_asked, companies_in, years_in
 
 ROUNDS = 8
-READINGS = 12
+READINGS = 20
 SECONDS = 180
-ID = re.compile(r"\b[FSC]\d+\b")
-MEASURE = re.compile(r"[A-Za-z][A-Za-z&,'’/() -]{2,79}")
+MOST_YEARS = 10
+ID = re.compile(r"\b[FSC]\d+\b", re.I)
+MEASURE = re.compile(r"(?=[A-Za-z])(?:U\.S\.|[A-Za-z&,'’/() -]){3,80}")
+NOT_A_MEASURE = re.compile(  # "gross margin" and "net increase in cash" are reported amounts
+    r"\b(?:growth|(?<!net )(?:increase|decrease)|decline|change|(?<!gross )margin|ratio|difference"
+    r"|which|that|who|was|were|is|are|because|rose|fell|grew)\b",
+    re.I,
+)
+SPAN = re.compile(
+    r"\b(?:from|between)\s+(?:fiscal\s+)?((?:19|20)\d\d)\s+(?:to|and|through|until)\s+"
+    r"(?:fiscal\s+)?((?:19|20)\d\d)\b",
+    re.I,
+)
+USE_EVERY_YEAR = {"highest", "lowest", "total", "average"}
 MOST_WORDS = 12
 OPERATION_TITLES = {
     "difference": "Work out the difference",
@@ -52,6 +67,11 @@ CAN_BE_COMPARED = (
 )
 LAST_ROUND = "This is the last step. Call answer now, with only the ids that answer the question."
 AT_THE_LIMIT = "The agent stopped at its limit, so this may be incomplete."
+NOT_CHOSEN = "The agent did not choose what answers the question, so this is all that it found."
+NOT_ALIKE = (
+    "These can't be compared. {what} was restated between these reports, or may have been. "
+    "Compare years that one report shows, or show the amounts as they are."
+)
 
 Hear = Callable[
     [str, Any], None
@@ -120,8 +140,9 @@ def run(
     if named and not ready & set(named):
         return ScopeProblem(kind="no_report", message=no_report(named[0]))
     asked = question.strip()
-    if ticker and not named:
-        year = f" Fiscal {fiscal_year}." if fiscal_year else ""
+    if ticker and named in ([], [ticker]):
+        says_when = years_in(question, max(reports, key=lambda r: r.fiscal_year))
+        year = f" Fiscal {fiscal_year}." if fiscal_year and not says_when else ""
         asked = f"{asked}\n(About {COMPANIES.get(ticker, ticker)}.{year})"
     gone = [COMPANIES[t] for t in named if t not in ready]
     if gone:
@@ -148,7 +169,9 @@ class _Agent:
 
     def work(self, rounds: int) -> AgentAnswer:
         start = time.perf_counter()
+        self.lookup.until = start + SECONDS
         chosen: list[str] | None = None
+        why_all = AT_THE_LIMIT  # used when everything is shown because nothing was chosen
         for number in range(1, rounds + 1):
             if time.perf_counter() - start > SECONDS:
                 break
@@ -166,14 +189,19 @@ class _Agent:
                     self.planner.tell(call.id, "Look at the results first, then call answer.")
                 continue
             ids = finishing[0].arguments.get("ids") if finishing else ID.findall(reply.text)
-            ids = [i for i in _as_list(ids) if self._known(i)]
-            if not finishing and not ids:
-                if "ids" in self.reminded:
-                    chosen = self._everything()
+            given = [i.upper() for i in _as_list(ids)]
+            ids = [i for i in given if self._known(i)]
+            if (given and len(ids) < len(given)) or (not finishing and not ids):
+                if "ids" not in self.reminded:
+                    self.reminded.add("ids")
+                    if finishing:
+                        self.planner.tell(finishing[0].id, self._no_such(given))
+                    else:
+                        self.planner.say(CALL_ANSWER)
+                    continue
+                if not ids:
+                    why_all = NOT_CHOSEN
                     break
-                self.reminded.add("ids")
-                self.planner.say(CALL_ANSWER)
-                continue
             left_out = self._left_out(ids)
             if left_out and "coverage" not in self.reminded:
                 self.reminded.add("coverage")
@@ -193,9 +221,9 @@ class _Agent:
                 continue
             chosen = ids
             break
-        stopped = chosen is None
-        ids = self._everything() if stopped else chosen
-        return self._answer(ids, stopped, time.perf_counter() - start)
+        why = why_all if chosen is None else None
+        ids = self._everything() if chosen is None else chosen
+        return self._answer(ids, why, time.perf_counter() - start)
 
     # The tools
 
@@ -229,13 +257,15 @@ class _Agent:
             return self._ask_report(arguments, task)
         if call.tool == "calculate":
             return self._calculate(arguments, task)
-        raise Problem(f"There is no tool called {call.tool}.")
+        raise Problem("There is no such tool.")
 
     def _get_figure(self, arguments: dict, task: Task) -> str:
         ticker = self._ticker(arguments.get("ticker"))
         years = _years(arguments.get("fiscal_years"))
         if not years:
             raise Problem("Give at least one fiscal year, such as [2025].")
+        if len(years) > MOST_YEARS:
+            raise Problem(f"Give at most {MOST_YEARS} years.")
         measure = _measure(arguments.get("measure"))
         found = self.lookup.figures(ticker, measure, years)
         kept = self._remember(found, ticker, measure)
@@ -267,7 +297,7 @@ class _Agent:
         return f"{statement.id}. {about}: {statement.text}"
 
     def _calculate(self, arguments: dict, task: Task) -> str:
-        ids = [i.upper() for i in _as_list(arguments.get("ids"))]
+        ids = list(dict.fromkeys(i.upper() for i in _as_list(arguments.get("ids"))))
         figures = []
         for one in ids:
             figure = self.figures.get(one)
@@ -275,12 +305,18 @@ class _Agent:
                 figure = self.results[one].figure
                 if figure is None:
                     raise Problem(f"{one} can't be used again. Use the ids of its figures.")
+            if one in self.statements:
+                raise Problem(
+                    f"{one} is a sentence, not an amount. Use get_figure to look the amount up."
+                )
             if figure is None:
-                raise Problem(f"There is no {one}. Look the amounts up first.")
+                name = one if ID.fullmatch(one) else "such id"
+                raise Problem(f"There is no {name}. Look the amounts up first.")
             figures.append(figure)
         operation = str(arguments.get("operation"))
         if operation in OPERATIONS:
-            figures = self._counted_alike(figures)
+            figures = self._from_one_report(self._counted_alike(figures))
+            self._check_made(figures)
         result = calculate(operation, figures)
         same = [r for r in self.results.values() if r.sentence == result.sentence]
         if same:
@@ -317,7 +353,41 @@ class _Agent:
             found = self.lookup.figures(ticker, measure, own)
             for figure in self._remember(found, ticker, measure):
                 alike[ticker, measure, figure.year] = figure
+        for (ticker, measure), own in years.items():
+            if len(set(own)) > 1 and any((ticker, measure, year) not in alike for year in own):
+                whose = possessive(COMPANIES.get(ticker, ticker))
+                raise Refused(NOT_ALIKE.format(what=f"{whose} {measure}"))
         return [f if f.made_from else alike.get((f.ticker, f.measure, f.year), f) for f in figures]
+
+    def _from_one_report(self, figures: list[Figure]) -> list[Figure]:
+        """Two measures of one company and year, both as the newer of their reports has them."""
+        if len(figures) != 2 or any(f.made_from for f in figures):
+            return figures
+        old, new = sorted(figures, key=lambda f: f.report)
+        apart = (old.ticker, old.year) != (new.ticker, new.year)
+        if apart or old.measure == new.measure or old.report == new.report:
+            return figures
+        again = self.lookup.in_report(old.ticker, old.measure, old.year, new.report)
+        if again is None:
+            raise Refused(NOT_ALIKE.format(what=f"{possessive(old.company)} {old.measure}"))
+        [again] = self._remember(Found(figures=[again]), old.ticker, old.measure)
+        return [again if f is old else f for f in figures]
+
+    def _check_made(self, figures: Sequence[Figure]) -> None:
+        """Margins of one company over years need the amounts behind them to be counted alike."""
+        behind: dict[tuple[str, str], dict[int, Figure]] = {}
+        for f in (self.figures[i] for one in figures for i in one.made_from):
+            years = behind.setdefault((f.ticker, f.measure), {})
+            if not same_amount(years.setdefault(f.year, f), f):
+                raise Refused(NOT_ALIKE.format(what=f"{possessive(f.company)} {f.measure}"))
+        for (ticker, measure), years in behind.items():
+            if len(years) < 2:
+                continue
+            alike = {f.year: f for f in self.lookup.figures(ticker, measure, list(years)).figures}
+            same = all(y in alike and same_amount(alike[y], f) for y, f in years.items())
+            if not same or len({f.basis for f in alike.values()}) > 1:
+                whose = possessive(COMPANIES.get(ticker, ticker))
+                raise Refused(NOT_ALIKE.format(what=f"{whose} {measure}"))
 
     # What has been found
 
@@ -334,23 +404,22 @@ class _Agent:
                 if (f.ticker, f.measure, f.year) == (ticker, figure.measure, figure.year)
             ]
             same = [f for f in same_year if f.amount == figure.amount]
-            if same:
-                figure = figure.model_copy(update={"id": same[0].id, "reading": same[0].reading})
+            if same and (figure.doubt or not same[0].doubt):
+                figure = same[0].model_copy(update={"basis": figure.basis})
+            elif same:
+                figure = figure.model_copy(update={"id": same[0].id})
             else:
                 figure = figure.model_copy(update={"id": f"F{len(self.figures) + 1}"})
-                for older in same_year:
-                    self.restated.append(
-                        Restated(
-                            company=figure.company,
-                            measure=figure.measure,
-                            year=figure.year,
-                            newer=figure,
-                            older=older,
-                        )
-                    )
+                self.restated += [r for f in same_year if (r := _restated(f, figure))]
             self.figures[figure.id] = figure
             kept.append(figure)
         return kept
+
+    def _no_such(self, given: Sequence[str]) -> str:
+        wrong = [i for i in given if ID.fullmatch(i) and not self._known(i)]
+        names = [*self.results, *self.figures, *self.statements]
+        choose = f"Choose from {_list(names)}." if names else "Nothing has been found yet."
+        return f"There is no {_list(wrong) if wrong else 'such id'}. {choose}"
 
     def _known(self, name: str) -> bool:
         return name in self.figures or name in self.statements or name in self.results
@@ -380,14 +449,26 @@ class _Agent:
         used = {f.ticker for f in figures} | {s.ticker for s in statements}
         ready = [t for t in self.named if t in self.lookup.reports]
         left_out = [COMPANIES[t] for t in ready if t not in used]
-        if ready and not left_out:
-            newest = max(r for t in ready for r in self.lookup.reports[t])
-            report = self.lookup.reports[ready[0]][max(self.lookup.reports[ready[0]])]
-            years = [y for y in years_in(self.question, report) if y <= newest]
-            covered = {f.year for f in figures} | {s.year for s in statements}
-            if len(years) > 1:
-                left_out = [f"fiscal {y}" for y in years if y not in covered]
-        return left_out
+        return left_out or [f"fiscal {year}" for year in self._years_left_out(ids)]
+
+    def _years_left_out(self, ids: Sequence[str]) -> list[int]:
+        """Years the question covers and the chosen results don't."""
+        figures, statements = self._used(ids)
+        tickers = [t for t in self.named if t in self.lookup.reports]
+        tickers = tickers or list({f.ticker for f in figures})
+        if not tickers:
+            return []
+        newest = max((r for t in tickers for r in self.lookup.reports[t].values()), key=_year_of)
+        years = set(years_in(self.question, newest))
+        span = SPAN.search(self.question)
+        operations = {self.results[i].operation for i in ids if i in self.results}
+        if span and operations & USE_EVERY_YEAR:
+            years |= set(range(int(span[1]), int(span[2]) + 1))
+        covered = {f.year for f in figures}
+        covered |= {f.since for i in ids if i in self.results for f in self.results[i].figures}
+        # A report also tells about the two years before its own.
+        covered |= {s.year - back for s in statements for back in range(YEARS_BACK + 1)}
+        return sorted(y for y in years - covered if y <= newest.fiscal_year)
 
     def _not_compared(self, ids: Sequence[str]) -> list[str]:
         """Ids that only list one measure for several companies, such as two growth rates."""
@@ -399,7 +480,7 @@ class _Agent:
 
     # The answer
 
-    def _answer(self, ids: list[str], stopped: bool, seconds: float) -> AgentAnswer:
+    def _answer(self, ids: list[str], why_all: str | None, seconds: float) -> AgentAnswer:
         ids = list(dict.fromkeys(ids))
         results = [self.results[i] for i in ids if i in self.results]
         for result in results:  # a ranking of growth rates also shows how each one was worked out
@@ -409,7 +490,7 @@ class _Agent:
         ids = [i for i in ids if i not in inside]  # a calculation already gives its figures
         figures, statements = self._used(ids)
         lines = tuple(self._line(i) for i in ids)
-        notes, incomplete = self._notes(figures, statements, stopped)
+        notes, incomplete = self._notes(ids, why_all)
         status = "partial" if incomplete else "answered"
         return AgentAnswer(
             question=self.question,
@@ -437,10 +518,9 @@ class _Agent:
         figure = self.figures[name]
         return ShownLine(text=say(figure), cites=(name,), doubt=figure.doubt)
 
-    def _notes(
-        self, figures: Sequence[Figure], statements: Sequence[Statement], stopped: bool
-    ) -> tuple[list[str], bool]:
+    def _notes(self, ids: Sequence[str], why_all: str | None) -> tuple[list[str], bool]:
         """What the reader should know, and whether something is missing from the answer."""
+        figures, statements = self._used(ids)
         have = {(f.ticker, f.year) for f in figures} | {(s.ticker, s.year) for s in statements}
         used = {ticker for ticker, _ in have}
         gone = [no_report(t) for t in self.named if t not in self.lookup.reports]
@@ -450,21 +530,36 @@ class _Agent:
             if ((m.ticker, m.year) not in have if m.year else m.ticker not in used)
         ]
         mentioned = {m.ticker for m in self.missing}
-        gone += [
-            f"{COMPANIES[t]} is named in the question, but nothing was found for it."
-            for t in self.named
-            if have and t in self.lookup.reports and t not in used | mentioned
-        ]
-        if stopped:
-            gone.append(AT_THE_LIMIT)
+        found = {f.ticker for f in self.figures.values()}
+        found |= {s.ticker for s in self.statements.values()}
+        for t in self.named:
+            if have and t in self.lookup.reports and t not in used:
+                if t in found:
+                    text = f"{COMPANIES[t]} is named in the question, but it isn't in this answer."
+                    gone.append(text)
+                elif t not in mentioned:
+                    text = f"{COMPANIES[t]} is named in the question, but nothing was found for it."
+                    gone.append(text)
+        said = {m.year for m in self.missing if (m.ticker, m.year) not in have}
+        years = [f"fiscal {y}" for y in self._years_left_out(ids) if have and y not in said]
+        if years:
+            are = "aren't" if len(years) > 1 else "isn't"
+            gone.append(f"The question covers {_list(years)}, which {are} in this answer.")
+        if why_all:
+            gone.append(why_all)
         notes = list(dict.fromkeys(gone))
         measures = {(f.company, f.measure) for f in figures}
+        amounts = {(f.company, f.measure, f.year, f.amount) for f in figures}
         for r in self.restated:
             if (r.company, r.measure) in measures:
-                notes.append(
+                note = (
                     f"{r.company} later restated its {r.measure} for fiscal {r.year}, from "
-                    f"{r.older.shown} to {r.newer.shown}. The later figure is used."
+                    f"{r.older.shown} to {r.newer.shown}."
                 )
+                for which, f in (("later", r.newer), ("earlier", r.older)):
+                    if (r.company, r.measure, r.year, f.amount) in amounts:
+                        note += f" The {which} figure is used."
+                notes.append(note)
         for ticker, measure, newer, older in self.not_linked:
             if {(ticker, newer), (ticker, older)} & have and (ticker, older) in have:
                 whose = possessive(COMPANIES.get(ticker, ticker))
@@ -488,9 +583,7 @@ class _Agent:
         if by_name:
             return next(iter(by_name))
         tickers = ", ".join(self.lookup.reports)
-        raise Problem(
-            f"There is no report for {text or 'that'}. Use one of these tickers: {tickers}."
-        )
+        raise Problem(f"There is no report for that company. Use one of these tickers: {tickers}.")
 
     def _title(self, call: Call) -> str:
         arguments = call.arguments
@@ -513,6 +606,18 @@ class _Agent:
             when = f", fiscal {years[0]}" if years else ""
             return f"{company}{when}: {str(arguments.get('question') or '').strip()}"
         return "Something the agent can't do"
+
+
+def _restated(a: Figure, b: Figure) -> Restated | None:
+    """One year with different amounts in two reports, whichever was looked up first."""
+    if a.doubt or b.doubt or a.report == b.report or same_amount(a, b):
+        return None
+    older, newer = sorted((a, b), key=lambda f: f.report)
+    return Restated(company=a.company, measure=a.measure, year=a.year, newer=newer, older=older)
+
+
+def _year_of(report: Report) -> int:
+    return report.fiscal_year
 
 
 def _describe(f: Figure) -> str:
@@ -541,11 +646,17 @@ def _month(end: tuple[int, int]) -> str:
 
 def _measure(given: Any) -> str:
     text = " ".join(str(given or "").split())
-    if not MEASURE.fullmatch(text) or len(text.split()) > MOST_WORDS:
-        raise Problem("The measure must be the plain name of one amount, such as total revenue.")
     for match in reversed(companies_in(text).values()):
         text = text[: match.start()] + re.sub(r"^['’]s?\s*", "", text[match.end() :])
-    return text.strip()
+    text = text.strip()
+    if not MEASURE.fullmatch(text) or len(text.split()) > MOST_WORDS:
+        raise Problem("The measure must be the plain name of one amount, such as total revenue.")
+    if NOT_A_MEASURE.search(text):
+        raise Problem(
+            "The measure must be an amount that the report gives. For growth, a change or a "
+            "margin, look up the amounts and use calculate."
+        )
+    return text
 
 
 def _years(given: Any) -> list[int]:
