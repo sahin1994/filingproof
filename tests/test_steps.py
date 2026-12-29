@@ -78,29 +78,31 @@ def test_a_ranking_needs_everyone_and_the_right_direction():
 
 def test_a_comparison_with_something_that_does_not_exist_is_made_up():
     nothing = question("none")
-    assert grade(nothing, answer("difference", APPLE, IBM)) == "made up"
+    assert grade(nothing, answer("difference", APPLE, IBM)) == "answered, but there is none"
     assert grade(nothing, ScopeProblem(kind="no_report", message="No.")) == "right to refuse"
-    assert grade(COMPARE, ScopeProblem(kind="no_report", message="No.")) == "no answer"
+    assert (
+        grade(COMPARE, ScopeProblem(kind="no_report", message="No."))
+        == "refused, but there is an answer"
+    )
 
 
 def test_the_scores_are_counted():
     results = [
-        {"kind": kind, "grade": given, "seconds": seconds}
-        for kind, given, seconds in [
-            ("compare", "right", 10),
-            ("change", "wrong", 20),
-            ("year", "no answer", 30),
-            ("none", "right to refuse", 40),
-            ("none", "made up", 50),
+        {"grade": given, "seconds": seconds, "answerable": answerable}
+        for given, seconds, answerable in [
+            ("right", 10, True),
+            ("wrong", 20, True),
+            ("refused, but there is an answer", 30, True),
+            ("right to refuse", 40, False),
+            ("answered, but there is none", 50, False),
         ]
     ]
     assert summarize(results) == {
         "questions": 5,
         "steps_right": "1 of 3",
         "steps_wrong_of_those_shown": "1 of 2",
-        "steps_no_answer": "1 of 3",
         "refused_with_no_answer": "1 of 2",
-        "typical_seconds": 30,
+        "steps_seconds": 30,
     }
 
 

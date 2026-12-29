@@ -44,8 +44,9 @@ export function ResultsScreen() {
     <div className="page enter">
       <h1>Test results</h1>
       <p className="lead">
-        The same questions, asked to FilingProof and to a plain prompt that has the same search and
-        the same model, but no quote and no checks.
+        {set.plain
+          ? 'The same questions, asked to FilingProof and to a plain prompt that has the same search and the same model, but no quote and no checks.'
+          : 'Questions that need several figures, asked to the agent.'}
       </p>
       <Segmented
         label="Questions"

@@ -70,3 +70,19 @@ def test_says_who_refused():
     assert "| The model found no answer | 2 |" in page
     assert "| The checks blocked the answer | 1 |" in page
     assert "| The model's reply had no quote to check | 1 |" in page
+
+
+def test_the_agent_has_scores_of_its_own():
+    scores = {"steps_right": "30 of 40", "refused_with_no_answer": "8 of 8", "steps_seconds": 14.0}
+    failure = {
+        "question": "Which grew?",
+        "grade": "wrong",
+        "sentence": "IBM.",
+        "status": "answered",
+    }
+    settings = {"model": "ornith:9b"}
+    steps = {"date": "2026-12-29", "settings": settings, "scores": scores, "questions": [failure]}
+    page = make_report({"steps-b": steps})
+    assert "| Right from start to finish | 75% | 75% (30 of 40) |" in page
+    assert "| Which grew? | Wrong | IBM. | not measured |" in page
+    assert "Questions refused by" not in page

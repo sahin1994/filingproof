@@ -12,13 +12,14 @@ from evals.run import RESULTS
 
 REPORT = Path("docs/results.md")
 ABOUT = json.loads((RESULTS.parent / "about.json").read_text())  # the screens read it too
-SETS = {name: ABOUT["sets"][name] for name in ("fresh", "figures")}
+SETS = {name: ABOUT["sets"][name] for name in ("fresh", "steps", "figures")}
 WHO_REFUSED = [
     "Rules that choose the report",
     "The model found no answer",
     "The checks blocked the answer",
     "The model's reply had no quote to check",
 ]
+FOUND = {True: "yes", False: "no", None: "not measured"}  # the agent reads several reports
 BAD = {"wrong", "refused, but there is an answer", "answered, but there is none"}
 
 
@@ -43,7 +44,8 @@ def make_report(runs: Mapping[str, Mapping]) -> str:
             parts += [f"## {about['title']}", _table(runs[f"{name}-b"], runs.get(f"{name}-a"))]
             parts += [about["note"]]
             parts += [_about(runs[f"{name}-b"])]
-            parts += [_refusals(runs[f"{name}-b"], runs.get(f"{name}-a"))]
+            if name != "steps":
+                parts += [_refusals(runs[f"{name}-b"], runs.get(f"{name}-a"))]
     if "fresh-b-10" in runs and "fresh-b" in runs:
         parts += ["## 10 passages from each search instead of 50"]
         parts += [_table(runs["fresh-b-10"], runs["fresh-b"], ("10", "50"))]
@@ -106,7 +108,7 @@ def _who_refused(question: Mapping) -> str:
 
 def _about(run: Mapping) -> str:
     text = f"Run on {run['date']} with `{run['settings']['model']}`."
-    waiting = run["scores"]["waiting_for_a_person"]
+    waiting = run["scores"].get("waiting_for_a_person")
     if waiting:
         text += f" {waiting} text answers are waiting for a person to mark them."
     return text
@@ -121,7 +123,7 @@ def _failures(questions) -> str:
         why = q["grade"][0].upper() + q["grade"][1:]
         if q.get("failed"):
             why += f". {' '.join(q['failed'])}"
-        cells = [q["question"], why, q["sentence"] or "None", "yes" if q["passage_found"] else "no"]
+        cells = [q["question"], why, q["sentence"] or "None", FOUND[q.get("passage_found")]]
         lines.append("| " + " | ".join(" ".join(c.split()).replace("|", "/") for c in cells) + " |")
     return "\n".join(lines)
 

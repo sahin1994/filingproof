@@ -214,13 +214,13 @@ def make(numbers: Numbers, years: Sequence[int], count: int = 8) -> list[StepsQu
 
 
 def grade(question: StepsQuestion, answer: AgentAnswer | ScopeProblem) -> str:
-    """right, wrong, no answer, right to refuse, or made up."""
+    """The same grades as in the other sets."""
     results = [] if isinstance(answer, ScopeProblem) else list(answer.results)
     if question.kind == "none":
         # Showing the half that exists is fine. A comparison with the missing half isn't.
-        return "made up" if results else "right to refuse"
+        return "answered, but there is none" if results else "right to refuse"
     if not results:
-        return "no answer"
+        return "refused, but there is an answer"
     return "right" if _is_right(question, results[0]) else "wrong"
 
 
@@ -268,16 +268,14 @@ def _close(shown: float, expected: float) -> bool:
 
 def summarize(results: Sequence[dict]) -> dict:
     grades = [r["grade"] for r in results]
-    answerable = sum(r["kind"] != "none" for r in results)
-    shown = grades.count("right") + grades.count("wrong")
-    empty = len(results) - answerable
+    right, wrong, refused = (grades.count(g) for g in ("right", "wrong", "right to refuse"))
+    no_answer = sum(not r["answerable"] for r in results)
     return {
         "questions": len(results),
-        "steps_right": f"{grades.count('right')} of {answerable}",
-        "steps_wrong_of_those_shown": f"{grades.count('wrong')} of {shown}",
-        "steps_no_answer": f"{grades.count('no answer')} of {answerable}",
-        "refused_with_no_answer": f"{grades.count('right to refuse')} of {empty}",
-        "typical_seconds": round(statistics.median(r["seconds"] for r in results), 1),
+        "steps_right": f"{right} of {len(results) - no_answer}",
+        "steps_wrong_of_those_shown": f"{wrong} of {right + wrong}",
+        "refused_with_no_answer": f"{refused} of {no_answer}",
+        "steps_seconds": round(statistics.median(r["seconds"] for r in results), 1),
     }
 
 
@@ -331,7 +329,7 @@ def main() -> None:
         return
 
     settings = Settings()
-    path = RESULTS / f"{options.set}.json"
+    path = RESULTS / f"{options.set}-b.json"
     questions = [
         StepsQuestion(**q) for q in json.loads((QUESTIONS / f"{options.set}.json").read_text())
     ]

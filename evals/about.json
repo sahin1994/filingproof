@@ -34,12 +34,34 @@
       "shown": "under 8 seconds",
       "measure": "typical_seconds",
       "under": 8
+    },
+    {
+      "name": "Right from start to finish",
+      "shown": "75%",
+      "measure": "steps_right",
+      "at_least": 0.75
+    },
+    {
+      "name": "Wrong, of the calculations shown",
+      "shown": "under 10%",
+      "measure": "steps_wrong_of_those_shown",
+      "under": 0.1
+    },
+    {
+      "name": "Typical time for the agent",
+      "shown": "under 30 seconds",
+      "measure": "steps_seconds",
+      "under": 30
     }
   ],
   "sets": {
     "fresh": {
       "title": "60 fresh questions",
       "note": "The questions were written before any score was seen, and asked once. A code review came afterwards. Its fixes to the checks are not in these numbers, because a set that has been seen is no longer a fair test. The text answers are marked by one person, the author, beside the filing's own words and without seeing which version wrote them."
+    },
+    "steps": {
+      "title": "48 questions for the agent",
+      "note": "Made by code from the SEC's own numbers and asked once. The agent was tuned on 12 other questions. Each compares companies, follows a figure over years, works out a margin or ranks. 8 have no answer. An answer is right only if every figure, the calculation and the winner are right. There is no plain version to compare with, because one prompt can't read several reports."
     },
     "figures": {
       "title": "Figure questions made from the SEC's own numbers",

@@ -4,6 +4,8 @@
 
 FilingProof answers questions about large US companies from their own annual reports. Every answer comes with the quote behind it, and plain code checks that the quote and its numbers are really in the filing. If the filing doesn't answer the question, it says so.
 
+It can also compare companies and years. An agent plans the work, reads as many reports as it needs, and shows where each figure came from.
+
 ![A question is asked, the report's passages narrow down to one, and the answer appears beside the highlighted table row](docs/images/demo.gif)
 
 > **Status: in progress.** The app works on your own computer, and the pictures on this page come from it. All 100 companies and a public demo come next.
@@ -38,6 +40,33 @@ flowchart LR
     C -->|fails again| N[No answer shown,<br>only the closest passage]
 ```
 
+### Questions that need several reports
+
+"Did IBM or Apple grow faster?" isn't answered in any one report. For these, the same local model works as an agent with four tools.
+
+```mermaid
+flowchart LR
+    Q[Question] --> P{Rules choose<br>the path}
+    P -->|one report is enough| O[The steps above,<br>about 5 seconds]
+    P -->|several figures| M[Model plans<br>the next step]
+    M -->|get_figure, ask_report| E[The steps above,<br>once for each report]
+    M -->|calculate| C[Code does<br>the sum]
+    E --> M
+    C --> M
+    M -->|answer| W[Code writes<br>the sentence]
+```
+
+**The model never writes a number.** It picks what to look up, which calculation to use and which results to show, by id. Code reads each amount from the quoted table row, does the sum and writes the sentence. In my first trial the model typed the numbers itself, and 4 of its 7 first drafts had one that no tool had returned.
+
+Code also refuses sums that would mislead:
+
+| Asked to | What the agent does |
+|---|---|
+| Compare IBM's sales in 2020 and 2021, each from its own report | Takes both from the 2021 report. IBM restated 2020 from $73,620 million to $55,179 million, so the first pair shows a fall that never happened |
+| Compare Walmart's earnings per share across its share split | Uses the figure from the newer report, $1.42 instead of $4.27 |
+| Work out a percent change from a loss | Refuses, and gives the change in dollars |
+| Compare a company that has no report | Shows the half it has, and says what is missing |
+
 Everything is open source and runs on one laptop, including the language model.
 
 | Step | Tool |
@@ -47,7 +76,7 @@ Everything is open source and runs on one laptop, including the language model.
 | Search by meaning | bge-large-en-v1.5 in Qdrant |
 | Search by keyword | BM25 |
 | Rank | ms-marco-MiniLM-L-6-v2 |
-| Write the answer | ornith:9b in Ollama |
+| Write the answer, plan for the agent | ornith:9b in Ollama, through LangChain |
 | App | FastAPI, React, TypeScript |
 
 ## What the trial showed
@@ -126,17 +155,20 @@ Source: Apple, annual report for fiscal year 2024, Financial Statements and Note
 | Folder | What's in it |
 |---|---|
 | [`docs/design.md`](docs/design.md) | What it does, the choices made and why |
+| [`docs/agent-design.md`](docs/agent-design.md) | How the agent works, and why code writes its sentences |
 | [`docs/build-plan.md`](docs/build-plan.md) | The engine, in 13 tested steps |
 | [`docs/web-plan.md`](docs/web-plan.md) | The web app, in 7 tested steps |
+| [`docs/agent-plan.md`](docs/agent-plan.md) | The agent, in 8 tested steps |
 | [`docs/trial.md`](docs/trial.md) | What was tested, what worked and what didn't |
 | [`src/filingproof/ingest/`](src/filingproof/ingest/) | Filing to sections, tables and passages |
 | [`src/filingproof/scope.py`](src/filingproof/scope.py) | Finds the company and year in a question |
 | [`src/filingproof/search/`](src/filingproof/search/) | Stores the passages, searches and ranks them |
 | [`src/filingproof/checks.py`](src/filingproof/checks.py) | The four checks |
 | [`src/filingproof/answer/`](src/filingproof/answer/) | Asks the model, checks its answer and tries again |
+| [`src/filingproof/agent/`](src/filingproof/agent/) | The agent: chooses the path, plans, looks figures up, calculates |
 | [`src/filingproof/api/`](src/filingproof/api/) | The local server. It sends each step to the browser as it happens |
 | [`web/`](web/) | The screens |
-| [`evals/`](evals/) | 351 test questions, and the scores |
+| [`evals/`](evals/) | 411 test questions, and the scores |
 | [`mockup/`](mockup/) | The clickable mock-up the app was built from |
 | [`scripts/`](scripts/) | Download the filings and check them |
 
@@ -147,12 +179,13 @@ Source: Apple, annual report for fiscal year 2024, Financial Statements and Note
 - [x] Design and mock-up
 - [x] Engine: answers in the terminal, with all four checks
 - [x] Web app: ask, watch the steps, read the proof
+- [x] Agent: compare companies and years, with every figure proved
 - [ ] Scores on 321 more questions, beside a plain version without checks
 - [ ] All 100 companies, and a public demo with saved answers
 
 ## Limits
 
-It covers annual reports only, one company at a time. The checks prove that the words and numbers are in the filing, not that the sentence reads them correctly, so the source is always shown beside the answer. They look at figures. Years and dates in a sentence, such as when a loan ends, are not checked, and the app says so. An answer such as "No, the report doesn't mention that" is hard to prove with a quote, so read those with care. This is not investment advice.
+It covers annual reports only. The agent looks up at most 12 things for one question, so it can't rank all 100 companies. The checks prove that the words and numbers are in the filing, not that the sentence reads them correctly, so the source is always shown beside the answer. They look at figures. Years and dates in a sentence, such as when a loan ends, are not checked, and the app says so. An answer such as "No, the report doesn't mention that" is hard to prove with a quote, so read those with care. This is not investment advice.
 
 ## Licence
 
