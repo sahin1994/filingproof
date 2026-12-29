@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { examplesFor } from '../examples'
-import { useApp } from '../logic/app'
+import { NOTHING_CHOSEN, useApp } from '../logic/app'
 import { AskBox } from '../parts/AskBox'
 import { Segmented } from '../parts/Controls'
 
@@ -14,7 +14,10 @@ export function AskScreen() {
   return (
     <div className="ask-screen enter">
       <h1>Ask about a company. See the exact line that proves it.</h1>
-      <p className="lead">Every answer is checked against the company's own annual report.</p>
+      <p className="lead">
+        Ask one report, or compare companies and years. Every figure is checked against the
+        company's own annual report.
+      </p>
       <AskBox key={notice?.question.question} start={notice?.question.question} />
       {notice && notice.kind !== 'stopped' && (
         <div className="message" role="alert">
@@ -28,7 +31,18 @@ export function AskScreen() {
             </button>
           )}
           {notice.kind === 'many_companies' && (
-            <p>To ask what one company's report says about the other, choose that company above.</p>
+            <>
+              <p>
+                To ask what one company's report says about the other, choose that company above. To
+                compare them, use the agent.
+              </p>
+              <button
+                className="button"
+                onClick={() => ask(notice.question.question, { ...NOTHING_CHOSEN, path: 'agent' })}
+              >
+                Let the agent try
+              </button>
+            </>
           )}
         </div>
       )}

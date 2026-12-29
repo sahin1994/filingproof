@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ask, type Question } from './api'
-import { NOTHING_YET, follow, type Progress } from './progress'
+import { NO_PLAN, type Plan, followPlan } from './plan'
 import { loadAnswers, saveAnswers } from './storage'
 
 export interface Running {
   question: Question
-  progress: Progress
+  plan: Plan
 }
 
 /** Why a question ended without an answer page. */
@@ -28,23 +28,23 @@ export function useQuestions(whenAnswered: (id: string) => void, whenNotAnswered
     stopper.current?.abort()
     const mine = (stopper.current = new AbortController())
     setNotice(null)
-    setRunning({ question, progress: NOTHING_YET })
+    setRunning({ question, plan: NO_PLAN })
     void ask(
       question,
       (line) => {
-        if (line.type === 'start' || line.type === 'done') {
-          setRunning((now) => now && { ...now, progress: follow(now.progress, line) })
-          return
-        }
-        setRunning(null)
-        if (line.type === 'answer') {
+        if (line.type === 'answer' || line.type === 'report') {
           const id = crypto.randomUUID()
-          setAnswers((old) => saveAnswers([{ id, answer: line.answer }, ...old]))
+          const answer = line.type === 'answer' ? line.answer : line.report
+          setRunning(null)
+          setAnswers((old) => saveAnswers([{ id, answer }, ...old]))
           tell.current.whenAnswered(id)
-        } else {
+        } else if (line.type === 'problem' || line.type === 'error') {
           const kind = line.type === 'problem' ? line.kind : 'error'
+          setRunning(null)
           setNotice({ kind, message: line.message, question })
           tell.current.whenNotAnswered()
+        } else {
+          setRunning((now) => now && { ...now, plan: followPlan(now.plan, line) })
         }
       },
       mine.signal,

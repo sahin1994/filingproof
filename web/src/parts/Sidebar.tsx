@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useApp } from '../logic/app'
+import { isReport } from '../logic/storage'
 import { Icon, type IconName } from './Icons'
 
 export const SCREENS: [IconName, string][] = [
@@ -67,6 +68,7 @@ export function Sidebar({ screen, detail, onSearch }: SidebarProps) {
             <li key={id}>
               <a href={`#/answer/${id}`} aria-current={detail === id ? 'page' : undefined}>
                 {answer.question}
+                {isReport(answer) && <span className="quiet">Agent</span>}
               </a>
             </li>
           ))}

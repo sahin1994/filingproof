@@ -1,12 +1,14 @@
 import { expect, test } from 'vitest'
-import { LINES, PASSED } from '../testing/recorded'
-import type { Line } from './api'
+import { LINES as ALL, PASSED } from '../testing/recorded'
+import type { StepLine } from './api'
 import { NOTHING_YET, follow, rows } from './progress'
 import { TESTED } from './settings'
 
-const after = (lines: Line[]) => lines.reduce(follow, NOTHING_YET)
-const states = (lines: Line[]) => rows(after(lines), TESTED).map((row) => row.state)
-const notes = (lines: Line[]) => rows(after(lines), TESTED).map((row) => row.note)
+const LINES = ALL.slice(0, -1) as StepLine[] // without the answer
+
+const after = (lines: StepLine[]) => lines.reduce(follow, NOTHING_YET)
+const states = (lines: StepLine[]) => rows(after(lines), TESTED).map((row) => row.state)
+const notes = (lines: StepLine[]) => rows(after(lines), TESTED).map((row) => row.note)
 
 test('five steps are waiting at first', () => {
   expect(states([])).toEqual(['waiting', 'waiting', 'waiting', 'waiting', 'waiting'])
@@ -27,7 +29,7 @@ test('steps say what they really found', () => {
   ])
 })
 
-const FAILED: Line = {
+const FAILED: StepLine = {
   type: 'done',
   step: 'check',
   checks: [{ ...PASSED[1]!, status: 'fail', detail: '$66.9 billion is not in the quote.' }],
@@ -36,7 +38,7 @@ const FAILED: Line = {
 test('a failed check sends the answer back to be written again', () => {
   const failed = [...LINES.slice(0, 9), FAILED]
   expect(notes(failed)[4]).toBe('$66.9 billion is not in the quote.')
-  const again = [...failed, { type: 'start', step: 'write' } as Line]
+  const again = [...failed, { type: 'start', step: 'write' } as StepLine]
   expect(states(again).slice(3)).toEqual(['on', 'waiting'])
   expect(notes(again)[3]).toBe("Try 2. The first one didn't pass.")
 })

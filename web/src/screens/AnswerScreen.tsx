@@ -1,89 +1,53 @@
-import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react'
-import type { Answer, Check } from '../logic/api'
+import { type ReactNode, useState } from 'react'
+import type { Answer } from '../logic/api'
 import { longDate, useApp } from '../logic/app'
 import { digitsOf } from '../logic/filingText'
 import { LABELS, TESTED, differences } from '../logic/settings'
 import type { SavedAnswer } from '../logic/storage'
 import { AskBox } from '../parts/AskBox'
+import { Checks, inWords } from '../parts/Checks'
+import { Evidence } from '../parts/Evidence'
 import { FilingText } from '../parts/FilingText'
-import { CheckIcon, Icon } from '../parts/Icons'
+import { Icon } from '../parts/Icons'
 import { PassageMap } from '../parts/PassageMap'
 import { ScopePickers } from '../parts/Picker'
 import { SearchSettings } from '../parts/SearchSettings'
+import { WasItRight } from '../parts/WasItRight'
 
 const TABS = ['Source', 'Passages', 'Steps'] as const
 type Tab = (typeof TABS)[number]
 
-export function AnswerScreen({ saved }: { saved: SavedAnswer }) {
-  const { answer } = saved
+export function AnswerScreen({ answer, saved }: { answer: Answer; saved: SavedAnswer }) {
   const [tab, setTab] = useState<Tab>('Source')
   const [shownAt, setShownAt] = useState(0) // goes up each time a number is clicked
-  const evidence = useRef<HTMLElement>(null)
-
-  // Bring the quoted line into view, and flash it when the user asked for it.
-  useEffect(() => {
-    if (tab !== 'Source') return
-    const line = evidence.current?.querySelector('tr.quoted, mark')
-    const box = evidence.current
-    if (!line || !box) return
-    if (shownAt) {
-      line.scrollIntoView({ block: 'center' })
-      line.classList.remove('flash')
-      requestAnimationFrame(() => line.classList.add('flash'))
-    } else if (box.scrollHeight > box.clientHeight) {
-      const below = line.getBoundingClientRect().top - box.getBoundingClientRect().top
-      if (below > box.clientHeight * 0.7) box.scrollTop = below - box.clientHeight / 2
-    }
-  }, [tab, shownAt])
-
   const showSource = () => {
     setTab('Source')
     setShownAt((times) => times + 1)
   }
-  const onTabKey = (event: KeyboardEvent) => {
-    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key]
-    if (!step) return
-    const next = TABS[(TABS.indexOf(tab) + step + TABS.length) % TABS.length]!
-    setTab(next)
-    document.getElementById(`tab-${next}`)?.focus()
-  }
-
   return (
     <div className="answer">
       <section className="left" aria-labelledby="question">
-        <Said saved={saved} onShowSource={showSource} />
+        <Said answer={answer} saved={saved} onShowSource={showSource} />
       </section>
-      <aside className="right" aria-label="Evidence" ref={evidence}>
-        <div className="tabs" role="tablist" aria-label="Evidence" onKeyDown={onTabKey}>
-          {TABS.map((name) => (
-            <button
-              key={name}
-              id={`tab-${name}`}
-              role="tab"
-              aria-controls="evidence"
-              aria-selected={name === tab}
-              tabIndex={name === tab ? 0 : -1}
-              onClick={() => setTab(name)}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-        <div id="evidence" className="pane" role="tabpanel" aria-labelledby={`tab-${tab}`}>
-          {tab === 'Source' && <Source answer={answer} />}
-          {tab === 'Passages' && <Passages answer={answer} />}
-          {tab === 'Steps' && <Steps answer={answer} />}
-        </div>
-      </aside>
+      <Evidence tabs={TABS} tab={tab} onTab={setTab} shownAt={shownAt}>
+        {tab === 'Source' && <Source answer={answer} />}
+        {tab === 'Passages' && <Passages answer={answer} />}
+        {tab === 'Steps' && <Steps answer={answer} />}
+      </Evidence>
     </div>
   )
 }
 
+interface SaidProps {
+  answer: Answer
+  saved: SavedAnswer
+  onShowSource: () => void
+}
+
 /** The left side: the answer, its checks, and what can be done with it. */
-function Said({ saved, onShowSource }: { saved: SavedAnswer; onShowSource: () => void }) {
-  const { answer, id, mark } = saved
+function Said({ answer, saved, onShowSource }: SaidProps) {
   const app = useApp()
-  const scope = { company: answer.ticker, year: answer.fiscal_year }
+  const scope = { company: answer.ticker, year: answer.fiscal_year, path: 'one' as const }
   const askAgain = () => app.ask(answer.question, scope)
   const copy = () =>
     navigator.clipboard.writeText(withSource(answer)).then(
@@ -104,17 +68,7 @@ function Said({ saved, onShowSource }: { saved: SavedAnswer; onShowSource: () =>
           <Sentence answer={answer} onShowSource={onShowSource} />
           {answer.status === 'corrected' && <Corrected answer={answer} />}
           <h2>Checks</h2>
-          <ul className="checks">
-            {answer.checks.map(inWords).map(({ name, status, title, detail }) => (
-              <li key={name}>
-                <CheckIcon status={status} />
-                <span>
-                  {title}
-                  {detail && <small>{detail}</small>}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <Checks checks={answer.checks} />
         </>
       )}
       <div className="row">
@@ -126,20 +80,16 @@ function Said({ saved, onShowSource }: { saved: SavedAnswer; onShowSource: () =>
         <button className="button" onClick={askAgain}>
           Ask again
         </button>
-      </div>
-      <div className="row was-it-right" role="group" aria-label="Was this right?">
-        <span className="quiet">Was this right?</span>
-        {(['right', 'wrong'] as const).map((choice) => (
+        {!answer.sentence && (
           <button
-            key={choice}
             className="button"
-            aria-pressed={mark === choice}
-            onClick={() => app.mark(id, choice)}
+            onClick={() => app.ask(answer.question, { ...scope, path: 'agent' })}
           >
-            {choice === 'right' ? 'Right' : 'Wrong'}
+            Let the agent try
           </button>
-        ))}
+        )}
       </div>
+      <WasItRight saved={saved} />
       <h2 className="ask-another">Ask another</h2>
       <AskBox />
     </>
@@ -292,7 +242,11 @@ function Passages({ answer }: { answer: Answer }) {
             className="button"
             disabled={!changed}
             onClick={() =>
-              ask(answer.question, { company: answer.ticker, year: answer.fiscal_year })
+              ask(answer.question, {
+                company: answer.ticker,
+                year: answer.fiscal_year,
+                path: 'one',
+              })
             }
           >
             Ask again with these settings
@@ -384,50 +338,6 @@ const SEARCHES = {
   both: 'Search by meaning and keyword',
   meaning: 'Search by meaning',
   keyword: 'Search by keyword',
-}
-
-const CHECK_NAMES: Record<Check['name'], Record<Check['status'], string>> = {
-  quote: {
-    pass: 'The quote is word for word in the filing',
-    fail: 'The quote is not in the filing',
-    nearby: 'The quote is not in the filing',
-    unknown: 'The quote is not confirmed',
-  },
-  numbers: {
-    pass: 'Every number is in the quote',
-    fail: 'A number is not in the quote',
-    nearby: 'A number is near the quote, not in it',
-    unknown: 'The numbers are not confirmed',
-  },
-  unit: {
-    pass: 'The unit is right',
-    fail: 'The unit is wrong',
-    nearby: 'The unit is not confirmed',
-    unknown: 'The unit is not confirmed',
-  },
-  year: {
-    pass: 'The year is right',
-    fail: 'The year is wrong',
-    nearby: 'The year is not confirmed',
-    unknown: 'The year is not confirmed',
-  },
-}
-
-/** A check as the screen says it. A tick only stands beside something that was checked. */
-function inWords({ name, status, detail }: Check) {
-  if (detail === 'No figures') {
-    return name === 'unit'
-      ? { name, status: 'unknown' as const, title: 'There is no unit to check', detail: '' }
-      : {
-          name,
-          status: 'unknown' as const,
-          title: 'There are no figures to check',
-          detail: "Years and dates in the sentence aren't checked",
-        }
-  }
-  // The filing names no year beside the figure, so all we know is which report it is from.
-  if (detail.startsWith('From the fiscal')) return { name, status, title: detail, detail: '' }
-  return { name, status, title: CHECK_NAMES[name][status], detail }
 }
 
 /** The numbers of a "nearby" answer that are in the passage but not in the quote. */

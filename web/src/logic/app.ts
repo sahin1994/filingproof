@@ -1,17 +1,18 @@
 /** What every screen can use. */
 import { createContext, useContext } from 'react'
-import type { Models, Report } from './api'
+import type { Models, Path, Report } from './api'
 import type { Settings } from './settings'
 import type { SavedAnswer } from './storage'
 import type { Notice, Running } from './useQuestions'
 
-/** The company and year picked by hand. Null means: take it from the question. */
+/** What was picked by hand. Null means: take it from the question. */
 export interface Chosen {
   company: string | null
   year: number | null
+  path: Path
 }
 
-export const NOTHING_CHOSEN: Chosen = { company: null, year: null }
+export const NOTHING_CHOSEN: Chosen = { company: null, year: null, path: 'auto' }
 
 export interface AppState {
   settings: Settings
@@ -21,7 +22,7 @@ export interface AppState {
   models: Models | null
   chosen: Chosen
   choose: (chosen: Chosen) => void
-  ask: (question: string, chosen?: Chosen) => void // without `chosen`, both come from the question
+  ask: (question: string, chosen?: Chosen) => void // without `chosen`, all of it comes from the question
   stop: () => void
   running: Running | null
   notice: Notice | null

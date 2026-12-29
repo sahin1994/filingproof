@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { go, longDate, useApp } from '../logic/app'
+import { NOTHING_CHOSEN, go, longDate, useApp } from '../logic/app'
 import { Icon } from '../parts/Icons'
 
 export function FilingsScreen({ ticker }: { ticker?: string }) {
@@ -24,7 +24,7 @@ export function FilingsScreen({ ticker }: { ticker?: string }) {
     company.join(' ').toLowerCase().includes(search.toLowerCase()),
   )
   const askAbout = (year: number) => {
-    choose({ company: shown, year })
+    choose({ ...NOTHING_CHOSEN, company: shown, year })
     go('/ask')
   }
 

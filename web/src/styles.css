@@ -693,6 +693,27 @@ input[type='range'] {
   border-width: 0 2.2px 2.2px 0;
   transform: rotate(42deg);
 }
+.steps .problem {
+  color: var(--ink);
+}
+.steps .problem i {
+  border-color: var(--bad);
+}
+.steps .problem i::after {
+  content: '';
+  position: absolute;
+  inset: 7px 3px;
+  background: var(--bad);
+}
+.steps small:nth-child(3) {
+  white-space: nowrap;
+}
+.with-plan {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.sheet .steps li {
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+}
 .map {
   display: flex;
   flex-wrap: wrap;
@@ -872,6 +893,95 @@ input[type='range'] {
 }
 .left .ask-another {
   margin-top: 40px;
+}
+
+/* An answer from several reports */
+.said {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.said.first {
+  border: 0;
+  padding: 0;
+}
+.first .sentence {
+  font-size: 1.375rem;
+  line-height: 1.5;
+}
+.said .cite + .cite {
+  margin-left: 6px;
+}
+.figures {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.figures caption {
+  text-align: left;
+  color: var(--soft);
+  padding-bottom: 6px;
+}
+.figures th,
+.figures td {
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+  text-align: left;
+  font-weight: 500;
+}
+.figures small {
+  display: block;
+  font-weight: 400;
+}
+.figures .doubt {
+  color: var(--bad);
+}
+.figures td:last-child {
+  text-align: right;
+  font-weight: 700;
+  white-space: nowrap;
+  width: 1%;
+}
+.figures .bar {
+  width: 38%;
+  padding: 0 16px;
+}
+.bar i {
+  display: block;
+  height: 14px;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: var(--middle);
+  transition: background 0.2s;
+}
+.bar .below {
+  background: none;
+  border: 2px dashed var(--bad);
+}
+.on .bar i:not(.below) {
+  background: var(--ink);
+}
+.formulas,
+.notes {
+  border-top: 1px solid var(--line);
+  margin-bottom: 24px;
+}
+.formulas li,
+.notes li {
+  border-bottom: 1px solid var(--line);
+  padding: 11px 0;
+}
+.formulas span {
+  display: block;
+  color: var(--soft);
+}
+.formulas output {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sources {
+  margin-bottom: 16px;
 }
 
 .right {
@@ -1056,6 +1166,10 @@ mark {
   border-radius: 4px;
   padding: 2px 8px;
   align-self: start;
+}
+.tag.plain {
+  background: var(--ink);
+  color: var(--page);
 }
 .adjust {
   background: var(--page);
@@ -1401,9 +1515,13 @@ dialog[open] {
     position: static;
     order: -1;
   }
-  .working {
+  .working,
+  .with-plan {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
+  }
+  .with-plan .reading {
+    order: 1;
   }
   .filings {
     grid-template-columns: 240px minmax(0, 1fr);
@@ -1500,6 +1618,9 @@ dialog[open] {
   }
   .toast {
     bottom: 96px;
+  }
+  .figures .bar {
+    display: none;
   }
   .filings {
     display: block;

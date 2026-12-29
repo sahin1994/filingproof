@@ -1,0 +1,545 @@
+{
+ "set": "steps-dev",
+ "date": "2026-12-29",
+ "settings": {
+  "search_by": "both",
+  "candidates": 50,
+  "rerank": true,
+  "passages_read": 8,
+  "model": "ornith:9b",
+  "extra_tries": 1,
+  "show_nearby": true,
+  "embedding_model": "BAAI/bge-large-en-v1.5",
+  "rerank_model": "cross-encoder/ms-marco-MiniLM-L-6-v2"
+ },
+ "scores": {
+  "questions": 10,
+  "steps_right": "10 of 10",
+  "steps_wrong_of_those_shown": "0 of 10",
+  "steps_no_answer": "0 of 10",
+  "refused_with_no_answer": "0 of 0",
+  "typical_seconds": 13.2
+ },
+ "questions": [
+  {
+   "id": 1,
+   "kind": "compare",
+   "question": "compare apple and ibm sales in 2025",
+   "answerable": true,
+   "path": "agent",
+   "grade": "right",
+   "status": "answered",
+   "sentence": "Apple's total revenue was $416,161 million in fiscal 2025, $348,626 million more than IBM's, which was $67,535 million.",
+   "expected": [
+    {
+     "ticker": "AAPL",
+     "year": 2025,
+     "amounts": [
+      416161000000.0
+     ]
+    },
+    {
+     "ticker": "IBM",
+     "year": 2025,
+     "amounts": [
+      67535000000.0
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "of": "Apple total revenue 2025",
+     "shown": "$416,161 million",
+     "called": "Total net sales"
+    },
+    {
+     "of": "IBM total revenue 2025",
+     "shown": "$67,535 million",
+     "called": "Total revenue"
+    }
+   ],
+   "notes": [
+    "These years don't end together: Apple's fiscal 2025 ended in September 2025, and IBM's in December 2025."
+   ],
+   "steps": [
+    "Apple: total revenue, fiscal 2025: $416,161 million",
+    "IBM: total revenue, fiscal 2025: $67,535 million",
+    "Work out the difference: $348,626 million"
+   ],
+   "seconds": 13.8
+  },
+  {
+   "id": 2,
+   "kind": "compare",
+   "question": "Did Walmart earn more profit than Apple in fiscal 2024?",
+   "answerable": true,
+   "path": "agent",
+   "grade": "right",
+   "status": "answered",
+   "sentence": "Apple's net income was $93,736 million in fiscal 2024, $77.4 billion more than Walmart's, which was $16.3 billion.",
+   "expected": [
+    {
+     "ticker": "WMT",
+     "year": 2024,
+     "amounts": [
+      15511000000.0,
+      16270000000.0
+     ]
+    },
+    {
+     "ticker": "AAPL",
+     "year": 2024,
+     "amounts": [
+      93736000000.0
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "of": "Apple net income 2024",
+     "shown": "$93,736 million",
+     "called": "Net income"
+    },
+    {
+     "of": "Walmart net income 2024",
+     "shown": "$16.3 billion",
+     "called": null
+    }
+   ],
+   "notes": [
+    "These years don't end together: Apple's fiscal 2024 ended in September 2024, and Walmart's in January 2024."
+   ],
+   "steps": [
+    "Walmart: net income, fiscal 2024: $16.3 billion",
+    "Apple: net income, fiscal 2024: $93,736 million",
+    "Work out the difference: $77.4 billion"
+   ],
+   "seconds": 12.0
+  },
+  {
+   "id": 3,
+   "kind": "compare",
+   "question": "fedex vs ibm operating cash flow 2023",
+   "answerable": true,
+   "path": "agent",
+   "grade": "right",
+   "status": "answered",
+   "sentence": "IBM's operating cash flow was $13.9 billion in fiscal 2023, 1.57 times FedEx's, which was $8,848 million.",
+   "expected": [
+    {
+     "ticker": "FDX",
+     "year": 2023,
+     "amounts": [
+      8848000000.0
+     ]
+    },
+    {
+     "ticker": "IBM",
+     "year": 2023,
+     "amounts": [
+      13931000000.0
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "of": "IBM operating cash flow 2023",
+     "shown": "$13.9 billion",
+     "called": null
+    },
+    {
+     "of": "FedEx operating cash flow 2023",
+     "shown": "$8,848 million",
+     "called": "Cash provided by operating activities"
+    }
+   ],
+   "notes": [
+    "These years don't end together: IBM's fiscal 2023 ended in December 2023, and FedEx's in May 2023."
+   ],
+   "steps": [
+    "FedEx: operating cash flow, fiscal 2023: $8,848 million",
+    "IBM: operating cash flow, fiscal 2023: $13.9 billion",
+    "Work out the share: share needs two measures of one company and one year. Or use times.",
+    "Divide one by the other: 1.57 times"
+   ],
+   "seconds": 13.7
+  },
+  {
+   "id": 4,
+   "kind": "change",
+   "question": "How much did IBM's sales grow from 2023 to 2025?",
+   "answerable": true,
+   "path": "agent",
+   "grade": "right",
+   "status": "answered",
+   "sentence": "IBM's total revenue rose 9.2%, from $61,860 million in fiscal 2023 to $67,535 million in fiscal 2025.",
+   "expected": [
+    {
+     "ticker": "IBM",
+     "year": 2023,
+     "amounts": [
+      61860000000.0
+     ]
+    },
+    {
+     "ticker": "IBM",
+     "year": 2025,
+     "amounts": [
+      67535000000.0
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "of": "IBM total revenue 2025",
+     "shown": "$67,535 million",
+     "called": "Total revenue"
+    },
+    {
+     "of": "IBM total revenue 2023",
+     "shown": "$61,860 million",
+     "called": "Total revenue"
+    }
+   ],
+   "notes": [],
+   "steps": [
+    "IBM: total revenue, fiscal 2023 and 2025: $67,535 million, $61,860 million",
+    "Work out the change in percent: 9.2%"
+   ],
+   "seconds": 8.8
+  },
+  {
+   "id": 5,
+   "kind": "change",
+   "question": "how did walmart eps change between fiscal 2023 and 2024",
+   "answerable": true,
+   "path": "agent",
+   "grade": "right",
+   "status": "answered",
+   "sentence": "Walmart's eps rose 34.5%, from $1.42 in fiscal 2023 to $1.91 in fiscal 2024.",
+   "expected": [
+    {
+     "ticker": "WMT",
+     "year": 2023,
+     "amounts": [
+      1.42
+     ]
+    },
+    {
+     "ticker": "WMT",
+     "year": 2024,
+     "amounts": [
+      1.91
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "of": "Walmart eps 2024",
+     "shown": "$1.91",
+     "called": null
+    },
+    {
+     "of": "Walmart eps 2023",
+     "shown": "$1.42",
+     "called": null
+    }
+   ],
+   "notes": [],
+   "steps": [
+    "Walmart: eps, fiscal 2023 and 2024: $1.91, $1.42",
+    "Work out the change in percent: 34.5%"
+   ],
+   "seconds": 12.7
+  },
+  {
+   "id": 6,
+   "kind": "margin",
+   "question": "What share of its sales did Walmart keep as operating profit in fiscal 2025?",
+   "answerable": true,
+   "path": "agent",
+   "grade": "right",
+   "status": "answered",
+   "sentence": "Walmart's operating income was 4.3% of its total revenue in fiscal 2025: $29,348 million of $680,985 million.",
+   "expected": [
+    {
+     "ticker": "WMT",
+     "year": 2025,
+     "amounts": [
+      29348000000.0
+     ]
+    },
+    {
+     "ticker": "WMT",
+     "year": 2025,
+     "amounts": [
+      680985000000.0
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "of": "Walmart operating income 2025",
+     "shown": "$29,348 million",
+     "called": "Operating income"
+    },
+    {
+     "of": "Walmart total revenue 2025",
+     "shown": "$680,985 million",
+     "called": "Total revenues"
+    }
+   ],
+   "notes": [],
+   "steps": [
+    "Walmart: total revenue, fiscal 2025: $680,985 million",
+    "Walmart: operating income, fiscal 2025: $29,348 million",
+    "Work out the share: 4.3%"
+   ],
+   "seconds": 13.7
+  },
+  {
+   "id": 7,
+   "kind": "margin",
+   "question": "ibm net margin 2024",
+   "answerable": true,
+   "path": "agent",
+   "grade": "right",
+   "status": "answered",
+   "sentence": "IBM's net income was 9.6% of its total revenue in fiscal 2024: $6,023 million of $62,753 million.",
+   "expected": [
+    {
+     "ticker": "IBM",
+     "year": 2024,
+     "amounts": [
+      6023000000.0
+     ]
+    },
+    {
+     "ticker": "IBM",
+     "year": 2024,
+     "amounts": [
+      62753000000.0
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "of": "IBM net income 2024",
+     "shown": "$6,023 million",
+     "called": "Net income"
+    },
+    {
+     "of": "IBM total revenue 2024",
+     "shown": "$62,753 million",
+     "called": "Total revenue"
+    }
+   ],
+   "notes": [],
+   "steps": [
+    "IBM: net income, fiscal 2024: $6,023 million",
+    "IBM: total revenue, fiscal 2024: $62,753 million",
+    "Work out the share: 9.6%"
+   ],
+   "seconds": 11.5
+  },
+  {
+   "id": 8,
+   "kind": "company",
+   "question": "Rank Apple, Walmart, IBM, FedEx and ConocoPhillips by net income in fiscal 2024. Who is first?",
+   "answerable": true,
+   "path": "agent",
+   "grade": "right",
+   "status": "answered",
+   "sentence": "Of the 5 companies compared, Apple had the highest net income in fiscal 2024: $93,736 million. Next was Walmart, with $16.3 billion.",
+   "expected": [
+    {
+     "ticker": "AAPL",
+     "year": 2024,
+     "amounts": [
+      93736000000.0
+     ]
+    },
+    {
+     "ticker": "WMT",
+     "year": 2024,
+     "amounts": [
+      15511000000.0,
+      16270000000.0
+     ]
+    },
+    {
+     "ticker": "IBM",
+     "year": 2024,
+     "amounts": [
+      6023000000.0
+     ]
+    },
+    {
+     "ticker": "COP",
+     "year": 2024,
+     "amounts": [
+      9245000000.0
+     ]
+    },
+    {
+     "ticker": "FDX",
+     "year": 2024,
+     "amounts": [
+      4331000000.0
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "of": "Apple net income 2024",
+     "shown": "$93,736 million",
+     "called": "Net income"
+    },
+    {
+     "of": "Walmart net income 2024",
+     "shown": "$16.3 billion",
+     "called": null
+    },
+    {
+     "of": "ConocoPhillips net income 2024",
+     "shown": "$9,245 million",
+     "called": "Net Income (Loss)"
+    },
+    {
+     "of": "IBM net income 2024",
+     "shown": "$6,023 million",
+     "called": "Net income"
+    },
+    {
+     "of": "FedEx net income 2024",
+     "shown": "$4,331 million",
+     "called": "NET INCOME"
+    }
+   ],
+   "notes": [
+    "These years don't end together: Apple's fiscal 2024 ended in September 2024, Walmart's in January 2024, ConocoPhillips's in December 2024, IBM's in December 2024, and FedEx's in May 2024."
+   ],
+   "steps": [
+    "Apple: net income, fiscal 2024: $93,736 million",
+    "Walmart: net income, fiscal 2024: $16.3 billion",
+    "IBM: net income, fiscal 2024: $6,023 million",
+    "FedEx: net income, fiscal 2024: $4,331 million",
+    "ConocoPhillips: net income, fiscal 2024: $9,245 million",
+    "Rank them, highest first: Apple, $93,736 million"
+   ],
+   "seconds": 24.2
+  },
+  {
+   "id": 9,
+   "kind": "year",
+   "question": "What was FedEx's best year for revenue between fiscal 2022 and fiscal 2024?",
+   "answerable": true,
+   "path": "agent",
+   "grade": "right",
+   "status": "answered",
+   "sentence": "Of the 3 years compared, FedEx's total revenue was highest in fiscal 2022, at $93,512 million. Next was fiscal 2023, with $90,155 million.",
+   "expected": [
+    {
+     "ticker": "FDX",
+     "year": 2022,
+     "amounts": [
+      93512000000.0
+     ]
+    },
+    {
+     "ticker": "FDX",
+     "year": 2023,
+     "amounts": [
+      90155000000.0
+     ]
+    },
+    {
+     "ticker": "FDX",
+     "year": 2024,
+     "amounts": [
+      87693000000.0
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "of": "FedEx total revenue 2022",
+     "shown": "$93,512 million",
+     "called": "REVENUE"
+    },
+    {
+     "of": "FedEx total revenue 2023",
+     "shown": "$90,155 million",
+     "called": "Consolidated revenue"
+    },
+    {
+     "of": "FedEx total revenue 2024",
+     "shown": "$87,693 million",
+     "called": "Consolidated revenue"
+    }
+   ],
+   "notes": [],
+   "steps": [
+    "FedEx: total revenue, fiscal 2022 to 2024: $87,693 million, $90,155 million, $93,512 million",
+    "Rank them, highest first: Fiscal 2022, $93,512 million"
+   ],
+   "seconds": 16.7
+  },
+  {
+   "id": 10,
+   "kind": "year",
+   "question": "Which year was Apple's operating income the lowest in, fiscal 2023, 2024 or 2025?",
+   "answerable": true,
+   "path": "agent",
+   "grade": "right",
+   "status": "answered",
+   "sentence": "Of the 3 years compared, Apple's operating income was lowest in fiscal 2023, at $114,301 million. Next was fiscal 2024, with $123,216 million.",
+   "expected": [
+    {
+     "ticker": "AAPL",
+     "year": 2023,
+     "amounts": [
+      114301000000.0
+     ]
+    },
+    {
+     "ticker": "AAPL",
+     "year": 2024,
+     "amounts": [
+      123216000000.0
+     ]
+    },
+    {
+     "ticker": "AAPL",
+     "year": 2025,
+     "amounts": [
+      133050000000.0
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "of": "Apple operating income 2023",
+     "shown": "$114,301 million",
+     "called": "Operating income"
+    },
+    {
+     "of": "Apple operating income 2024",
+     "shown": "$123,216 million",
+     "called": "Operating income"
+    },
+    {
+     "of": "Apple operating income 2025",
+     "shown": "$133,050 million",
+     "called": "Operating income"
+    }
+   ],
+   "notes": [],
+   "steps": [
+    "Apple: operating income, fiscal 2023 to 2025: $133,050 million, $123,216 million, $114,301 million",
+    "Rank them, lowest first: Fiscal 2023, $114,301 million"
+   ],
+   "seconds": 11.8
+  }
+ ]
+}

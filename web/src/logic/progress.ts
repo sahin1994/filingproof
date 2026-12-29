@@ -1,5 +1,5 @@
 /** Follows a question while it runs, from the lines the server sends. */
-import type { Check, Line, Scope, Step } from './api'
+import type { Check, Scope, Step, StepLine } from './api'
 import type { Choices } from './settings'
 
 const STEPS: [Step, string][] = [
@@ -37,13 +37,12 @@ export const NOTHING_YET: Progress = {
   now: null,
 }
 
-export function follow(progress: Progress, line: Line): Progress {
+export function follow(progress: Progress, line: StepLine): Progress {
   if (line.type === 'start') {
     const now = { step: line.step, done: false }
     if (line.step !== 'write') return { ...progress, now }
     return { ...progress, now, tries: progress.tries + 1, checks: null }
   }
-  if (line.type !== 'done') return progress
   const next = { ...progress, now: { step: line.step, done: true } }
   if (line.step === 'scope') return { ...next, scope: line.scope, total: line.scope.passages }
   if (line.step === 'search') return { ...next, candidates: line.positions }

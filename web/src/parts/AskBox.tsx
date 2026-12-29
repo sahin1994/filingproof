@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from 'react'
 import { useApp } from '../logic/app'
-import { ScopePickers } from './Picker'
+import { PathPicker, ScopePickers } from './Picker'
 
 export function AskBox({ start = '' }: { start?: string }) {
   const { ask, chosen, choose } = useApp()
@@ -18,7 +18,7 @@ export function AskBox({ start = '' }: { start?: string }) {
       <form className="ask-box" onSubmit={submit}>
         <input
           aria-label="Your question"
-          placeholder="Ask about a company's results or risks"
+          placeholder="Ask about one company, or compare several"
           autoComplete="off"
           value={text}
           onChange={(event) => {
@@ -28,6 +28,7 @@ export function AskBox({ start = '' }: { start?: string }) {
         />
         <div className="row">
           <ScopePickers chosen={chosen} onChoose={choose} />
+          <PathPicker path={chosen.path} onChoose={(path) => choose({ ...chosen, path })} />
           <button className="button primary">Ask</button>
         </div>
       </form>

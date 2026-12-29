@@ -1,9 +1,15 @@
 import { expect, test, vi } from 'vitest'
 import { LINES } from '../testing/recorded'
-import { ask, getReports, type Line } from './api'
+import { type Question, ask, getReports, type Line } from './api'
 import { TESTED } from './settings'
 
-const QUESTION = { question: 'Why?', company: null, year: null, settings: TESTED }
+const QUESTION: Question = {
+  question: 'Why?',
+  company: null,
+  year: null,
+  path: 'auto',
+  settings: TESTED,
+}
 
 function serverSends(...pieces: string[]) {
   const body = new ReadableStream({
@@ -51,6 +57,7 @@ test('the question goes with its company, year and settings', async () => {
     question: 'Why?',
     company: 'AAPL',
     year: 2024,
+    path: 'auto' as const,
     settings: TESTED,
   })
 })

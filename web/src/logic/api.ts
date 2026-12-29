@@ -46,23 +46,113 @@ export interface Answer extends Scope {
   settings: Choices
 }
 
+/** One tool call of the agent. */
+export interface Task {
+  id: string
+  tool: string
+  title: string
+  found: string | null
+  problem: string | null
+  ids: string[]
+  seconds: number
+}
+
+/** A figure the agent looked up. */
+export interface Figure {
+  id: string
+  ticker: string
+  company: string
+  measure: string
+  year: number
+  amount: number
+  kind: 'money' | 'percent' | 'per_share' | 'count'
+  shown: string
+  cell: string
+  called: string | null
+  doubt: string | null
+  reading: string
+}
+
+export interface Statement {
+  id: string
+  company: string
+  year: number
+  text: string
+  reading: string
+}
+
+/** One question to one report, with the passage that answered it. */
+export interface Reading {
+  id: string
+  company: string
+  fiscal_year: number
+  period_end: string
+  url: string
+  question: string
+  section: string
+  text: string
+  highlight: Place | null
+  checks: Check[]
+  seconds: number
+}
+
+export interface AgentReport {
+  question: string
+  status: 'answered' | 'partial' | 'not_found'
+  lines: {
+    text: string
+    cites: string[]
+    result: string | null
+    about: string | null
+    doubt: string | null
+  }[]
+  figures: Figure[]
+  results: {
+    id: string
+    operation: string
+    shown: string
+    sentence: string
+    formula: string | null
+  }[]
+  statements: Statement[]
+  readings: Reading[]
+  notes: string[]
+  tasks: Task[]
+  seconds: number
+  settings: Choices
+}
+
 export type LastLine =
   | { type: 'answer'; answer: Answer }
+  | { type: 'report'; report: AgentReport }
   | { type: 'problem'; kind: string; message: string }
   | { type: 'error'; message: string }
 
-export type Line =
+/** A step of reading one report. The agent reads several, so `task` says which. */
+export type StepLine = { task?: string } & (
   | { type: 'start'; step: Step }
   | { type: 'done'; step: 'scope'; scope: Scope }
   | { type: 'done'; step: 'search' | 'rank'; positions: number[] }
   | { type: 'done'; step: 'write' }
   | { type: 'done'; step: 'check'; checks: Check[] }
-  | LastLine
+)
+
+export type PlanLine =
+  | { type: 'path'; path: 'one' | 'agent'; why: string }
+  | { type: 'start'; step: 'plan' }
+  | { type: 'tasks'; tasks: Task[] }
+  | { type: 'task_start' | 'task_done'; task: Task }
+
+export type Line = PlanLine | StepLine | LastLine
+
+/** One report, the agent, or whichever the server finds right for the question. */
+export type Path = 'auto' | 'one' | 'agent'
 
 export interface Question {
   question: string
   company: string | null
   year: number | null
+  path: Path
   settings: Choices
 }
 
@@ -131,6 +221,8 @@ const CUT_OFF = 'The connection to the server stopped before the answer was read
 const PROBLEM = 'The FilingProof server had a problem. The terminal it runs in says more.'
 const REFUSED = "The server didn't accept this question. Try again with the tested setup."
 
+const LAST: Line['type'][] = ['answer', 'report', 'problem', 'error']
+
 /** Asks a question. `hear` gets each line as it arrives. The last is an answer or a problem. */
 export async function ask(
   question: Question,
@@ -140,7 +232,7 @@ export async function ask(
   let ended = false
   const pass = (line: Line) => {
     if (stop.aborted || ended) return
-    ended = line.type !== 'start' && line.type !== 'done'
+    ended = LAST.includes(line.type)
     hear(line)
   }
   let started = false

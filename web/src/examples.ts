@@ -2,6 +2,13 @@ import type { Report } from './logic/api'
 
 /** Questions to start with. The engine has answered, or rightly refused, each one in a test run. */
 const EXAMPLES: Record<string, string[]> = {
+  'Across reports': [
+    'Compare Apple and IBM sales in fiscal 2025.',
+    "How much did IBM's sales grow from fiscal 2023 to fiscal 2025?",
+    'Which of Apple, Walmart, IBM, FedEx and ConocoPhillips had the highest net income in fiscal 2024?',
+    'What share of its revenue did Walmart keep as operating income in fiscal 2025?',
+    'What do Apple and Walmart each say about tariffs in their fiscal 2025 reports?',
+  ],
   Figures: [
     "What were Apple's sales in Greater China in fiscal 2024?",
     'How much did IBM spend on advertising in fiscal 2025?',
@@ -22,10 +29,13 @@ const EXAMPLES: Record<string, string[]> = {
   ],
 }
 
-/** The examples whose company has reports that are ready to search. */
+const COMPANIES = ['Apple', 'Walmart', 'IBM', 'FedEx', 'ConocoPhillips']
+
+/** The examples whose companies have reports that are ready to search. */
 export function examplesFor(reports: Report[]): Record<string, string[]> {
   const ready = new Set(reports.filter((report) => report.ready).map((report) => report.company))
-  const canAsk = (question: string) => [...ready].some((company) => question.includes(company))
+  const canAsk = (question: string) =>
+    COMPANIES.filter((company) => question.includes(company)).every((company) => ready.has(company))
   const groups = Object.entries(EXAMPLES).map(([name, all]) => [name, all.filter(canAsk)] as const)
   return Object.fromEntries(groups.filter(([, questions]) => questions.length))
 }

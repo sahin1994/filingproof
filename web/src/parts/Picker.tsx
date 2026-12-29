@@ -1,4 +1,5 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import type { Path } from '../logic/api'
 import { type Chosen, useApp } from '../logic/app'
 import { Icon } from './Icons'
 
@@ -121,7 +122,7 @@ export function ScopePickers({
           { value: null, text: 'Company from question' },
           ...[...companies].map(([value, text]) => ({ value, text, small: value })),
         ]}
-        onPick={(company) => onChoose({ company, year: null })}
+        onPick={(company) => onChoose({ ...chosen, company, year: null })}
       />
       <Picker<number | null>
         text={chosen.year ? `Fiscal ${chosen.year}` : 'Year from question'}
@@ -132,5 +133,22 @@ export function ScopePickers({
         onPick={(year) => onChoose({ ...chosen, year })}
       />
     </>
+  )
+}
+
+const PATHS: Record<Path, { text: string; chip: string; small: string }> = {
+  auto: { text: 'Choose for me', chip: 'Path chosen for me', small: 'By what is asked' },
+  one: { text: 'One report', chip: 'One report', small: 'About 5 seconds' },
+  agent: { text: 'Agent', chip: 'Agent', small: 'Uses several, about 20 s' },
+}
+
+/** One report, or the agent, which can use several. */
+export function PathPicker({ path, onChoose }: { path: Path; onChoose: (path: Path) => void }) {
+  return (
+    <Picker<Path>
+      text={PATHS[path].chip}
+      options={(Object.keys(PATHS) as Path[]).map((value) => ({ value, ...PATHS[value] }))}
+      onPick={onChoose}
+    />
   )
 }

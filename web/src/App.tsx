@@ -2,12 +2,13 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 import { type Models, type Report, getModels, getReports } from './logic/api'
 import { AppContext, type AppState, type Chosen, NOTHING_CHOSEN, go } from './logic/app'
 import { choicesOf } from './logic/settings'
-import { loadSettings, saveSettings } from './logic/storage'
+import { isReport, loadSettings, saveSettings } from './logic/storage'
 import { useQuestions } from './logic/useQuestions'
 import { SearchEverything } from './parts/SearchEverything'
 import { Sidebar } from './parts/Sidebar'
 import { AnswerScreen } from './screens/AnswerScreen'
 import { AskScreen } from './screens/AskScreen'
+import { AgentAnswerScreen } from './screens/AgentAnswerScreen'
 import { FilingsScreen } from './screens/FilingsScreen'
 import { ResultsScreen } from './screens/ResultsScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
@@ -117,7 +118,13 @@ export default function App() {
 
   let shown: ReactNode = <AskScreen />
   if (screen === 'working' && running) shown = <WorkingScreen running={running} />
-  if (screen === 'answer') shown = saved ? <AnswerScreen key={saved.id} saved={saved} /> : <Gone />
+  if (screen === 'answer') {
+    const answer = saved?.answer
+    if (!saved || !answer) shown = <Gone />
+    else if (isReport(answer)) {
+      shown = <AgentAnswerScreen key={saved.id} report={answer} saved={saved} />
+    } else shown = <AnswerScreen key={saved.id} answer={answer} saved={saved} />
+  }
   if (screen === 'filings') shown = <FilingsScreen ticker={detail} />
   if (screen === 'results') shown = <ResultsScreen />
   if (screen === 'settings') shown = <SettingsScreen />

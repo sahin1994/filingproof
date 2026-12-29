@@ -1,11 +1,16 @@
 /** Settings and recent answers, kept in this browser only. */
-import type { Answer } from './api'
+import type { AgentReport, Answer } from './api'
 import { ALLOWED, DEFAULTS, type Settings } from './settings'
 
 export interface SavedAnswer {
   id: string
-  answer: Answer
+  answer: Answer | AgentReport
   mark?: 'right' | 'wrong'
+}
+
+/** Whether the agent gave this answer. */
+export function isReport(answer: Answer | AgentReport): answer is AgentReport {
+  return 'lines' in answer
 }
 
 export const MOST_ANSWERS = 20
@@ -38,12 +43,11 @@ export function saveAnswers(answers: SavedAnswer[]): SavedAnswer[] {
 
 function isAnswer(saved: Partial<SavedAnswer> | null): boolean {
   const answer = saved?.answer
-  return Boolean(
-    saved?.id &&
-    answer?.question &&
-    answer.settings &&
-    [answer.read, answer.checks, answer.figures, answer.candidates].every(Array.isArray),
-  )
+  if (!saved?.id || !answer?.question || !answer.settings) return false
+  const lists = isReport(answer)
+    ? [answer.lines, answer.figures, answer.results, answer.readings, answer.notes, answer.tasks]
+    : [answer.read, answer.checks, answer.figures, answer.candidates]
+  return lists.every(Array.isArray)
 }
 
 function read(name: string): unknown {
