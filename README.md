@@ -1,14 +1,20 @@
 # FilingProof
 
+[![Tests](https://github.com/sahin1994/filingproof/actions/workflows/tests.yml/badge.svg)](https://github.com/sahin1994/filingproof/actions/workflows/tests.yml)
+
 **Ask about a company. See the exact line that proves it.**
 
 FilingProof answers questions about large US companies from their own annual reports. Every answer comes with the quote behind it, and plain code checks that the quote and its numbers are really in the filing. If the filing doesn't answer the question, it says so.
 
-It can also compare companies and years. An agent plans the work, reads as many reports as it needs, and shows where each figure came from.
+It can also compare companies and years. An agent plans the work, reads the reports it needs, and shows every tool call and where each figure came from.
 
 ![A question is asked, the report's passages narrow down to one, and the answer appears beside the highlighted table row](docs/images/demo.gif)
 
-> **Status: in progress.** The app works on your own computer, and the pictures on this page come from it. All 100 companies and a public demo come next.
+Everything is open source and runs on one laptop, including the language model.
+
+> **Status: in progress.** The app works on your own computer, and the pictures on this page come from it. It is tested on five companies. All 100 companies and a public demo come next.
+
+**On this page:** [why](#why-i-built-it-this-way) | [how it works](#how-it-works) | [results](#results) | [try it](#try-it) | [find your way around](#find-your-way-around) | [limits](#limits)
 
 ## Why I built it this way
 
@@ -40,6 +46,14 @@ flowchart LR
     C -->|fails again| N[No answer shown,<br>only the closest passage]
 ```
 
+**A check catches a slip.** The first try rounded the figure to a number the filing never uses, so the answer was written again.
+
+![Apple's total assets, with a note showing the first answer that was corrected](docs/images/corrected.png)
+
+**Settings show their effect at once.** Let the model read only 3 passages, and the test questions that would miss their source are marked straight away.
+
+![Settings screen with a live count of test questions that still find their passage](docs/images/settings.png)
+
 ### Questions that need several reports
 
 "Did IBM or Apple grow faster?" isn't answered in any one report. For these, the same local model works as an agent with four tools.
@@ -68,17 +82,6 @@ Code also refuses sums that would mislead:
 | Rank $16.3 billion against $16,290 million | Says they are too close to rank, because of the rounding |
 | Compare a company that has no report | Shows the half it has, and says what is missing |
 
-**How well it works.** 48 new questions, made by code from the SEC's own numbers and asked once:
-
-| | Result | Target |
-|---|---|---|
-| Right from start to finish: every figure, the calculation and the winner | 35 of 40 (88%) | 75% |
-| Wrong, of the answers shown | 5 of 40 (12.5%), **missed** | under 10% |
-| No answer made up when there is none | 8 of 8 | 90% |
-| Typical time | 17 seconds | under 30 |
-
-Most of the wrong answers come from one figure that couldn't be read or confirmed. Three of the five say on the page that something is missing. Every miss is on the Test results screen of the app. Before this test, an independent review tried to make the agent say something false, and [what it found](docs/agent-design.md#what-the-review-changed) was fixed.
-
 While it works, you see each tool call, and the steps inside the one that is running:
 
 ![The plan with its tool calls, beside a map of the passages in the report being read](docs/images/agent-plan.png)
@@ -91,7 +94,7 @@ The Steps tab shows every decision of the model, the tools it called, and what e
 
 ![The first tool call opened: the report, the search, the passages read and the checks](docs/images/agent-steps.png)
 
-Everything is open source and runs on one laptop, including the language model.
+### What it is built with
 
 | Step | Tool |
 |---|---|
@@ -103,29 +106,38 @@ Everything is open source and runs on one laptop, including the language model.
 | Write the answer, plan for the agent | ornith:9b in Ollama, through LangChain |
 | App | FastAPI, React, TypeScript |
 
-## What the trial showed
+## Results
 
-30 questions on 12 Apple and Walmart annual reports. It is a small test, and I tuned the prompt on the same questions, so these are early signs, not proof.
+### Questions that need several reports
 
-| | Result |
-|---|---|
-| Table figures kept with their row name and year | 774 of 774 |
-| Expected passage among the 8 the model reads | 23 of 24 |
-| Quotes found word for word in the filing | 24 of 24 |
-| Main answers right | 24 of 24 |
-| Refused when the filing had no answer | 6 of 6 |
+48 questions made by code from the SEC's own numbers. The agent had never seen them, and each was asked once.
 
-More, including what didn't work: [docs/trial.md](docs/trial.md).
+| | Result | Target |
+|---|---|---|
+| Right from start to finish: every figure, the calculation and the winner | 35 of 40 (88%) | 75% |
+| Wrong, of the answers shown | 5 of 40 (12.5%), **missed** | under 10% |
+| No answer made up when there is none | 8 of 8 | 90% |
+| Typical time | 17 seconds | under 30 |
 
-## A look at the app
+Most of the wrong answers come from one figure that couldn't be read or confirmed. Three of the five say on the page that something is missing. Before this test, an independent review tried to make the agent say something false, and [what it found](docs/agent-design.md#what-the-review-changed) was fixed.
 
-**A check catches a slip.** The first try rounded the figure to a number the filing never uses, so the answer was written again.
+### Questions about one report
 
-![Apple's total assets, with a note showing the first answer that was corrected](docs/images/corrected.png)
+The plain version uses the same search and the same model, with a simple prompt and no checks.
 
-**Settings show their effect at once.** Let the model read only 3 passages, and the test questions that would miss their source are marked straight away.
+| | FilingProof | Plain version | Target |
+|---|---|---|---|
+| **60 fresh questions**, five companies | | | |
+| The right passage was found | 41 of 45 | 41 of 45 | 90% |
+| Figures right, of those shown | 29 of 30 | 31 of 32 | 95% |
+| Refused when there is no answer | 15 of 15 | 15 of 15 | 90% |
+| Refused when there is an answer | 5 of 45, **missed** | 2 of 45 | under 10% |
+| **261 figure questions** from the SEC's own numbers | | | |
+| Figures right, of those shown | 223 of 241 (93%), **missed** | 228 of 244 (93%) | 95% |
 
-![Settings screen with a live count of test questions that still find their passage](docs/images/settings.png)
+**What this says:** the checks don't make the model right more often. On figures, a plain prompt did as well. What they add is proof: each figure comes with its line in the filing, so a wrong one can be seen in seconds. The agent needs that proof too, because its code only calculates with figures it could confirm.
+
+The mistakes in the 261 questions were used to improve the checks, so that set isn't a blind test. The text answers in the first set are still to be marked by a person. Every question and miss is on the Test results screen of the app. How the tests work: [evals/README.md](evals/README.md). What the first trial showed, including what didn't work: [docs/trial.md](docs/trial.md).
 
 ## Try it
 
@@ -158,6 +170,13 @@ More, including what didn't work: [docs/trial.md](docs/trial.md).
 
 The app only listens to your own computer. Questions and answers never leave it.
 
+**Questions to start with**, once Apple and Walmart are stored:
+
+- What were Apple's sales in Greater China in fiscal 2024?
+- Which had the higher net income in fiscal 2024, Apple or Walmart?
+- How did Walmart's total revenue change from fiscal 2022 to 2024?
+- What do Apple and Walmart each say about tariffs in their fiscal 2025 reports?
+
 **In the terminal**, the same engine answers with `uv run filingproof ask "What were Apple's sales in Greater China in fiscal 2024?"`:
 
 ```text
@@ -173,6 +192,22 @@ Quote:  Greater China: Net sales $66,952 $72,559 $74,200 Operating income $27,08
 Source: Apple, annual report for fiscal year 2024, Financial Statements and Notes
         https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm
 ```
+
+It takes comparisons too, and prints each tool call as it finishes: `uv run filingproof ask "Which had the higher net income in fiscal 2024, Apple or Walmart?"`
+
+```text
+  Apple: net income, fiscal 2024: $93,736 million
+  Walmart: net income, fiscal 2024: $16.3 billion
+  Work out the difference: $77.4 billion
+  Choose what to show: Chose C1
+
+Apple's net income was $93,736 million in fiscal 2024, $77.4 billion more than Walmart's, which was $16.3 billion.
+Note: These years don't end together: Apple's fiscal 2024 ended in September 2024, and Walmart's in January 2024.
+```
+
+The source of each figure follows, with its link.
+
+**The code tests** need no model, database or filings: `uv run pytest`, and `npm test` in `web/`. They also run on GitHub for every push.
 
 ## Find your way around
 
@@ -204,12 +239,13 @@ Source: Apple, annual report for fiscal year 2024, Financial Statements and Note
 - [x] Engine: answers in the terminal, with all four checks
 - [x] Web app: ask, watch the steps, read the proof
 - [x] Agent: compare companies and years, with every figure proved
-- [ ] Scores on 321 more questions, beside a plain version without checks
+- [x] Scores on 321 questions about one report and 48 about several
+- [ ] A person marks the text answers
 - [ ] All 100 companies, and a public demo with saved answers
 
 ## Limits
 
-It covers annual reports only. The agent reads a report at most 20 times for one question, so it can't rank all 100 companies. The checks prove that the words and numbers are in the filing, not that the sentence reads them correctly, so the source is always shown beside the answer. They look at figures. Years and dates in a sentence, such as when a loan ends, are not checked, and the app says so. An answer such as "No, the report doesn't mention that" is hard to prove with a quote, so read those with care. This is not investment advice.
+It covers annual reports only. The agent reads a report at most 20 times for one question, so it can't rank all 100 companies. It sometimes can't find a figure that is there, such as Apple's total sales for fiscal 2024, or can't confirm one because the table gives no unit. The checks prove that the words and numbers are in the filing, not that the sentence reads them correctly, so the source is always shown beside the answer. They look at figures. Years and dates in a sentence, such as when a loan ends, are not checked, and the app says so. An answer such as "No, the report doesn't mention that" is hard to prove with a quote, so read those with care. This is not investment advice.
 
 ## Licence
 

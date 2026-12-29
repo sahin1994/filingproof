@@ -1,7 +1,7 @@
 [project]
 name = "filingproof"
 version = "0.1.0"
-description = "Answers questions about companies from their SEC filings, with a checked quote behind every answer"
+description = "Answers and compares questions about companies from their SEC filings, with a checked quote behind every figure"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12,<3.13"
