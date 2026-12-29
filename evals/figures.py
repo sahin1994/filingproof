@@ -80,12 +80,18 @@ def make_questions(report: Report, facts: Mapping, first_id: int) -> list[Questi
     return questions
 
 
-def annual_value(facts: Mapping, tags: Sequence[str], report: Report) -> float | None:
-    """The full-year or year-end value that this very report gives, from the first tag it uses."""
+def annual_value(
+    facts: Mapping, tags: Sequence[str], report: Report, told_in: Report | None = None
+) -> float | None:
+    """The report's full-year or year-end value, from the first tag it uses.
+
+    `told_in` is a later report that shows the same year again, perhaps restated.
+    """
+    source = told_in or report
     for tag in tags:
         for entries in facts.get(tag, {}).get("units", {}).values():
             for entry in entries:
-                if entry["accn"] == report.accession and _covers_the_year(entry, report):
+                if entry["accn"] == source.accession and _covers_the_year(entry, report):
                     return entry["val"]
     return None
 

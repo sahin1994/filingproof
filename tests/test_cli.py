@@ -3,6 +3,8 @@ import pytest
 from filingproof import cli
 from filingproof.answer.pipeline import Engine
 from filingproof.models import ScopeProblem
+from tests.agent.test_run import COMPARED, SENTENCE
+from tests.agent.test_run import ask as ask_agent
 from tests.fakes import empty_store
 from tests.test_filings import write_filings
 from tests.test_pipeline import GOOD, WRONG_NUMBER, FakeWriter, run
@@ -89,3 +91,13 @@ def test_ask_runs_the_whole_pipeline(monkeypatch, capsys):
     monkeypatch.setattr(cli, "load_engine", lambda settings, store: engine)
     cli.main(["ask", "What was revenue?"])
     assert "Name one company" in capsys.readouterr().out
+
+
+def test_an_agent_answer_names_the_source_of_each_figure(capsys):
+    result, _ = ask_agent(*COMPARED)
+    cli.show_agent(result)
+    out = capsys.readouterr().out
+    assert SENTENCE in out
+    assert "Note: These years don't end together" in out
+    assert "IBM, total revenue, fiscal 2025: $67,535 million" in out
+    assert "from IBM, annual report for fiscal year 2025" in out

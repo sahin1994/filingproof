@@ -164,22 +164,28 @@ class Lookup:
         ), None
 
     def _row(self, report: Report, measure: str, year: int, missing: list[Missing]) -> list[Figure]:
-        """The figure for a year, then the older ones beside it."""
-        question = f"What was {report.company}'s {measure} in fiscal {year}?"
-        reading = self._read(report.ticker, report.fiscal_year, question)
-        whose = f"{report.company}'s fiscal {report.fiscal_year} report"
+        """The figure for a year, then the older ones beside it.
 
-        def nothing(text: str) -> list[Figure]:
+        The first answer can come from a table about one part of the company. If it is unclear, one
+        more question asks for the consolidated figure.
+        """
+        found: list[Figure] = []
+        for name in (measure, f"consolidated {measure}"):
+            question = f"What was {report.company}'s {name} in fiscal {year}?"
+            reading = self._read(report.ticker, report.fiscal_year, question)
+            row = [] if isinstance(reading, str) else read_figures(reading.answer, measure, report)
+            if row and (not found or not row[0].doubt):
+                older = [f for f in row[1:] if f.year < year]
+                found = [f.model_copy(update={"reading": reading.id}) for f in [row[0], *older]]
+            if (found and not found[0].doubt) or "consolidated" in measure:
+                break
+        if not found:
+            text = (
+                f"{report.company}'s fiscal {report.fiscal_year} report gave no clear amount "
+                f"for {measure}."
+            )
             missing.append(Missing(ticker=report.ticker, year=year, text=text))
-            return []
-
-        if isinstance(reading, str):
-            return nothing(f"{whose} gave no answer for {measure}.")
-        row = read_figures(reading.answer, measure, report)
-        if not row:
-            return nothing(f"{whose} gives no amount for {measure}.")
-        older = [f for f in row[1:] if f.year < year]
-        return [f.model_copy(update={"reading": reading.id}) for f in [*row[:1], *older]]
+        return found
 
     def _read(self, ticker: str, report_year: int, question: str) -> Reading | str:
         """Ask the engine, unless it was asked before. A string says why there is no answer."""

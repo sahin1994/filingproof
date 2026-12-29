@@ -74,7 +74,7 @@ def test_a_change_across_zero_says_both_ends():
         figure("COP", 2021, 8_079, "net income"),
     ]
     assert says("difference", *figures) == (
-        "ConocoPhillips's net income went from −$2,701 million in fiscal 2020 to $8,079 million "
+        "ConocoPhillips' net income went from −$2,701 million in fiscal 2020 to $8,079 million "
         "in fiscal 2021, a change of $10,780 million."
     )
     with pytest.raises(Refused, match="zero or a loss"):

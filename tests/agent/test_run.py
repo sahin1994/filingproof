@@ -260,3 +260,35 @@ def test_a_failure_of_the_engine_is_not_hidden():
 
     with pytest.raises(ConnectionError):
         run("Compare Apple and IBM", engine(), Settings(), new_planner=Broken(""))
+
+
+def test_growth_of_two_companies_is_compared_and_not_only_listed():
+    both = [work("percent_change", "F1", "F2"), work("percent_change", "F3", "F4")]
+    result, script = ask(
+        [look_up("AAPL", 2024, 2025), look_up("IBM", 2024, 2025)],
+        both,
+        [finish("C1", "C2")],
+        [work("highest", "C1", "C2")],
+        [finish("C3")],
+        question="Which grew faster, Apple or IBM?",
+    )
+    assert script.told[4] == (
+        "These can be compared. Call calculate with highest, lowest or difference and the ids "
+        "C1, C2, then answer with the new id. If the question doesn't compare them, call answer "
+        "again."
+    )
+    assert [line.text for line in result.lines] == [
+        "Of the 2 companies compared, IBM had the highest growth in total revenue from fiscal "
+        "2024 to fiscal 2025: 7.6%. Next was Apple, with 6.4%."
+    ]
+    assert result.lines[0].cites == ("F3", "F4", "F1", "F2")
+    assert [r.id for r in result.results] == ["C3", "C2", "C1"]  # with how each rate was worked out
+
+
+def test_different_year_ends_are_said_once_for_the_newest_year():
+    result, _ = ask(
+        [look_up("AAPL", 2024, 2025), look_up("IBM", 2024, 2025)],
+        [finish("F1", "F2", "F3", "F4")],
+    )
+    assert len(result.notes) == 1
+    assert "fiscal 2025 ended in September 2025" in result.notes[0]

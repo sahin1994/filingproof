@@ -396,7 +396,9 @@ def _named(f: Figure) -> str:
 
 
 def _possessive(company: str) -> str:
-    return company if company.endswith("'s") else f"{company}'s"
+    if company.endswith("'s"):  # such as McDonald's
+        return company
+    return f"{company}'" if company.endswith("s") else f"{company}'s"
 
 
 def _was(measure: str) -> str:

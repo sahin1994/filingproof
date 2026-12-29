@@ -41,7 +41,9 @@ def ask(*replies, question=QUESTION, writers=None, **more):
     page = client(*replies, writers=writers)
     reply = page.post("/api/ask", json={"question": question, **more})
     assert reply.status_code == 200, reply.text
-    return [json.loads(line) for line in reply.text.splitlines()]
+    path, *lines = [json.loads(line) for line in reply.text.splitlines()]
+    assert path["type"] == "path"
+    return lines
 
 
 def test_every_step_is_sent_and_then_the_answer():

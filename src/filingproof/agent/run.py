@@ -46,6 +46,10 @@ OPERATION_TITLES = {
     "lowest": "Rank them, lowest first",
 }
 CALL_ANSWER = "Call the answer tool with the ids to show, such as F1 or C1."
+CAN_BE_COMPARED = (
+    "These can be compared. Call calculate with highest, lowest or difference and the ids {ids}, "
+    "then answer with the new id. If the question doesn't compare them, call answer again."
+)
 AT_THE_LIMIT = "The agent stopped at its limit, so this may be incomplete."
 
 Hear = Callable[
@@ -173,6 +177,11 @@ class _Agent:
                     self.planner.tell(finishing[0].id, text)
                 else:
                     self.planner.say(text)
+                continue
+            alike = self._not_compared(ids)
+            if finishing and alike and "compare" not in self.reminded:
+                self.reminded.add("compare")
+                self.planner.tell(finishing[0].id, CAN_BE_COMPARED.format(ids=", ".join(alike)))
                 continue
             chosen = ids
             break
@@ -370,11 +379,22 @@ class _Agent:
                 left_out = [f"fiscal {y}" for y in years if y not in covered]
         return left_out
 
+    def _not_compared(self, ids: Sequence[str]) -> list[str]:
+        """Ids that only list one measure for several companies, such as two growth rates."""
+        chosen = [self.results[i].figure if i in self.results else self.figures.get(i) for i in ids]
+        if len(chosen) < 2 or None in chosen or len({f.measure for f in chosen}) > 1:
+            return []
+        one_each = len({f.ticker for f in chosen}) == len(chosen)
+        return list(ids) if one_each else []
+
     # The answer
 
     def _answer(self, ids: list[str], stopped: bool, seconds: float) -> AgentAnswer:
         ids = list(dict.fromkeys(ids))
         results = [self.results[i] for i in ids if i in self.results]
+        for result in results:  # a ranking of growth rates also shows how each one was worked out
+            results += [self.results[f.id] for f in result.figures if f.id in self.results]
+        results = list({r.id: r for r in results}.values())
         inside = set(self._roots([f for r in results for f in r.figures]))
         ids = [i for i in ids if i not in inside]  # a calculation already gives its figures
         figures, statements = self._used(ids)
@@ -492,8 +512,7 @@ def _describe(f: Figure) -> str:
 
 def _different_ends(figures: Sequence[Figure]) -> list[str]:
     """Fiscal 2025 can end in January at one company and in December at another."""
-    notes = []
-    for year in sorted({f.year for f in figures}):
+    for year in sorted({f.year for f in figures}, reverse=True):
         ends = {f.company: f.ended for f in figures if f.year == year}
         months = [y * 12 + m for y, m in ends.values()]
         if len(ends) > 1 and max(months) - min(months) > 1:
@@ -501,8 +520,8 @@ def _different_ends(figures: Sequence[Figure]) -> list[str]:
             parts = [f"{first}'s fiscal {year} ended in {_month(end)}"]
             parts += [f"{company}'s in {_month(end)}" for company, end in others]
             joined = f"{', '.join(parts[:-1])}, and {parts[-1]}"
-            notes.append(f"These years don't end together: {joined}.")
-    return notes
+            return [f"These years don't end together: {joined}."]
+    return []
 
 
 def _month(end: tuple[int, int]) -> str:

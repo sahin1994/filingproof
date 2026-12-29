@@ -132,7 +132,7 @@ def test_a_report_without_the_answer_is_missing_but_the_others_are_kept():
     look, _ = lookup({2025: REPORTS[2025], 2022: "Nothing here.", 2021: REPORTS[2021]})
     found = look.figures("IBM", "total revenue", [2025, 2022, 2021])
     assert amounts(found) == {2025: 67_535, 2021: 57_350}
-    assert texts(found) == ["IBM's fiscal 2022 report gave no answer for total revenue."]
+    assert texts(found) == ["IBM's fiscal 2022 report gave no clear amount for total revenue."]
     assert found.not_linked == [(2023, 2021)]
 
 
@@ -160,3 +160,20 @@ def test_a_statement_is_the_checked_sentence():
         None,
         "There is no IBM report for fiscal 2012. Choose a year from 2020 to 2025.",
     )
+
+
+def test_an_unclear_answer_is_asked_for_once_more_as_the_consolidated_figure():
+    look, writer = lookup()
+    plain = writer.write
+
+    def write(question, passages, correction=None):
+        reply = plain(question, passages, correction)
+        return reply if "consolidated" in question else "NOT FOUND"
+
+    writer.write = write
+    found = look.figures("IBM", "total revenue", [2024])
+    assert (amounts(found), found.missing) == ({2024: 62_753}, [])
+    assert [asked[0] for asked in writer.asked] == [
+        "What was IBM's total revenue in fiscal 2024?",
+        "What was IBM's consolidated total revenue in fiscal 2024?",
+    ]

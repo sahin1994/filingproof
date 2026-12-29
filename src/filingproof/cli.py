@@ -5,10 +5,13 @@ import sys
 import time
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 from qdrant_client import QdrantClient
 from qdrant_client.http.exceptions import ResponseHandlingException
 
+from filingproof.agent.path import choose_path
+from filingproof.agent.run import AgentAnswer, run
 from filingproof.answer.pipeline import Engine, answer, load_engine
 from filingproof.answer.writer import WriterError
 from filingproof.config import Settings
@@ -38,6 +41,9 @@ def main(arguments: Sequence[str] | None = None) -> None:
     ask_command.add_argument("question")
     ask_command.add_argument("--company", help="ticker, such as AAPL")
     ask_command.add_argument("--year", type=int, help="fiscal year of the report")
+    ask_command.add_argument(
+        "--path", choices=["auto", "one", "agent"], default="auto", help="one report, or the agent"
+    )
     serve_command = commands.add_parser("serve", help="open the web app on this computer")
     serve_command.add_argument("--port", type=int, default=8000)
     options = parser.parse_args(arguments)
@@ -50,8 +56,7 @@ def main(arguments: Sequence[str] | None = None) -> None:
         elif options.command == "serve":
             serve(load_engine(settings, store), settings, options.port)
         else:
-            engine = load_engine(settings, store)
-            show(answer(options.question, engine, settings, options.company, options.year))
+            ask(options, load_engine(settings, store), settings)
     except ResponseHandlingException:
         sys.exit(NOT_RUNNING)
     except (WrongModelError, WriterError) as error:
@@ -98,6 +103,41 @@ def serve(engine: Engine, settings: Settings, port: int) -> None:
     app = create_app(Desk(engine, settings))
     print(f"FilingProof is ready at http://localhost:{port}. Press Ctrl+C to stop it.", flush=True)
     uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
+
+
+def ask(options: argparse.Namespace, engine: Engine, settings: Settings) -> None:
+    path = options.path
+    if path == "auto":
+        path = choose_path(options.question, engine.store.reports()).name
+    if path == "one":
+        return show(answer(options.question, engine, settings, options.company, options.year))
+
+    def hear(kind: str, found: Any) -> None:
+        if kind == "task_done":
+            print(f"  {found.title}: {found.found or found.problem}", flush=True)
+
+    result = run(options.question, engine, settings, options.company, options.year, hear)
+    show_agent(result)
+
+
+def show_agent(result: AgentAnswer | ScopeProblem) -> None:
+    """Print what the agent found, and the line of the filing behind each figure."""
+    if isinstance(result, ScopeProblem):
+        return print(result.message)
+    print()
+    for line in result.lines:
+        print(f"{line.about}: {line.text}" if line.about else line.text)
+    if not result.lines:
+        print("The reports don't answer this.")
+    for note in result.notes:
+        print(f"Note: {note}")
+    if result.figures:
+        print()
+    for figure in result.figures:
+        source = result.readings[figure.reading].answer.source
+        print(f"{figure.company}, {figure.measure}, fiscal {figure.year}: {figure.shown}")
+        print(f"        from {source.label}\n        {source.url}")
+    print(f"\n{result.seconds:.1f} seconds")
 
 
 def show(result: Answer | ScopeProblem) -> None:
