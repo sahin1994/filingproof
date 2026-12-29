@@ -1,7 +1,8 @@
 """Asks the local model for one sentence and the quote that proves it."""
 
 import re
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from typing import NamedTuple
 
 from filingproof.config import Settings
@@ -79,6 +80,23 @@ def list_models(settings: Settings) -> list[str]:
     return sorted(m.model.removesuffix(":latest") for m in found if m.model)
 
 
+@contextmanager
+def clear_errors(model: str) -> Iterator[None]:
+    """Turns what can go wrong with Ollama into a message that says what to do."""
+    from httpx import TransportError
+    from ollama import ResponseError
+
+    try:
+        yield
+    except (ConnectionError, TransportError) as error:
+        raise WriterError(NOT_RUNNING) from error
+    except ResponseError as error:
+        if error.status_code == 404:
+            message = f"The model {model} isn't here yet. Get it with: ollama pull {model}"
+            raise WriterError(message) from error
+        raise WriterError(f"Ollama could not answer: {error.error}") from error
+
+
 class Writer:
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
@@ -97,19 +115,8 @@ class Writer:
         return self.send([("system", PLAIN_PROMPT), ("human", _ask(question, passages))])
 
     def send(self, messages: list[tuple[str, str]]) -> str:
-        from httpx import TransportError
-        from ollama import ResponseError
-
-        try:
+        with clear_errors(self.settings.model):
             return self._load().invoke(messages).content
-        except (ConnectionError, TransportError) as error:
-            raise WriterError(NOT_RUNNING) from error
-        except ResponseError as error:
-            if error.status_code == 404:
-                name = self.settings.model
-                message = f"The model {name} isn't here yet. Get it with: ollama pull {name}"
-                raise WriterError(message) from error
-            raise WriterError(f"Ollama could not answer: {error.error}") from error
 
     def _load(self):
         if self._model is None:

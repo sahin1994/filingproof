@@ -83,20 +83,15 @@ def find_scope(
 ) -> Scope | ScopeProblem:
     """The report to read. `ticker` and `fiscal_year` are the user's own choice, and win."""
     question = question.strip()
-    if not question:
-        return _problem("empty", "Type a question about a company's annual report.")
-    if len(question) > MOST_CHARACTERS:
-        return _problem(
-            "too_long", f"Keep the question under {MOST_CHARACTERS:,} characters. Ask one thing."
-        )
-    if QUARTER.search(question):
-        return _problem("quarter", "Only annual reports are covered. Ask about a full year.")
+    problem = cannot_be_asked(question)
+    if problem:
+        return problem
 
     if ticker is None:
-        found = _companies_in(question)
+        found = companies_in(question)
         if not found:
             return _problem("no_company", "Name one company, such as Apple or Walmart.")
-        if len(found) > 1 and _is_a_comparison(question, found):
+        if len(found) > 1 and is_a_comparison(question, found):
             names = " and ".join(COMPANIES[t] for t in found)
             return _problem("many_companies", f"Ask about one company at a time, not {names}.")
         ticker = _main_company(question, found)
@@ -106,7 +101,7 @@ def find_scope(
     if not own:
         return _problem("no_report", f"There are no reports for {company} yet.")
 
-    years = _years_in(question, own[-1])
+    years = years_in(question, own[-1])
     named = NAMED_REPORT.search(question)
     chosen = fiscal_year or (int(named[1]) if named else max(years, default=own[-1].fiscal_year))
     available = [r.fiscal_year for r in own]
@@ -119,11 +114,24 @@ def find_scope(
     return Scope(ticker=ticker, fiscal_year=chosen, years=years or (chosen,))
 
 
+def cannot_be_asked(question: str) -> ScopeProblem | None:
+    """What is wrong with a question, whichever report it is about."""
+    if not question.strip():
+        return _problem("empty", "Type a question about a company's annual report.")
+    if len(question) > MOST_CHARACTERS:
+        return _problem(
+            "too_long", f"Keep the question under {MOST_CHARACTERS:,} characters. Ask one thing."
+        )
+    if QUARTER.search(question):
+        return _problem("quarter", "Only annual reports are covered. Ask about a full year.")
+    return None
+
+
 def _problem(kind: str, message: str) -> ScopeProblem:
     return ScopeProblem(kind=kind, message=message)
 
 
-def _companies_in(question: str) -> dict[str, re.Match]:
+def companies_in(question: str) -> dict[str, re.Match]:
     """Each company in the question and where it is first named, in that order."""
     found = {ticker: _find_name(ticker, question) for ticker in COMPANIES}
     named = {ticker: match for ticker, match in found.items() if match}
@@ -145,7 +153,7 @@ def _find_name(ticker: str, question: str) -> re.Match | None:
     return min((m for m in matches if m), key=lambda m: m.start(), default=None)
 
 
-def _is_a_comparison(question: str, found: Mapping[str, re.Match]) -> bool:
+def is_a_comparison(question: str, found: Mapping[str, re.Match]) -> bool:
     """Is it about both companies, or about one and what its report says of the other?"""
     first, second = list(found.values())[:2]
     between = question[first.end() : second.start()]
@@ -164,7 +172,7 @@ def _is_owner(question: str, match: re.Match) -> bool:
     return bool(re.match(r"['’]", question[match.end() :]))
 
 
-def _years_in(question: str, report: Report) -> tuple[int, ...]:
+def years_in(question: str, report: Report) -> tuple[int, ...]:
     """The fiscal years a question names, oldest first.
 
     A year well after the latest report, as in "its 2030 goal", is what the question is about and

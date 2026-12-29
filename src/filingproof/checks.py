@@ -78,7 +78,7 @@ Finding = tuple[str, str]  # status, detail
 
 
 def check(draft: Draft, passage: Passage, scope: Scope) -> list[Check]:
-    figures = _without_repeats(find_figures(draft.sentence))
+    figures = without_repeats(find_figures(draft.sentence))
     results = {
         "quote": _check_quote(draft.quote, passage),
         "numbers": _worst([_check_number(f, draft, passage) for f in figures], "No figures"),
@@ -101,7 +101,7 @@ def what_to_copy(draft: Draft, passage: Passage) -> str:
         return f'Quote this whole line: "{closest}"'
     for figure in (f for f in figures if f.scale and f.digits not in _numbers(draft.quote)):
         for text in NUMBER.findall(draft.quote):
-            number = _digits(text)
+            number = digits_in(text)
             if len(number) >= len(_only_digits(figure)) and any(
                 _rounds_to(figure, float(number) * scale) for scale in SCALES.values()
             ):
@@ -120,7 +120,7 @@ def find_figures(sentence: str) -> list[Figure]:
         minus = bool(m["sign"]) and not re.search(r"[\w)]$", text[: m.start()])
         figures.append(
             Figure(
-                digits=_digits(m["digits"]),
+                digits=digits_in(m["digits"]),
                 shown=" ".join(m[0].split()),
                 scale=m["scale"].lower() if m["scale"] else None,
                 money=bool(m["money"]),
@@ -167,7 +167,7 @@ def _check_number(figure: Figure, draft: Draft, passage: Passage) -> Finding:
     return "pass", figure.shown
 
 
-def _without_repeats(figures: Sequence[Figure]) -> list[Figure]:
+def without_repeats(figures: Sequence[Figure]) -> list[Figure]:
     """Leave out figures that only repeat another, as in "$1,234 million (or $1.2 billion)"."""
     return [
         figure
@@ -201,7 +201,7 @@ def _only_digits(figure: Figure) -> str:
 def _hides_a_loss(figure: Figure, draft: Draft, passage: Passage, source: str) -> bool:
     if figure.negative or _says_below_zero(figure, draft.sentence):
         return False
-    cells = _cells(figure, draft.quote, passage.table)
+    cells = cells_of(figure, draft.quote, passage.table)
     if cells:
         return all("(" in c.text and CAN_BE_NEGATIVE.search(c.row.label) for c in cells)
     same = [f for f in find_figures(source) if f.digits == figure.digits]
@@ -220,7 +220,7 @@ def _says_below_zero(figure: Figure, sentence: str) -> bool:
 def _check_unit(figure: Figure, draft: Draft, passage: Passage) -> Finding:
     if figure.digits not in _numbers(passage.text):
         return "unknown", f"{figure.shown} is not in the passage."
-    cells = _cells(figure, draft.quote, passage.table)
+    cells = cells_of(figure, draft.quote, passage.table)
     if cells:
         return _best(_cell_unit(figure, c, passage.table) for c in cells)
     if NOT_READABLE in passage.section:
@@ -233,7 +233,7 @@ def _cell_unit(figure: Figure, cell: Cell, table: Table) -> Finding:
         if figure.scale or not figure.percent or "%" not in cell.text:
             return "fail", f"The table shows {cell.text}."
         return "pass", "Percent"
-    if _is_per_share(cell, table):
+    if is_per_share(cell, table):
         if figure.scale:
             return "fail", f"{cell.text} is an amount per share."
         return "pass", "Amount per share"
@@ -248,7 +248,7 @@ def _cell_unit(figure: Figure, cell: Cell, table: Table) -> Finding:
     return "unknown", f"The table is in {table.unit}, and the answer names no unit."
 
 
-def _is_per_share(cell: Cell, table: Table) -> bool:
+def is_per_share(cell: Cell, table: Table) -> bool:
     """The row says so, or it has cents in a table of whole numbers ("Diluted  $11.14")."""
     if PER_SHARE.search(cell.row.label):
         return True
@@ -305,7 +305,7 @@ def _check_year(
 ) -> Finding:
     if figure.digits not in _numbers(passage.text):
         return "unknown", f"{figure.shown} is not in the passage."
-    cells = _cells(figure, draft.quote, passage.table)
+    cells = cells_of(figure, draft.quote, passage.table)
     if cells:
         return _best(_cell_year(c, wanted, passage.table) for c in cells)
 
@@ -392,13 +392,13 @@ def _joined(words: str) -> bool:
 # Helpers
 
 
-def _cells(figure: Figure, quote: str, table: Table | None) -> list[Cell]:
+def cells_of(figure: Figure, quote: str, table: Table | None) -> list[Cell]:
     """The cells that hold a figure. Cells in the quoted row win over the same figure elsewhere."""
     cells = [
         Cell(text=value, row=row, column=column)
         for row in (table.rows if table else ())
         for column, value in enumerate(row.values)
-        if _digits(value) == figure.digits
+        if digits_in(value) == figure.digits
     ]
     quoted = [c for c in cells if _is_quoted(c.row, quote)]
     return quoted or cells
@@ -460,10 +460,10 @@ def _find(text: str, quote: str) -> tuple[int, int] | None:
 
 
 def _numbers(text: str) -> set[str]:
-    return {_digits(n) for n in NUMBER.findall(text)}
+    return {digits_in(n) for n in NUMBER.findall(text)}
 
 
-def _digits(text: str) -> str:
+def digits_in(text: str) -> str:
     return re.sub(r"[^\d.]", "", text).strip(".")
 
 
