@@ -3,6 +3,7 @@ import { type PlanRow, planRows } from '../logic/plan'
 import { rows } from '../logic/progress'
 import type { Running } from '../logic/useQuestions'
 import { PassageMap } from '../parts/PassageMap'
+import { Call, StepsNow } from '../parts/ToolCall'
 
 export function WorkingScreen({ running }: { running: Running }) {
   const { stop } = useApp()
@@ -21,10 +22,11 @@ export function WorkingScreen({ running }: { running: Running }) {
           {steps.map((row) => (
             <li key={row.id} className={row.state}>
               <i />
-              <span>
+              <div>
                 <strong>{row.name}</strong>
-                <small>{row.note}</small>
-              </span>
+                {row.task && <Call task={row.task} />}
+                {row.steps ? <StepsNow steps={row.steps} /> : <small>{row.note}</small>}
+              </div>
             </li>
           ))}
         </ol>

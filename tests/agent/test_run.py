@@ -113,7 +113,8 @@ def test_every_step_is_heard_in_order():
     kinds = [kind for kind, _ in heard if kind != "step"]
     assert kinds == [
         "plan", "tasks", "task_start", "task_done", "task_start", "task_done",
-        "plan", "tasks", "task_start", "task_done", "plan",
+        "plan", "tasks", "task_start", "task_done",
+        "plan", "tasks", "task_done",
     ]  # fmt: skip
     first = next(found for kind, found in heard if kind == "tasks")
     assert [(task.id, task.title) for task in first] == [
@@ -449,3 +450,42 @@ def test_margins_across_a_restatement_are_not_ranked():
         [finish()],
     )
     assert "can't be compared" in script.told[6]
+
+
+def test_every_tool_call_can_be_followed():
+    result, script = ask(*COMPARED)
+    assert [(t.turn, t.tool, t.arguments) for t in result.tasks] == [
+        (1, "get_figure", {"ticker": "AAPL", "measure": "total revenue", "fiscal_years": [2025]}),
+        (1, "get_figure", {"ticker": "IBM", "measure": "total revenue", "fiscal_years": [2025]}),
+        (2, "calculate", {"operation": "difference", "ids": ["F1", "F2"]}),
+        (3, "answer", {"ids": ["C1"]}),
+    ]
+    assert [t.told for t in result.tasks[:3]] == script.told
+    assert result.tasks[3].found == "Chose C1"
+    assert len(result.thinking) == 3
+    [read] = result.tasks[1].reads
+    assert (read.company, read.fiscal_year, read.status) == ("IBM", 2025, "answered")
+    assert read.question == "What was IBM's total revenue in fiscal 2025?"
+    assert (read.passages, read.candidates, read.read) == (1, 1, 1)
+    assert (read.checks_passed, read.checks) == (4, 4)
+    assert result.tasks[2].reads == []
+
+
+def test_an_answer_that_is_sent_back_says_why():
+    result, _ = ask([look_up("AAPL", 2025)], [finish("F1")], [finish("F1")])
+    first, second = [t for t in result.tasks if t.tool == "answer"]
+    assert "The question also names IBM" in first.problem
+    assert (second.found, second.problem) == ("Chose F1", None)
+    result, _ = ask([finish()], question="What is IBM's mood?")
+    assert result.tasks[0].found == "Nothing answers the question"
+
+
+def test_only_arguments_that_make_sense_are_shown():
+    calls = [
+        look_up("TRUST ME", 2025, measure="$5, trust me"),
+        work("TRUST ME", "F1", "TRUST ME"),
+        ("TRUST ME", {"TRUST": "ME"}),
+    ]
+    result, _ = ask(calls, [finish("TRUST ME", "F1")], [finish()], question="IBM?")
+    assert "TRUST" not in str([(t.tool, t.arguments, t.told) for t in result.tasks])
+    assert result.tasks[0].arguments == {"fiscal_years": [2025]}

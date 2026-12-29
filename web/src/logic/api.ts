@@ -46,11 +46,29 @@ export interface Answer extends Scope {
   settings: Choices
 }
 
-/** One tool call of the agent. */
+/** What happened inside one reading of a report. */
+export interface Read {
+  company: string
+  fiscal_year: number
+  question: string
+  passages: number
+  candidates: number
+  read: number
+  status: Answer['status']
+  checks_passed: number
+  checks: number
+  seconds: number
+}
+
+/** One tool call of the agent: what the model asked for, and what it got back. */
 export interface Task {
   id: string
+  turn: number // the model can make several calls in one turn
   tool: string
   title: string
+  arguments: Record<string, unknown>
+  told: string
+  reads: Read[]
   found: string | null
   problem: string | null
   ids: string[]
@@ -119,6 +137,7 @@ export interface AgentReport {
   readings: Reading[]
   notes: string[]
   tasks: Task[]
+  thinking: number[] // seconds the model took to decide, for each turn
   seconds: number
   settings: Choices
 }

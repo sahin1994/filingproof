@@ -18,7 +18,8 @@ from filingproof.models import Answer, Frozen, Report, ScopeProblem
 
 YEARS_BACK = 2  # an annual report shows at most the two years before its own
 SAME = 0.005  # closer than this is rounding, not a restated figure
-Hear = Callable[[str, str, Any], None]  # "start" or "done", the step, and what it found
+# "start" or "done", the step, and what it found. "read" when the whole reading is over.
+Hear = Callable[[str, str, Any], None]
 
 
 class OutOfReadings(Exception):
@@ -33,6 +34,21 @@ class Reading:
     report: Report
     question: str
     answer: Answer
+
+
+class Read(Frozen):
+    """What happened inside one reading, for the reader to follow."""
+
+    company: str
+    fiscal_year: int
+    question: str
+    passages: int  # in the whole report
+    candidates: int  # found by the searches
+    read: int  # given to the model
+    status: str
+    checks_passed: int
+    checks: int
+    seconds: float
 
 
 class Statement(Frozen):
@@ -232,6 +248,13 @@ class Lookup:
             return no_report(ticker)
         if len(self._done) >= self.most or time.perf_counter() > self.until:
             raise OutOfReadings
+        candidates: set[int] = set()
+
+        def done(step: str, found: Any) -> None:
+            if step == "search":
+                candidates.update(c.passage.position for c in found)
+            self.hear("done", step, found)
+
         given = answer(
             question,
             self.engine,
@@ -239,10 +262,24 @@ class Lookup:
             ticker=ticker,
             fiscal_year=report_year,
             on_step=lambda step: self.hear("start", step, None),
-            on_done=lambda step, found: self.hear("done", step, found),
+            on_done=done,
         )
         if isinstance(given, ScopeProblem):
             return given.message
+        report = self.reports[ticker][report_year]
+        read = Read(
+            company=report.company,
+            fiscal_year=report_year,
+            question=question,
+            passages=len(self.engine.store.passages(report.id)),
+            candidates=len(candidates),
+            read=len(given.read),
+            status=given.status,
+            checks_passed=sum(c.status == "pass" for c in given.checks),
+            checks=len(given.checks),
+            seconds=sum(given.seconds.values()),
+        )
+        self.hear("read", "", read)
         if given.sentence is None:
             result = (
                 "The report has no answer to this."
@@ -250,7 +287,6 @@ class Lookup:
                 else "An answer was found, but it failed a check, so it can't be used."
             )
         else:
-            report = self.reports[ticker][report_year]
             result = Reading(f"R{len(self.readings) + 1}", report, question, given)
             self.readings[result.id] = result
         self._done[key] = result

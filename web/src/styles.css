@@ -17,6 +17,7 @@
   --focus: light-dark(#14171f, #ffe14d);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --sans: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  --code: ui-monospace, Menlo, Consolas, monospace;
   --serif: 'Literata Variable', Georgia, serif;
   font-size: 16px;
 }
@@ -643,7 +644,7 @@ input[type='range'] {
 .steps {
   margin-bottom: 20px;
 }
-.steps li {
+.steps > li {
   display: grid;
   grid-template-columns: 26px minmax(0, 1fr);
   gap: 12px;
@@ -651,7 +652,7 @@ input[type='range'] {
   color: var(--quiet);
   transition: color 0.2s;
 }
-.steps i {
+.steps > li > i {
   width: 20px;
   height: 20px;
   border: 2px solid var(--edge);
@@ -667,22 +668,22 @@ input[type='range'] {
   display: block;
   min-height: 1.4em;
 }
-.steps .on,
-.steps .done {
+.steps > .on,
+.steps > .done {
   color: var(--ink);
 }
-.steps .on strong {
+.steps > .on strong {
   font-weight: 700;
 }
-.steps .on i {
+.steps > .on > i {
   border-color: var(--ink);
   animation: beat 0.7s infinite alternate;
 }
-.steps .done i {
+.steps > .done > i {
   background: var(--ink);
   border-color: var(--ink);
 }
-.steps .done i::after {
+.steps > .done > i::after {
   content: '';
   position: absolute;
   left: 5px;
@@ -693,25 +694,105 @@ input[type='range'] {
   border-width: 0 2.2px 2.2px 0;
   transform: rotate(42deg);
 }
-.steps .problem {
+.steps > .problem {
   color: var(--ink);
 }
-.steps .problem i {
+.steps > .problem > i {
   border-color: var(--bad);
 }
-.steps .problem i::after {
+.steps > .problem > i::after {
   content: '';
   position: absolute;
   inset: 7px 3px;
   background: var(--bad);
 }
-.steps small:nth-child(3) {
+.steps > li > small {
   white-space: nowrap;
+}
+.call {
+  display: block;
+  margin: 3px 0;
+  font: 0.8125rem/1.5 var(--code);
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+.id {
+  font: 600 0.8125rem/1.4 var(--code);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  padding: 0 5px;
+  margin-right: 4px;
+}
+.inside {
+  margin: 8px 0;
+  font-size: 0.9375rem;
+}
+.inside li {
+  position: relative;
+  padding: 3px 0 3px 22px;
+}
+.inside i {
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--edge);
+  border-radius: 50%;
+}
+.inside .done i {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.inside .on i {
+  border-color: var(--ink);
+  animation: beat 0.7s infinite alternate;
+}
+.inside .waiting {
+  color: var(--quiet);
+}
+.inside small {
+  color: var(--quiet);
+}
+.happened summary {
+  display: inline-block;
+  padding: 6px 0;
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.happened pre {
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  background: var(--panel);
+  border-radius: 6px;
+  font: 0.8125rem/1.5 var(--code);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.decision {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.decision h3,
+.decision > p {
+  margin-bottom: 0;
+}
+.tools {
+  margin-bottom: 0.75rem;
+}
+.tools li {
+  padding: 3px 0;
+}
+.tools code {
+  font: 600 0.875rem/1.5 var(--code);
 }
 .with-plan {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
-.sheet .steps li {
+.sheet .steps > li {
   grid-template-columns: 26px minmax(0, 1fr) auto;
 }
 .map {

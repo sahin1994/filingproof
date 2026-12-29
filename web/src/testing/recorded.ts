@@ -112,15 +112,50 @@ const COMPARED =
   "Apple's total revenue was $416,161 million in fiscal 2025, $348,626 million more than IBM's, " +
   'which was $67,535 million.'
 
-export const TASKS: Task[] = [
-  task('T1', 'get_figure', 'Apple: total revenue, fiscal 2025', '$416,161 million', ['F1']),
-  task('T2', 'get_figure', 'IBM: total revenue, fiscal 2025', '$67,535 million', ['F2']),
-  task('T3', 'calculate', 'Work out the difference', '$348,626 million', ['C1']),
-]
+const lookUp = (id: string, ticker: string, company: string, found: string, ids: string[]) => ({
+  id,
+  turn: 1,
+  tool: 'get_figure',
+  title: `${company}: total revenue, fiscal 2025`,
+  arguments: { ticker, measure: 'total revenue', fiscal_years: [2025] },
+  told: `${ids[0]}. ${company}, total revenue, fiscal 2025: ${found}`,
+  reads: [
+    {
+      company,
+      fiscal_year: 2025,
+      question: `What was ${company}'s total revenue in fiscal 2025?`,
+      passages: 512,
+      candidates: 30,
+      read: 8,
+      status: 'answered' as const,
+      checks_passed: 4,
+      checks: 4,
+      seconds: 3.9,
+    },
+  ],
+  found,
+  problem: null,
+  ids,
+  seconds: 4,
+})
 
-function task(id: string, tool: string, title: string, found: string, ids: string[]): Task {
-  return { id, tool, title, found, problem: null, ids, seconds: 4 }
-}
+export const TASKS: Task[] = [
+  lookUp('T1', 'AAPL', 'Apple', '$416,161 million', ['F1']),
+  lookUp('T2', 'IBM', 'IBM', '$67,535 million', ['F2']),
+  {
+    id: 'T3',
+    turn: 2,
+    tool: 'calculate',
+    title: 'Work out the difference',
+    arguments: { operation: 'difference', ids: ['F1', 'F2'] },
+    told: `C1. ${COMPARED}`,
+    reads: [],
+    found: '$348,626 million',
+    problem: null,
+    ids: ['C1'],
+    seconds: 0.01,
+  },
+]
 
 export function report(changes: Partial<AgentReport> = {}): AgentReport {
   const figure = {
@@ -170,6 +205,7 @@ export function report(changes: Partial<AgentReport> = {}): AgentReport {
     readings: [reading('R1', 'Apple', APPLE_TEXT), reading('R2', 'IBM', IBM_TEXT)],
     notes: ["These years don't end together."],
     tasks: TASKS,
+    thinking: [3.1, 1.4],
     seconds: 17.2,
     settings: TESTED,
     ...changes,

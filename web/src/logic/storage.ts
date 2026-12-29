@@ -53,6 +53,7 @@ function isAnswer(saved: Partial<SavedAnswer> | null): boolean {
         answer.readings,
         answer.notes,
         answer.tasks,
+        answer.thinking,
       ]
     : [answer.read, answer.checks, answer.figures, answer.candidates]
   return lists.every(Array.isArray)

@@ -139,7 +139,7 @@ Same style and rules as version 1. Yellow is still only for the logo and the wor
 
 **Ask.** The path choice sits beside the company and year. There is a new group of example questions, "Across reports".
 
-**Working.** The plan appears as the model makes it: one row for each lookup, with company, measure and year, and its state (waiting, reading, found, nothing found). A row fills in with its figure when it is found. Calculations appear under the figures they use. Beside the plan is the passage map of the report being read now.
+**Working.** The plan appears as the model makes it: one row for each lookup, with company, measure and year, and its state (waiting, reading, found, nothing found). Under each row is the tool call itself, such as `get_figure(ticker: "IBM", measure: "net income", fiscal_years: [2024])`. The row that runs now lists its steps: find the report, search, rank, write, check. A row fills in with its figure when it is found. Beside the plan is the passage map of the report being read now.
 
 **Answer, left side**
 1. The question, and the answer in large type. Each result has a small number that opens its source.
@@ -149,7 +149,7 @@ Same style and rules as version 1. Yellow is still only for the logo and the wor
 
 **Answer, right side**
 - *Source*: the filing text for the chosen figure, with the quote in yellow. Choosing a row or a source number changes it.
-- *Steps*: what the agent did, in order, with times, including lookups that found nothing and calculations that were refused.
+- *Steps*: every tool call, grouped by the decisions of the model, with times. This includes lookups that found nothing, calculations that were refused and answers that were sent back. A call opens to show what happened inside it, and the exact text the model got back. Code writes the arguments shown here from what it understood, and leaves out what makes no sense. Only the question for `ask_report` is in the model's own words.
 
 **Phone:** the evidence comes below the answer, as now. **Recent** marks agent answers with a small label.
 

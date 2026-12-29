@@ -17,6 +17,7 @@ from filingproof.agent.lookup import (
     Lookup,
     Missing,
     OutOfReadings,
+    Read,
     Reading,
     Restated,
     Statement,
@@ -24,7 +25,7 @@ from filingproof.agent.lookup import (
     possessive,
     same_amount,
 )
-from filingproof.agent.planner import Call, Planner
+from filingproof.agent.planner import TOOLS, Call, Planner
 from filingproof.answer.pipeline import Engine
 from filingproof.config import Settings
 from filingproof.ingest.filings import COMPANIES
@@ -36,6 +37,7 @@ ROUNDS = 8
 READINGS = 20
 SECONDS = 180
 MOST_YEARS = 10
+TOOL_NAMES = {tool["function"]["name"] for tool in TOOLS}
 ID = re.compile(r"\b[FSC]\d+\b", re.I)
 MEASURE = re.compile(r"(?=[A-Za-z])(?:U\.S\.|[A-Za-z&,'’/() -]){3,80}")
 NOT_A_MEASURE = re.compile(  # "gross margin" and "net increase in cash" are reported amounts
@@ -80,11 +82,16 @@ Hear = Callable[
 
 @dataclass
 class Task:
-    """One tool call, as the screen shows it."""
+    """One tool call, as the screen shows it. The only words of the model in it are
+    the question it asked a report."""
 
     id: str
+    turn: int  # the model can make several calls in one turn
     tool: str
     title: str
+    arguments: dict[str, Any] = field(default_factory=dict)
+    told: str = ""  # what the model got back
+    reads: list[Read] = field(default_factory=list)
     found: str | None = None
     problem: str | None = None
     ids: list[str] = field(default_factory=list)
@@ -112,6 +119,7 @@ class AgentAnswer:
     readings: dict[str, Reading]
     notes: tuple[str, ...]
     tasks: tuple[Task, ...]
+    thinking: tuple[float, ...]  # seconds the model took to decide, for each turn
     seconds: float
     settings: Settings
 
@@ -164,6 +172,7 @@ class _Agent:
         self.restated: list[Restated] = []
         self.not_linked: list[tuple[str, str, int, int]] = []
         self.tasks: list[Task] = []
+        self.thinking: list[float] = []
         self.now: Task | None = None
         self.reminded: set[str] = set()
 
@@ -178,7 +187,9 @@ class _Agent:
             if number == rounds:
                 self.planner.say(LAST_ROUND)
             self.hear("plan", None)
+            asked = time.perf_counter()
             reply = self.planner.reply()
+            self.thinking.append(time.perf_counter() - asked)
             finishing = [call for call in reply.calls if call.tool == "answer"]
             working = [call for call in reply.calls if call.tool != "answer"]
             if working and number == rounds:
@@ -186,7 +197,7 @@ class _Agent:
             if working:
                 self._do(working)
                 for call in finishing:  # it can't choose before it has seen the results
-                    self.planner.tell(call.id, "Look at the results first, then call answer.")
+                    self._send_back(call, "Look at the results first, then call answer.")
                 continue
             ids = finishing[0].arguments.get("ids") if finishing else ID.findall(reply.text)
             given = [i.upper() for i in _as_list(ids)]
@@ -195,7 +206,7 @@ class _Agent:
                 if "ids" not in self.reminded:
                     self.reminded.add("ids")
                     if finishing:
-                        self.planner.tell(finishing[0].id, self._no_such(given))
+                        self._send_back(finishing[0], self._no_such(given))
                     else:
                         self.planner.say(CALL_ANSWER)
                     continue
@@ -210,16 +221,20 @@ class _Agent:
                     "or call answer again if it can't be found."
                 )
                 if finishing:
-                    self.planner.tell(finishing[0].id, text)
+                    self._send_back(finishing[0], text)
                 else:
                     self.planner.say(text)
                 continue
             alike = self._not_compared(ids)
             if finishing and alike and "compare" not in self.reminded:
                 self.reminded.add("compare")
-                self.planner.tell(finishing[0].id, CAN_BE_COMPARED.format(ids=", ".join(alike)))
+                self._send_back(finishing[0], CAN_BE_COMPARED.format(ids=", ".join(alike)))
                 continue
             chosen = ids
+            if finishing:
+                [task] = self._announce(finishing[:1])
+                task.found = f"Chose {', '.join(ids)}" if ids else "Nothing answers the question"
+                self.hear("task_done", task)
             break
         why = why_all if chosen is None else None
         ids = self._everything() if chosen is None else chosen
@@ -228,12 +243,7 @@ class _Agent:
     # The tools
 
     def _do(self, calls: Sequence[Call]) -> None:
-        tasks = []
-        for call in calls:
-            title = self._title(call)
-            tasks.append(Task(f"T{len(self.tasks) + len(tasks) + 1}", call.tool, title))
-        self.tasks += tasks
-        self.hear("tasks", tasks)
+        tasks = self._announce(calls)
         for call, task in zip(calls, tasks, strict=True):
             self.now = task
             self.hear("task_start", task)
@@ -245,9 +255,27 @@ class _Agent:
             except OutOfReadings:
                 task.problem = "The agent has read as many reports as it may for one question."
                 told = "No more reports can be read for this question. Answer with what you have."
+            task.told = told
             task.seconds = time.perf_counter() - start
             self.planner.tell(call.id, told)
             self.hear("task_done", task)
+
+    def _announce(self, calls: Sequence[Call]) -> list[Task]:
+        tasks = []
+        for number, call in enumerate(calls, len(self.tasks) + 1):
+            tool = call.tool if call.tool in TOOL_NAMES else "unknown"
+            shown = self._arguments(call)
+            tasks.append(Task(f"T{number}", len(self.thinking), tool, self._title(call), shown))
+        self.tasks += tasks
+        self.hear("tasks", tasks)
+        return tasks
+
+    def _send_back(self, call: Call, why: str) -> None:
+        """The model wanted to finish, but something is missing."""
+        [task] = self._announce([call])
+        task.problem = task.told = why
+        self.planner.tell(call.id, why)
+        self.hear("task_done", task)
 
     def _call(self, call: Call, task: Task) -> str:
         arguments = call.arguments
@@ -502,6 +530,7 @@ class _Agent:
             readings=self.lookup.readings,
             notes=tuple(notes),
             tasks=tuple(self.tasks),
+            thinking=tuple(self.thinking),
             seconds=seconds,
             settings=self.settings,
         )
@@ -573,6 +602,9 @@ class _Agent:
     # Helpers
 
     def _step(self, moment: str, step: str, found: Any) -> None:
+        if moment == "read":
+            self.now.reads.append(found)
+            return
         self.hear("step", (self.now, moment, step, found))
 
     def _ticker(self, given: Any) -> str:
@@ -585,8 +617,35 @@ class _Agent:
         tickers = ", ".join(self.lookup.reports)
         raise Problem(f"There is no report for that company. Use one of these tickers: {tickers}.")
 
+    def _arguments(self, call: Call) -> dict[str, Any]:
+        """What the model asked for, as code understood it. What makes no sense is left out."""
+        given = call.arguments
+        shown: dict[str, Any] = {}
+        if call.tool in ("get_figure", "ask_report"):
+            try:
+                shown["ticker"] = self._ticker(given.get("ticker"))
+            except Problem:
+                pass
+        if call.tool == "get_figure":
+            try:
+                shown["measure"] = _measure(given.get("measure"))
+            except Problem:
+                pass
+            shown["fiscal_years"] = _years(given.get("fiscal_years"))[:MOST_YEARS]
+        elif call.tool == "ask_report":
+            shown["fiscal_year"] = next(iter(_years(given.get("fiscal_year"))), None)
+            shown["question"] = str(given.get("question") or "").strip()
+        if call.tool == "calculate" and given.get("operation") in OPERATIONS:
+            shown["operation"] = given["operation"]
+        if call.tool in ("calculate", "answer"):
+            ids = [i.upper() for i in _as_list(given.get("ids"))]
+            shown["ids"] = [i for i in ids if ID.fullmatch(i)]
+        return shown
+
     def _title(self, call: Call) -> str:
         arguments = call.arguments
+        if call.tool == "answer":
+            return "Choose what to show"
         if call.tool == "calculate":
             return OPERATION_TITLES.get(str(arguments.get("operation")), "Calculate")
         try:

@@ -44,6 +44,7 @@ def test_the_steps_of_a_reading_say_which_task_they_belong_to():
         ("T1", "$416,161 million", None),
         ("T2", "$67,535 million", None),
         ("T3", "$348,626 million", None),
+        ("T4", "Chose C1", None),
     ]
 
 

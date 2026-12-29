@@ -1,11 +1,12 @@
 """What the browser receives for an answer from the agent."""
 
 from datetime import date
+from typing import Any
 
 from pydantic import BaseModel
 
 from filingproof.agent.figures import Kind
-from filingproof.agent.lookup import Reading
+from filingproof.agent.lookup import Read, Reading
 from filingproof.agent.run import AgentAnswer, ShownLine, Task
 from filingproof.api.shapes import Place
 from filingproof.checks import find_quote
@@ -62,9 +63,15 @@ class ShownReading(BaseModel):
 
 
 class ShownTask(BaseModel):
+    """One tool call: what the model asked for, and what it got back."""
+
     id: str
+    turn: int
     tool: str
     title: str
+    arguments: dict[str, Any]
+    told: str
+    reads: list[Read]
     found: str | None
     problem: str | None
     ids: list[str]
@@ -81,6 +88,7 @@ class ShownReport(BaseModel):
     readings: list[ShownReading]
     notes: list[str]
     tasks: list[ShownTask]
+    thinking: list[float]  # seconds the model took to decide, for each turn
     seconds: float
     settings: Choices
 
@@ -104,6 +112,7 @@ def show_report(answer: AgentAnswer) -> ShownReport:
         readings=[_show_reading(r) for r in answer.readings.values() if r.id in used],
         notes=list(answer.notes),
         tasks=[show_task(task) for task in answer.tasks],
+        thinking=[round(seconds, 1) for seconds in answer.thinking],
         seconds=round(answer.seconds, 1),
         settings=Choices(**answer.settings.model_dump(include=_names(Choices))),
     )

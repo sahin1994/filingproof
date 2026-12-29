@@ -1,6 +1,6 @@
 /** Follows the agent while it works: its plan, and the report it is reading now. */
 import type { PlanLine, StepLine, Task } from './api'
-import { NOTHING_YET, type Progress, follow, rows } from './progress'
+import { NOTHING_YET, type Progress, type Row, follow, rows } from './progress'
 import type { Choices } from './settings'
 
 export interface Plan {
@@ -17,6 +17,8 @@ export interface PlanRow {
   name: string
   state: 'waiting' | 'on' | 'done' | 'problem'
   note: string
+  task?: Task
+  steps?: Row[] // inside the call that is running
 }
 
 export const NO_PLAN: Plan = {
@@ -55,10 +57,9 @@ export function planRows(plan: Plan, settings: Choices): PlanRow[] {
     { id: 'plan', name: 'Plan the work', state: started ? 'done' : 'on', note: plan.why },
   ]
   for (const task of plan.tasks) {
-    const row = { id: task.id, name: task.title }
+    const row = { id: task.id, name: task.title, task }
     if (task.id === plan.now) {
-      const step = rows(plan.reading, settings).findLast((r) => r.state !== 'waiting')
-      list.push({ ...row, state: 'on', note: step?.name ?? '' })
+      list.push({ ...row, state: 'on', note: '', steps: rows(plan.reading, settings) })
     } else if (task.found) {
       list.push({ ...row, state: 'done', note: task.found })
     } else if (task.problem) {

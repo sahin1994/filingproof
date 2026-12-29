@@ -79,13 +79,17 @@ Code also refuses sums that would mislead:
 
 Most of the wrong answers come from one figure that couldn't be read or confirmed. Three of the five say on the page that something is missing. Every miss is on the Test results screen of the app. Before this test, an independent review tried to make the agent say something false, and [what it found](docs/agent-design.md#what-the-review-changed) was fixed.
 
-While it works, the plan fills in, one report at a time:
+While it works, you see each tool call, and the steps inside the one that is running:
 
-![The plan with each lookup ticked off, beside a map of the passages in the report being read](docs/images/agent-plan.png)
+![The plan with its tool calls, beside a map of the passages in the report being read](docs/images/agent-plan.png)
 
 The answer shows where every figure came from:
 
 ![The agent ranks five companies by net income. Each figure leads to its row in the filing](docs/images/agent.png)
+
+The Steps tab shows every decision of the model, the tools it called, and what each one gave back:
+
+![The first tool call opened: the report, the search, the passages read and the checks](docs/images/agent-steps.png)
 
 Everything is open source and runs on one laptop, including the language model.
 

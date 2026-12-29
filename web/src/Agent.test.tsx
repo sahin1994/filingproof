@@ -20,16 +20,37 @@ const outlined = () => evidence().querySelector('.quoted .figure')!.textContent
 
 test('the plan grows while the agent works', async () => {
   const { send } = await askAgent(...AGENT_LINES)
-  const [plan, apple, ibm] = document.querySelectorAll('.steps li')
+  const [plan, apple, ibm] = document.querySelectorAll('.steps > li')
   expect(plan!.textContent).toContain('It compares companies.')
   expect(apple!.className).toBe('done')
   expect(apple!.textContent).toContain('$416,161 million')
   expect(ibm!.className).toBe('on')
-  expect(ibm!.textContent).toContain('Search the report')
+  expect(
+    within(ibm as HTMLElement)
+      .getByText('Search the report')
+      .closest('li')!.className,
+  ).toBe('done')
   expect(screen.getByText(/IBM, fiscal 2025\. Each square/)).toBeTruthy()
   expect(document.querySelectorAll('.map i.candidate')).toHaveLength(2)
   await send({ type: 'task_done', task: TASKS[1]! }, { type: 'start', step: 'plan' })
-  expect(document.querySelector('.steps li:last-child')!.textContent).toContain('next')
+  expect(document.querySelector('.steps > li:last-child')!.textContent).toContain('next')
+})
+
+test('each tool call is shown as it is made, with the steps inside the one that runs', async () => {
+  await askAgent(...AGENT_LINES)
+  const [, apple, ibm] = document.querySelectorAll<HTMLElement>('.steps > li')
+  const call = 'get_figure(ticker: "IBM", measure: "total revenue", fiscal_years: [2025])'
+  expect(within(ibm!).getByText(call).tagName).toBe('CODE')
+  const inside = within(ibm!).getAllByRole('listitem')
+  expect(inside.map((step) => step.className)).toEqual([
+    'done',
+    'done',
+    'waiting',
+    'waiting',
+    'waiting',
+  ])
+  expect(within(ibm!).getByText('2 of 5 passages look relevant')).toBeTruthy()
+  expect(within(apple!).queryAllByRole('listitem')).toHaveLength(0)
 })
 
 test('a step that finds nothing says why', async () => {
@@ -69,6 +90,55 @@ test('the steps show what the agent did', async () => {
   await user.click(screen.getByRole('tab', { name: 'Steps' }))
   expect(within(evidence()).getByText('Work out the difference')).toBeTruthy()
   expect(within(evidence()).getByText(/17\.2 s/)).toBeTruthy()
+})
+
+test('the tool calls are grouped by what the model decided', async () => {
+  const { user } = await showing()
+  await user.click(screen.getByRole('tab', { name: 'Steps' }))
+  const steps = within(evidence())
+  const first = within(steps.getByRole('region', { name: 'Decision 1' }))
+  expect(first.getByText('The model made 2 tool calls after 3.1 s')).toBeTruthy()
+  expect(first.getByText('F1')).toBeTruthy()
+  const second = within(steps.getByRole('region', { name: 'Decision 2' }))
+  expect(second.getByText('The model made 1 tool call after 1.4 s')).toBeTruthy()
+  expect(second.getByText('calculate(operation: "difference", ids: ["F1", "F2"])')).toBeTruthy()
+})
+
+test('the answer leads to its tool calls', async () => {
+  const { user } = await showing()
+  await user.click(screen.getByRole('button', { name: 'See its 3 tool calls' }))
+  expect(screen.getByRole('tab', { name: 'Steps' }).getAttribute('aria-selected')).toBe('true')
+  expect(screen.getByRole('region', { name: 'Decision 1' })).toBeTruthy()
+})
+
+test('a tool call opens to show what happened inside', async () => {
+  const { user } = await showing()
+  await user.click(screen.getByRole('tab', { name: 'Steps' }))
+  const first = within(screen.getByRole('region', { name: 'Decision 1' }))
+  const [apple] = first.getAllByText('What happened inside')
+  await user.click(apple!)
+  const inside = within(apple!.closest('details')!)
+  expect(inside.getByText("Opened Apple's report for fiscal 2025")).toBeTruthy()
+  expect(inside.getByText('30 of 512 passages looked relevant')).toBeTruthy()
+  expect(inside.getByText('The model read the best 8 and quoted a line')).toBeTruthy()
+  expect(inside.getByText('4 of 4 checks passed')).toBeTruthy()
+  expect(inside.getByText(TASKS[0]!.told)).toBeTruthy()
+})
+
+test('a reading without an answer, and an answer sent back, are explained', async () => {
+  const read = { ...TASKS[0]!.reads[0]!, status: 'not_found' as const, checks: 0, checks_passed: 0 }
+  const problem = 'The question also names IBM.'
+  const back = { id: 'T2', tool: 'answer', title: 'Choose what to show', arguments: {}, reads: [] }
+  const { user } = await showing({
+    tasks: [
+      { ...TASKS[0]!, found: null, problem: 'No clear amount.', ids: [], reads: [read] },
+      { ...TASKS[1]!, ...back, ids: [], found: null, problem },
+    ],
+  })
+  await user.click(screen.getByRole('tab', { name: 'Steps' }))
+  expect(screen.getByText('The model read the best 8 and found no answer')).toBeTruthy()
+  expect(screen.queryByText(/checks passed/)).toBeNull()
+  expect(screen.getByText(`Sent back to the model: ${problem}`)).toBeTruthy()
 })
 
 test('a statement says whose report it is from', async () => {

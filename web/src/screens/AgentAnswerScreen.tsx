@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import type { AgentReport, Figure, Reading, Statement, Task } from '../logic/api'
+import type { AgentReport, Figure, Reading, Statement } from '../logic/api'
 import { NOTHING_CHOSEN, longDate, useApp } from '../logic/app'
-import { LABELS, TESTED, differences } from '../logic/settings'
 import type { SavedAnswer } from '../logic/storage'
+import { AgentSteps } from '../parts/AgentSteps'
 import { AskBox } from '../parts/AskBox'
 import { Checks } from '../parts/Checks'
 import { Evidence } from '../parts/Evidence'
@@ -24,14 +24,25 @@ export function AgentAnswerScreen({ report, saved }: { report: AgentReport; save
     setTab('Source')
     setShown((before) => ({ id, times: before.times + 1 }))
   }
+  const showSteps = () => {
+    setTab('Steps')
+    setShown(({ id, times }) => ({ id, times: times + 1 }))
+  }
   const source = sources.find(({ id }) => id === shown.id)
   return (
     <div className="answer">
       <section className="left" aria-labelledby="question">
-        <Said report={report} saved={saved} sources={sources} shown={shown.id} onShow={show} />
+        <Said
+          report={report}
+          saved={saved}
+          sources={sources}
+          shown={shown.id}
+          onShow={show}
+          onSteps={showSteps}
+        />
       </section>
       <Evidence tabs={TABS} tab={tab} onTab={setTab} shownAt={shown.times}>
-        {tab === 'Steps' && <Steps report={report} />}
+        {tab === 'Steps' && <AgentSteps report={report} />}
         {tab === 'Source' && !source && <p>There is no source to show.</p>}
         {tab === 'Source' && source && (
           <>
@@ -66,9 +77,10 @@ interface SaidProps {
   sources: Source[]
   shown: string | undefined
   onShow: (id: string) => void
+  onSteps: () => void
 }
 
-function Said({ report, saved, sources, shown, onShow }: SaidProps) {
+function Said({ report, saved, sources, shown, onShow, onSteps }: SaidProps) {
   const app = useApp()
   const { lines, notes, figures, results, status } = report
   const tickers = new Set(figures.map((figure) => figure.ticker))
@@ -86,6 +98,9 @@ function Said({ report, saved, sources, shown, onShow }: SaidProps) {
     <>
       <p className="row quiet">
         <span className="tag plain">Agent</span> {summary(report)}
+        <button className="link" onClick={onSteps}>
+          See its {count(report.tasks.length, 'tool call')}
+        </button>
       </p>
       <h1 id="question">{report.question}</h1>
       {status === 'not_found' && (
@@ -262,40 +277,6 @@ function Proof({ source, reading }: { source: Source; reading: Reading }) {
   )
 }
 
-function Steps({ report }: { report: AgentReport }) {
-  const changed = differences(report.settings, TESTED).map((name) => LABELS[name])
-  return (
-    <div className="sheet">
-      <h2>What the agent did</h2>
-      <ol className="steps">
-        {report.tasks.map((task) => (
-          <li key={task.id} className={task.found ? 'done' : 'problem'}>
-            <i />
-            <span>
-              <strong>{task.title}</strong>
-              <small>{task.found ?? task.problem}</small>
-            </span>
-            <small>{seconds(task)}</small>
-          </li>
-        ))}
-      </ol>
-      <h2>Time</h2>
-      <p>{report.seconds.toFixed(1)} s in all. The model used the rest of it to plan.</p>
-      <h2>Settings</h2>
-      <p>
-        {changed.length
-          ? `Not the same as in the tested setup: ${changed.join(', ')}.`
-          : 'This answer was made with the tested setup.'}
-      </p>
-      <h2>What the model may do</h2>
-      <p>
-        It chooses what to look up, which calculation to use and which results to show. It can't
-        write an amount or do a sum. Code reads each amount from the quoted line.
-      </p>
-    </div>
-  )
-}
-
 function summary({ readings, seconds }: AgentReport): string {
   const reports = new Set(readings.map((r) => `${r.company} ${r.fiscal_year}`)).size
   const time = `${Math.round(seconds)} seconds`
@@ -311,10 +292,6 @@ function unconfirmed(sources: Source[], name: string): string | null {
 
 function count(number: number, name: string): string {
   return `${number} ${name}${number === 1 ? '' : 's'}`
-}
-
-function seconds(task: Task): string {
-  return task.seconds < 0.1 ? 'under 0.1 s' : `${task.seconds.toFixed(1)} s`
 }
 
 /** Cuts a sentence up so that each amount from a filing can be clicked.
