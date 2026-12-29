@@ -197,3 +197,86 @@ def test_a_year_ends_in_the_same_month_each_year():
 )
 def test_amounts_are_shown_as_precisely_as_they_are_known(amount, step, kind, shown):
     assert show(amount, step, kind) == shown
+
+
+def one_row(row, sentence, measure, headings="2024  2023"):
+    """What is read when a table in millions has this row."""
+    layout = f"{headings}\nNet sales  $  66,952  $  72,559\n{row}"
+    return read_figures(from_table(sentence, row, layout), measure, APPLE_2024)
+
+
+@pytest.mark.parametrize(
+    ("row", "sentence", "measure", "shown"),
+    [
+        ("Basic  911,210,319  921,767,834", "It was 911,210,319.", "average shares", "911,210,319"),
+        ("Unit counts at period end  4,605  4,615", "It had 4,605.", "stores", "4,605"),
+        ("Remaining lease term (in years)  6.0  6.2", "It was 6.0 years.", "lease term", "6.0"),
+    ],
+)
+def test_the_unit_of_a_table_is_not_used_for_counts(row, sentence, measure, shown):
+    [now, *_] = one_row(row, sentence, measure)
+    assert (now.kind, now.shown) == ("count", shown)
+    assert now.doubt
+
+
+@pytest.mark.parametrize(
+    ("row", "measure", "amounts"),
+    [
+        ("Net cash used in investing activities  (10,302)  (4,092)", "cash used", [10302, 4092]),
+        ("Net cash used in investing activities  (10,302)  500", "cash used", [10302, -500]),
+        ("Net cash used in investing activities  (10,302)  500", "net cash flow", [-10302, 500]),
+        ("Net loss  (2,701)  (1,500)", "net loss", [2701, 1500]),
+        ("Net loss  2,701  1,500", "net loss", [2701, 1500]),
+        ("Net loss  2,701  1,500", "net income", [-2701, -1500]),
+        ("Net income (loss)  (2,701)  7,189", "net loss", [2701, -7189]),
+        ("Repurchases of stock  (9,000)  (8,000)", "cash used for buybacks", [9000, 8000]),
+        ("Allowance for credit losses  500  400", "allowance for bad debts", [500, 400]),
+    ],
+)
+def test_a_loss_has_a_size_and_an_income_has_a_sign(row, measure, amounts):
+    digits = row.split("  ")[1].strip("()")
+    figures = one_row(row, f"The net loss was $({digits}) million.", measure)
+    assert [f.amount for f in figures] == [amount * 1e6 for amount in amounts]
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        "Percentage of total net sales  8%  7%  6%",
+        "Percentage of total net sales  8%  7%  6%  5%  4%  3%",
+    ],
+)
+def test_a_row_that_does_not_fit_the_headings_gives_no_year(row):
+    figures = one_row(row, "It was 8%.", "share of net sales", "2024  Change  2023  Change  2022")
+    assert [f.year for f in figures] == [2024]
+    assert "which year" in figures[0].doubt
+
+
+@pytest.mark.parametrize(
+    ("text", "measure"),
+    [
+        ("Total revenue increased by $4.8 billion.", "total revenue"),
+        ("Total revenue had a $4.8 billion increase.", "total revenue"),
+        ("Software revenue increased 11 percent.", "software revenue"),
+        ("Capital expenditures are expected to be about $12 billion.", "capital expenditures"),
+        ("Litigation costs could reach up to $3 billion.", "litigation costs"),
+    ],
+)
+def test_a_change_a_limit_or_a_forecast_is_not_an_amount(text, measure):
+    [figure] = read_figures(answered(text, text, text), measure, APPLE_2024)
+    assert "change" in figure.doubt or "limit" in figure.doubt
+
+
+@pytest.mark.parametrize(
+    ("text", "measure", "amount"),
+    [
+        ("Net income (loss) was $9,245 million.", "net income", 9245e6),
+        ("Income was $9,245 million, despite a loss of customers.", "operating income", 9245e6),
+        ("The net loss was $2,701 million.", "net income", -2701e6),
+        ("The net loss was $2,701 million.", "net loss", 2701e6),
+        ("Sales increased to $9,245 million.", "sales", 9245e6),
+    ],
+)
+def test_a_loss_in_a_sentence(text, measure, amount):
+    [figure] = read_figures(answered(text, text, text), measure, APPLE_2024)
+    assert (figure.amount, figure.doubt) == (amount, None)

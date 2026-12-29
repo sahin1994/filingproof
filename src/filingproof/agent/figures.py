@@ -10,12 +10,15 @@ from typing import Literal
 
 from filingproof.checks import (
     CAN_BE_NEGATIVE,
+    FALL,
     SCALES,
+    UP_TO_A_FIGURE,
     Cell,
     cells_of,
     digits_in,
     find_figures,
     is_per_share,
+    sentence_with,
     without_repeats,
 )
 from filingproof.checks import Figure as Written
@@ -24,8 +27,19 @@ from filingproof.models import Answer, Frozen, Report, Table
 Kind = Literal["money", "percent", "per_share", "count"]
 IN_PERCENT = re.compile(r"\b(?:margin|rate|percent|percentage|share of)\b|%", re.I)
 PROFIT = re.compile(r"\b(?:income|earnings|profit|cash flow)\b", re.I)
-LOSS = re.compile(r"\b(?:loss|deficit|negative)\b", re.I)
+LOSS = re.compile(r"\b(?:loss|losses|lost|deficit|negative|outflows?|used)\b", re.I)
+GAIN = re.compile(r"\b(?:income|earnings|profit|gains?|provided|generated)\b", re.I)
+RISE = re.compile(
+    r"\b(?:increas\w*|r[io]se|grew|grown?|growth|up|higher|improv\w*|chang\w*)\b", re.I
+)
+NOT_YET = re.compile(  # "may" but not "May"
+    r"\b(?:expect\w*|anticipat\w*|estimat\w*|forecast\w*|target\w*|plan(?:s|ned)?|could|may|might"
+    r"|would|will|up to|at least|no more than|not exceed|as much as)\b"
+)
 SHARES = re.compile(r"\bshares\b", re.I)
+A_CHANGE = "The sentence gives a change, not the amount."
+A_LIMIT = "The sentence gives a limit or a forecast, not an amount that was reported."
+OTHER_UNIT = "The table's unit may not apply to a count."
 MORE_THAN_ONE = "The sentence holds more than one amount."
 NO_UNIT = "The table does not say which unit it uses."
 
@@ -88,7 +102,7 @@ def _from_row(answer: Answer, measure: str, report: Report, written: list[Writte
         (figure, cell)
         for figure in written
         for cell in cells_of(figure, answer.quote, table)
-        if table.years[cell.column] == year
+        if len(cell.row.values) == len(table.years) and table.years[cell.column] == year
     ]
     if not found:
         return []
@@ -132,21 +146,35 @@ def _value(
     """The amount in a cell, how precisely it is known, what kind it is, and any doubt."""
     digits = digits_in(cell.text)
     precision = 10.0 ** -len(digits.partition(".")[2])
-    below_zero = re.search(r"[(−–-]\s*\$?\s*[\d.]", cell.text)
-    sign = -1 if below_zero and CAN_BE_NEGATIVE.search(f"{cell.row.label} {measure}") else 1
-    number = sign * float(digits)
+    number = _signed(float(digits), cell, measure)
     if "%" in cell.text:
         return number, precision, "percent", None
     if is_per_share(cell, table):
         return number, precision, "per_share", None
-    if SHARES.search(cell.row.label):
-        return number, precision, "count", "Numbers of shares can use a different unit."
     money = figure.money or any("$" in value for value in cell.row.values)
-    kind = "money" if money else "count"
+    if SHARES.search(cell.row.label) or not money:
+        return number, precision, "count", OTHER_UNIT
     if table.unit is None:
-        return number, precision, kind, NO_UNIT
+        return number, precision, "money", NO_UNIT
     scale = SCALES[table.unit.removesuffix("s")]
-    return number * scale, precision * scale, kind, None
+    return number * scale, precision * scale, "money", None
+
+
+def is_a_loss(name: str) -> bool:
+    """Its amounts say how much was lost or used: "net loss", but not "net income (loss)"."""
+    return bool(LOSS.search(name)) and not GAIN.search(name)
+
+
+def _signed(size: float, cell: Cell, measure: str) -> float:
+    """Below zero means a loss, unless the measure is itself a loss. Then it is the size."""
+    label = cell.row.label
+    bracket = re.compile(r"[(−–-]\s*\$?\s*[\d.]")
+    can_be_negative = CAN_BE_NEGATIVE.search(label) or LOSS.search(label)
+    below_zero = bracket.search(cell.text) and (can_be_negative or PROFIT.search(measure))
+    if is_a_loss(label) and not any(bracket.search(value) for value in cell.row.values):
+        below_zero = is_a_loss(measure) or PROFIT.search(measure)  # "Net loss  2,701"
+    amount = -size if below_zero else size
+    return -amount if is_a_loss(measure) and can_be_negative else amount
 
 
 def _from_sentence(answer: Answer, measure: str, report: Report, written: list[Written]) -> Figure:
@@ -154,12 +182,16 @@ def _from_sentence(answer: Answer, measure: str, report: Report, written: list[W
     [year] = answer.scope.years
     fitting = [f for f in written if f.percent == bool(IN_PERCENT.search(measure))] or written
     figure = fitting[0]
-    doubt = _failed(answer, "quote", "numbers", "unit", "year")
+    doubt = _failed(answer, "quote", "numbers", "unit", "year") or _not_an_amount(answer, figure)
     if len({f.digits for f in fitting}) > 1:
         doubt = doubt or MORE_THAN_ONE
     scale = SCALES.get(figure.scale, 1)
-    lost = LOSS.search(answer.sentence) and PROFIT.search(measure)
-    amount = float(figure.digits) * scale * (-1 if figure.negative or lost else 1)
+    amount = float(figure.digits) * scale
+    before, _ = _around(figure, answer.sentence)
+    if is_a_loss(measure):
+        amount *= -1 if GAIN.search(before) and not figure.negative else 1
+    elif figure.negative or (is_a_loss(before) and PROFIT.search(measure)):
+        amount *= -1
     step = scale * 10.0 ** -len(figure.digits.partition(".")[2])
     if figure.percent:
         kind = "percent"
@@ -181,6 +213,29 @@ def _from_sentence(answer: Answer, measure: str, report: Report, written: list[W
         called=None,
         doubt=doubt,
     )
+
+
+def _not_an_amount(answer: Answer, figure: Written) -> str | None:
+    """ "Rose by $5 million" and "up to $5 million" don't say what the measure was."""
+    text = sentence_with(figure, answer.quote, answer.source.text)
+    in_filing = [f for f in find_figures(text) if f.digits == figure.digits]
+    for one, sentence in [(figure, answer.sentence), *((f, text) for f in in_filing[:1])]:
+        before, after = _around(one, sentence)
+        if NOT_YET.search(before):
+            return A_LIMIT
+        moved = FALL.search(before) or RISE.search(before)
+        if moved and not UP_TO_A_FIGURE.search(before):
+            return A_CHANGE
+        next_word = re.match(r"\s*(?:\w+\s+)?\w+", after)
+        if next_word and (FALL.search(next_word[0]) or RISE.search(next_word[0])):
+            return A_CHANGE
+    return None
+
+
+def _around(figure: Written, sentence: str) -> tuple[str, str]:
+    """The words since the figure before it, and the words after it."""
+    earlier = [f.end for f in find_figures(sentence) if f.end <= figure.start]
+    return sentence[max(earlier, default=0) : figure.start], sentence[figure.end :]
 
 
 def _failed(answer: Answer, *names: str) -> str | None:

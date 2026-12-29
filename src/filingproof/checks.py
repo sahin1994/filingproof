@@ -225,7 +225,7 @@ def _check_unit(figure: Figure, draft: Draft, passage: Passage) -> Finding:
         return _best(_cell_unit(figure, c, passage.table) for c in cells)
     if NOT_READABLE in passage.section:
         return "unknown", "The tables in this report can't be read, so the unit is not confirmed."
-    return _text_unit(figure, _around(figure, draft.quote, passage.text))
+    return _text_unit(figure, sentence_with(figure, draft.quote, passage.text))
 
 
 def _cell_unit(figure: Figure, cell: Cell, table: Table) -> Finding:
@@ -309,7 +309,7 @@ def _check_year(
     if cells:
         return _best(_cell_year(c, wanted, passage.table) for c in cells)
 
-    text = _around(figure, draft.quote, passage.text)
+    text = sentence_with(figure, draft.quote, passage.text)
     in_text = find_figures(text)
     years = years_of(in_text, text)
     found = [y for f, y in zip(in_text, years, strict=True) if f.digits == figure.digits and y]
@@ -409,7 +409,7 @@ def _is_quoted(row: TableRow, quote: str) -> bool:
     return _contains(quote, whole) or _contains(whole, quote)
 
 
-def _around(figure: Figure, quote: str, text: str) -> str:
+def sentence_with(figure: Figure, quote: str, text: str) -> str:
     """The sentence that holds the figure, from the quote if it is there."""
     for source in (quote, text):
         for sentence in _sentences(source):
