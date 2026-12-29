@@ -1,5 +1,5 @@
 /* Replies in the shape the server sends, cut down from real ones. */
-import type { Answer, Check, Line } from '../logic/api'
+import type { AgentReport, Answer, Check, Line, Reading, Task } from '../logic/api'
 import { TESTED } from '../logic/settings'
 
 export const TABLE_TEXT = [
@@ -81,4 +81,113 @@ export const LINES: Line[] = [
   { type: 'start', step: 'check' },
   { type: 'done', step: 'check', checks: PASSED },
   { type: 'answer', answer: answer() },
+]
+
+const IBM_TEXT = [
+  '(in millions):',
+  'For the year ended December 31:  2025  2024',
+  'Total revenue  $  67,535  $  62,753',
+].join('\n')
+const APPLE_TEXT = ['(in millions):', '2025  2024', 'Total net sales  $  416,161  $  391,035'].join(
+  '\n',
+)
+
+function reading(id: string, company: string, text: string): Reading {
+  return {
+    id,
+    company,
+    fiscal_year: 2025,
+    period_end: company === 'IBM' ? '2025-12-31' : '2025-09-27',
+    url: `https://www.sec.gov/${company}.htm`,
+    question: `What was ${company}'s total revenue in fiscal 2025?`,
+    section: 'Financial Statements and Notes',
+    text,
+    highlight: [text.indexOf('Total'), text.length],
+    checks: PASSED,
+    seconds: 4.2,
+  }
+}
+
+const COMPARED =
+  "Apple's total revenue was $416,161 million in fiscal 2025, $348,626 million more than IBM's, " +
+  'which was $67,535 million.'
+
+export const TASKS: Task[] = [
+  task('T1', 'get_figure', 'Apple: total revenue, fiscal 2025', '$416,161 million', ['F1']),
+  task('T2', 'get_figure', 'IBM: total revenue, fiscal 2025', '$67,535 million', ['F2']),
+  task('T3', 'calculate', 'Work out the difference', '$348,626 million', ['C1']),
+]
+
+function task(id: string, tool: string, title: string, found: string, ids: string[]): Task {
+  return { id, tool, title, found, problem: null, ids, seconds: 4 }
+}
+
+export function report(changes: Partial<AgentReport> = {}): AgentReport {
+  const figure = {
+    measure: 'total revenue',
+    year: 2025,
+    kind: 'money' as const,
+    called: null,
+    doubt: null,
+  }
+  return {
+    question: 'compare apple and ibm sales in 2025',
+    status: 'answered',
+    lines: [{ text: COMPARED, cites: ['F1', 'F2'], result: 'C1', about: null, doubt: null }],
+    figures: [
+      {
+        ...figure,
+        id: 'F1',
+        ticker: 'AAPL',
+        company: 'Apple',
+        amount: 416_161e6,
+        shown: '$416,161 million',
+        cell: '$416,161',
+        called: 'Total net sales',
+        reading: 'R1',
+      },
+      {
+        ...figure,
+        id: 'F2',
+        ticker: 'IBM',
+        company: 'IBM',
+        amount: 67_535e6,
+        shown: '$67,535 million',
+        cell: '$67,535',
+        reading: 'R2',
+      },
+    ],
+    results: [
+      {
+        id: 'C1',
+        operation: 'difference',
+        shown: '$348,626 million',
+        sentence: COMPARED,
+        formula: '$416,161 million − $67,535 million = $348,626 million',
+      },
+    ],
+    statements: [],
+    readings: [reading('R1', 'Apple', APPLE_TEXT), reading('R2', 'IBM', IBM_TEXT)],
+    notes: ["These years don't end together."],
+    tasks: TASKS,
+    seconds: 17.2,
+    settings: TESTED,
+    ...changes,
+  }
+}
+
+const IBM_SCOPE = { ticker: 'IBM', company: 'IBM', fiscal_year: 2025, years: [2025], passages: 5 }
+
+/** The agent compares two companies, up to its second reading. */
+export const AGENT_LINES: Line[] = [
+  { type: 'path', path: 'agent', why: 'It compares companies.' },
+  { type: 'start', step: 'plan' },
+  { type: 'tasks', tasks: TASKS.slice(0, 2).map((t) => ({ ...t, found: null, seconds: 0 })) },
+  { type: 'task_start', task: { ...TASKS[0]!, found: null } },
+  { type: 'task_done', task: TASKS[0]! },
+  { type: 'task_start', task: { ...TASKS[1]!, found: null } },
+  { type: 'start', step: 'scope', task: 'T2' },
+  { type: 'done', step: 'scope', task: 'T2', scope: IBM_SCOPE },
+  { type: 'start', step: 'search', task: 'T2' },
+  { type: 'done', step: 'search', task: 'T2', positions: [1, 3] },
 ]

@@ -3,182 +3,271 @@
   "id": 1,
   "kind": "compare",
   "question": "compare apple and ibm sales in 2025",
-  "measure": "total revenue",
-  "companies": [
-   "AAPL",
-   "IBM"
+  "values": [
+   {
+    "ticker": "AAPL",
+    "year": 2025,
+    "amounts": [
+     416161000000.0
+    ]
+   },
+   {
+    "ticker": "IBM",
+    "year": 2025,
+    "amounts": [
+     67535000000.0
+    ]
+   }
   ],
-  "years": [
-   2025
-  ],
-  "amount": 348626000000.0,
   "winner": "AAPL"
  },
  {
   "id": 2,
   "kind": "compare",
   "question": "Did Walmart earn more profit than Apple in fiscal 2024?",
-  "measure": "net income",
-  "companies": [
-   "WMT",
-   "AAPL"
+  "values": [
+   {
+    "ticker": "WMT",
+    "year": 2024,
+    "amounts": [
+     15511000000.0,
+     16270000000.0
+    ]
+   },
+   {
+    "ticker": "AAPL",
+    "year": 2024,
+    "amounts": [
+     93736000000.0
+    ]
+   }
   ],
-  "years": [
-   2024
-  ],
-  "amount": 78225000000.0,
   "winner": "AAPL"
  },
  {
   "id": 3,
   "kind": "compare",
   "question": "fedex vs ibm operating cash flow 2023",
-  "measure": "net cash provided by operating activities",
-  "companies": [
-   "FDX",
-   "IBM"
+  "values": [
+   {
+    "ticker": "FDX",
+    "year": 2023,
+    "amounts": [
+     8848000000.0
+    ]
+   },
+   {
+    "ticker": "IBM",
+    "year": 2023,
+    "amounts": [
+     13931000000.0
+    ]
+   }
   ],
-  "years": [
-   2023
-  ],
-  "amount": 5083000000.0,
   "winner": "IBM"
  },
  {
   "id": 4,
   "kind": "change",
   "question": "How much did IBM's sales grow from 2023 to 2025?",
-  "measure": "total revenue",
-  "companies": [
-   "IBM"
+  "values": [
+   {
+    "ticker": "IBM",
+    "year": 2023,
+    "amounts": [
+     61860000000.0
+    ]
+   },
+   {
+    "ticker": "IBM",
+    "year": 2025,
+    "amounts": [
+     67535000000.0
+    ]
+   }
   ],
-  "years": [
-   2023,
-   2025
-  ],
-  "amount": 9.173941157452315,
   "winner": null
  },
  {
   "id": 5,
   "kind": "change",
   "question": "how did walmart eps change between fiscal 2023 and 2024",
-  "measure": "diluted earnings per share",
-  "companies": [
-   "WMT"
+  "values": [
+   {
+    "ticker": "WMT",
+    "year": 2023,
+    "amounts": [
+     1.42
+    ]
+   },
+   {
+    "ticker": "WMT",
+    "year": 2024,
+    "amounts": [
+     1.91
+    ]
+   }
   ],
-  "years": [
-   2023,
-   2024
-  ],
-  "amount": 34.50704225352113,
   "winner": null
  },
  {
   "id": 6,
   "kind": "margin",
   "question": "What share of its sales did Walmart keep as operating profit in fiscal 2025?",
-  "measure": "operating income",
-  "companies": [
-   "WMT"
+  "values": [
+   {
+    "ticker": "WMT",
+    "year": 2025,
+    "amounts": [
+     29348000000.0
+    ]
+   },
+   {
+    "ticker": "WMT",
+    "year": 2025,
+    "amounts": [
+     680985000000.0
+    ]
+   }
   ],
-  "years": [
-   2025
-  ],
-  "amount": 4.309639713062696,
   "winner": null
  },
  {
   "id": 7,
   "kind": "margin",
   "question": "ibm net margin 2024",
-  "measure": "net income",
-  "companies": [
-   "IBM"
+  "values": [
+   {
+    "ticker": "IBM",
+    "year": 2024,
+    "amounts": [
+     6023000000.0
+    ]
+   },
+   {
+    "ticker": "IBM",
+    "year": 2024,
+    "amounts": [
+     62753000000.0
+    ]
+   }
   ],
-  "years": [
-   2024
-  ],
-  "amount": 9.597947508485651,
   "winner": null
  },
  {
   "id": 8,
   "kind": "company",
   "question": "Rank Apple, Walmart, IBM, FedEx and ConocoPhillips by net income in fiscal 2024. Who is first?",
-  "measure": "net income",
-  "companies": [
-   "AAPL",
-   "WMT",
-   "IBM",
-   "COP",
-   "FDX"
+  "values": [
+   {
+    "ticker": "AAPL",
+    "year": 2024,
+    "amounts": [
+     93736000000.0
+    ]
+   },
+   {
+    "ticker": "WMT",
+    "year": 2024,
+    "amounts": [
+     15511000000.0,
+     16270000000.0
+    ]
+   },
+   {
+    "ticker": "IBM",
+    "year": 2024,
+    "amounts": [
+     6023000000.0
+    ]
+   },
+   {
+    "ticker": "COP",
+    "year": 2024,
+    "amounts": [
+     9245000000.0
+    ]
+   },
+   {
+    "ticker": "FDX",
+    "year": 2024,
+    "amounts": [
+     4331000000.0
+    ]
+   }
   ],
-  "years": [
-   2024
-  ],
-  "amount": 93736000000.0,
   "winner": "AAPL"
  },
  {
   "id": 9,
   "kind": "year",
   "question": "What was FedEx's best year for revenue between fiscal 2022 and fiscal 2024?",
-  "measure": "total revenue",
-  "companies": [
-   "FDX"
+  "values": [
+   {
+    "ticker": "FDX",
+    "year": 2022,
+    "amounts": [
+     93512000000.0
+    ]
+   },
+   {
+    "ticker": "FDX",
+    "year": 2023,
+    "amounts": [
+     90155000000.0
+    ]
+   },
+   {
+    "ticker": "FDX",
+    "year": 2024,
+    "amounts": [
+     87693000000.0
+    ]
+   }
   ],
-  "years": [
-   2022,
-   2023,
-   2024
-  ],
-  "amount": 93512000000.0,
   "winner": "2022"
  },
  {
   "id": 10,
   "kind": "year",
-  "question": "In which year was Apple's operating income weakest, fiscal 2023, 2024 or 2025?",
-  "measure": "operating income",
-  "companies": [
-   "AAPL"
+  "question": "Which year was Apple's operating income the lowest in, fiscal 2023, 2024 or 2025?",
+  "values": [
+   {
+    "ticker": "AAPL",
+    "year": 2023,
+    "amounts": [
+     114301000000.0
+    ]
+   },
+   {
+    "ticker": "AAPL",
+    "year": 2024,
+    "amounts": [
+     123216000000.0
+    ]
+   },
+   {
+    "ticker": "AAPL",
+    "year": 2025,
+    "amounts": [
+     133050000000.0
+    ]
+   }
   ],
-  "years": [
-   2023,
-   2024,
-   2025
-  ],
-  "amount": 114301000000.0,
   "winner": "2023"
  },
  {
   "id": 11,
   "kind": "none",
   "question": "Compare Apple's revenue with Nvidia's in fiscal 2025",
-  "measure": "total revenue",
-  "companies": [
-   "AAPL",
-   "NVDA"
-  ],
-  "years": [
-   2025
-  ],
-  "amount": null,
+  "values": [],
   "winner": null
  },
  {
   "id": 12,
   "kind": "none",
   "question": "How much has IBM's revenue changed since fiscal 2008?",
-  "measure": "total revenue",
-  "companies": [
-   "IBM"
-  ],
-  "years": [
-   2008
-  ],
-  "amount": null,
+  "values": [],
   "winner": null
  }
 ]

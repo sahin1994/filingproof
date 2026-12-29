@@ -4,14 +4,14 @@
     uv run python -m evals.steps --set steps     ask them and save the scores
 
 The numbers are only used here, to test the app. The app itself never sees them. An answer is graded
-by its fields (operation, companies, years, winner and amount), so its wording can't help or hurt.
+by the figures it used, the calculation it chose and who came first, so wording can't help or hurt.
 """
 
 import argparse
 import json
 import random
 import statistics
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import date
 from pathlib import Path
 from typing import Literal
@@ -21,6 +21,7 @@ from pydantic import BaseModel
 from evals.figures import FIRST_FIVE, LEFT_OUT, annual_value
 from evals.grade import QUESTIONS
 from evals.run import ON_THIS_COMPUTER, RESULTS
+from filingproof.agent.calculate import Result
 from filingproof.agent.path import choose_path
 from filingproof.agent.run import AgentAnswer, run
 from filingproof.answer.pipeline import Engine, load_engine
@@ -39,20 +40,27 @@ MEASURES = {
     "net cash provided by operating activities": ["NetCashProvidedByUsedInOperatingActivities"],
     "diluted earnings per share": ["EarningsPerShareDiluted"],
 }
+# A report gives net income with and without the part that belongs to other owners. Both are right.
+OTHER_TAGS = {"net income": ["ProfitLoss"]}
 OVER_TIME = [
     m for m in MEASURES if m != "total assets"
 ]  # a balance sheet shows two years, not three
 Kind = Literal["compare", "change", "margin", "company", "year", "none"]
 
 
+class Value(BaseModel):
+    """A figure the answer has to use, and what it may be."""
+
+    ticker: str
+    year: int
+    amounts: list[float]
+
+
 class StepsQuestion(BaseModel):
     id: int
     kind: Kind
     question: str
-    measure: str
-    companies: list[str]
-    years: list[int]
-    amount: float | None = None  # the gap, the change in percent, the margin, or the winner's own
+    values: list[Value] = []  # none when there is no answer. For a margin, the part comes first
     winner: str | None = None  # a ticker, or a year
 
 
@@ -63,173 +71,146 @@ class Numbers:
         self.reports = {(r.ticker, r.fiscal_year): r for r in reports}
         self.facts = facts
 
-    def get(self, ticker: str, measure: str, year: int, told_in: int | None = None) -> float | None:
+    def get(self, ticker: str, measure: str, year: int, told_in: int | None = None) -> Value | None:
         """`told_in` is the fiscal year of a later report that shows this year again."""
-        tags = [t for t in MEASURES[measure] if (ticker, t) not in LEFT_OUT]
         report = self.reports.get((ticker, year))
         source = self.reports.get((ticker, told_in or year))
         if not report or not source:
             return None
-        return annual_value(self.facts[ticker], tags, report, source)
+        amounts = []
+        for tags in (MEASURES[measure], OTHER_TAGS.get(measure, [])):
+            tags = [t for t in tags if (ticker, t) not in LEFT_OUT]
+            amount = annual_value(self.facts[ticker], tags, report, source)
+            if amount is not None and amount not in amounts:
+                amounts.append(amount)
+        return Value(ticker=ticker, year=year, amounts=amounts) if amounts else None
 
 
-def make(numbers: Numbers, years: Sequence[int], count: int = 8) -> list[StepsQuestion]:
-    """`count` questions of each of the five kinds, then the ones with no answer."""
-    pick = random.Random(SEED)
-    made: list[StepsQuestion] = []
+class Maker:
+    """Draws questions at random, and keeps the ones the SEC's numbers can answer."""
 
-    def fill(kind: Kind, build) -> None:
-        wanted, seen = len(made) + count, set()
-        for _ in range(2000):
-            if len(made) == wanted:
-                return
-            built = build()
-            if built and built["question"] not in seen:
-                seen.add(built["question"])
-                made.append(StepsQuestion(id=len(made) + 1, kind=kind, **built))
-        raise SystemExit(f"Not enough {kind} questions.")
+    def __init__(self, numbers: Numbers, years: Sequence[int]) -> None:
+        self.numbers, self.years = numbers, years
+        self.pick = random.Random(SEED)
 
-    def name(ticker: str) -> str:
-        return COMPANIES[ticker]
-
-    def compare() -> dict | None:
-        a, b = pick.sample(FIRST_FIVE, 2)
-        measure, year = pick.choice(list(MEASURES)), pick.choice(years)
-        x, y = numbers.get(a, measure, year), numbers.get(b, measure, year)
-        if x is None or y is None or x == y:
-            return None
-        wording = pick.choice(
+    def compare(self) -> dict | None:
+        a, b = self.pick.sample(FIRST_FIVE, 2)
+        measure, year = self.pick.choice(list(MEASURES)), self.pick.choice(self.years)
+        wording = self.pick.choice(
             [
                 "Compare the {m} of {a} and {b} in fiscal {y}.",
                 "How much more or less was {a}'s {m} than {b}'s in fiscal {y}?",
                 "Which had the higher {m} in fiscal {y}, {a} or {b}?",
             ]
         )
-        return {
-            "question": wording.format(m=measure, a=name(a), b=name(b), y=year),
-            "measure": measure,
-            "companies": [a, b],
-            "years": [year],
-            "amount": abs(x - y),
-            "winner": a if x > y else b,
-        }
+        question = wording.format(m=measure, a=COMPANIES[a], b=COMPANIES[b], y=year)
+        return self._ranked(question, [self.numbers.get(t, measure, year) for t in (a, b)], max)
 
-    def change() -> dict | None:
-        ticker, measure = pick.choice(FIRST_FIVE), pick.choice(OVER_TIME)
-        new = pick.choice(years[1:])
-        old = pick.choice([y for y in years if new - 2 <= y < new])
-        x, y = numbers.get(ticker, measure, new), numbers.get(ticker, measure, old, told_in=new)
-        if x is None or y is None or min(x, y) <= 0:
-            return None
-        wording = pick.choice(
+    def change(self) -> dict | None:
+        ticker, measure = self.pick.choice(FIRST_FIVE), self.pick.choice(OVER_TIME)
+        new = self.pick.choice(self.years[1:])
+        old = self.pick.choice([y for y in self.years if new - 2 <= y < new])
+        wording = self.pick.choice(
             [
                 "By what percentage did {a}'s {m} change from fiscal {o} to fiscal {n}?",
                 "How fast did {a}'s {m} grow or shrink between fiscal {o} and fiscal {n}?",
             ]
         )
-        return {
-            "question": wording.format(a=name(ticker), m=measure, o=old, n=new),
-            "measure": measure,
-            "companies": [ticker],
-            "years": [old, new],
-            "amount": (x / y - 1) * 100,
-        }
+        question = wording.format(a=COMPANIES[ticker], m=measure, o=old, n=new)
+        values = [self.numbers.get(ticker, measure, y, told_in=new) for y in (old, new)]
+        return self._positive(question, values)
 
-    def margin() -> dict | None:
-        ticker, year = pick.choice(FIRST_FIVE), pick.choice(years)
-        measure = pick.choice(["operating income", "net income"])
-        x, y = numbers.get(ticker, measure, year), numbers.get(ticker, "total revenue", year)
-        if x is None or not y or x <= 0:
-            return None
-        wording = pick.choice(
+    def margin(self) -> dict | None:
+        ticker, year = self.pick.choice(FIRST_FIVE), self.pick.choice(self.years)
+        measure = self.pick.choice(["operating income", "net income"])
+        wording = self.pick.choice(
             [
                 "What percentage of {a}'s total revenue was {m} in fiscal {y}?",
                 "What was {a}'s {short} margin in fiscal {y}?",
             ]
         )
         short = {"operating income": "operating", "net income": "net profit"}[measure]
-        return {
-            "question": wording.format(a=name(ticker), m=measure, y=year, short=short),
-            "measure": measure,
-            "companies": [ticker],
-            "years": [year],
-            "amount": x / y * 100,
-        }
+        question = wording.format(a=COMPANIES[ticker], m=measure, y=year, short=short)
+        values = [self.numbers.get(ticker, m, year) for m in (measure, "total revenue")]
+        return self._positive(question, values)
 
-    def company() -> dict | None:
-        some = pick.sample(FIRST_FIVE, pick.choice([3, 4, 5]))
-        measure, year = pick.choice(list(MEASURES)), pick.choice(years)
-        values = {t: numbers.get(t, measure, year) for t in some}
-        if None in values.values():
-            return None
-        word = pick.choice(["highest", "lowest"])
-        winner = (max if word == "highest" else min)(values, key=values.get)
-        names = f"{', '.join(name(t) for t in some[:-1])} and {name(some[-1])}"
-        return {
-            "question": f"Which of {names} had the {word} {measure} in fiscal {year}?",
-            "measure": measure,
-            "companies": some,
-            "years": [year],
-            "amount": values[winner],
-            "winner": winner,
-        }
+    def company(self) -> dict | None:
+        some = self.pick.sample(FIRST_FIVE, self.pick.choice([3, 4, 5]))
+        measure, year = self.pick.choice(list(MEASURES)), self.pick.choice(self.years)
+        word = self.pick.choice(["highest", "lowest"])
+        names = f"{', '.join(COMPANIES[t] for t in some[:-1])} and {COMPANIES[some[-1]]}"
+        question = f"Which of {names} had the {word} {measure} in fiscal {year}?"
+        values = [self.numbers.get(t, measure, year) for t in some]
+        return self._ranked(question, values, max if word == "highest" else min)
 
-    def year() -> dict | None:
-        ticker, measure = pick.choice(FIRST_FIVE), pick.choice(OVER_TIME)
-        last = pick.choice(years[2:])
-        span = [last - 2, last - 1, last]
-        values = {y: numbers.get(ticker, measure, y, told_in=last) for y in span}
-        if None in values.values():
-            return None
-        word = pick.choice(["highest", "lowest"])
-        winner = (max if word == "highest" else min)(values, key=values.get)
-        return {
-            "question": f"In which year was {name(ticker)}'s {measure} {word}, "
-            f"from fiscal {span[0]} to fiscal {last}?",
-            "measure": measure,
-            "companies": [ticker],
-            "years": span,
-            "amount": values[winner],
-            "winner": str(winner),
-        }
-
-    for kind, build in [
-        ("compare", compare),
-        ("change", change),
-        ("margin", margin),
-        ("company", company),
-        ("year", year),
-    ]:
-        fill(kind, build)
-    ready = {t for t, _ in numbers.reports}
-    others = pick.sample(sorted(set(COMPANIES) - ready), 4)
-    for ticker, other in zip(pick.sample(FIRST_FIVE, 4), others, strict=True):
-        measure, when = pick.choice(list(MEASURES)), pick.choice(years)
-        question = f"Compare the {measure} of {name(ticker)} and {name(other)} in fiscal {when}."
-        made.append(
-            StepsQuestion(
-                id=len(made) + 1,
-                kind="none",
-                question=question,
-                measure=measure,
-                companies=[ticker, other],
-                years=[when],
-            )
+    def year(self) -> dict | None:
+        ticker, measure = self.pick.choice(FIRST_FIVE), self.pick.choice(OVER_TIME)
+        last = self.pick.choice(self.years[2:])
+        word = self.pick.choice(["highest", "lowest"])
+        question = (
+            f"In which year was {COMPANIES[ticker]}'s {measure} {word}, "
+            f"from fiscal {last - 2} to fiscal {last}?"
         )
-    for ticker in pick.sample(FIRST_FIVE, 4):
-        measure = pick.choice(OVER_TIME)
-        old, new = 2012, pick.choice(years)
-        made.append(
-            StepsQuestion(
-                id=len(made) + 1,
-                kind="none",
-                question=f"How did {name(ticker)}'s {measure} change from fiscal {old} to {new}?",
-                measure=measure,
-                companies=[ticker],
-                years=[old, new],
-            )
-        )
-    return made
+        span = range(last - 2, last + 1)
+        values = [self.numbers.get(ticker, measure, y, told_in=last) for y in span]
+        return self._ranked(question, values, max if word == "highest" else min)
+
+    def no_report(self) -> dict:
+        ready = {ticker for ticker, _ in self.numbers.reports}
+        other = self.pick.choice(sorted(set(COMPANIES) - ready))
+        measure, year = self.pick.choice(list(MEASURES)), self.pick.choice(self.years)
+        names = f"{COMPANIES[self.pick.choice(FIRST_FIVE)]} and {COMPANIES[other]}"
+        return {"question": f"Compare the {measure} of {names} in fiscal {year}."}
+
+    def too_old(self) -> dict:
+        ticker, measure = self.pick.choice(FIRST_FIVE), self.pick.choice(OVER_TIME)
+        new = self.pick.choice(self.years)
+        whose = f"{COMPANIES[ticker]}'s {measure}"
+        return {"question": f"How did {whose} change from fiscal 2012 to {new}?"}
+
+    def _ranked(self, question: str, values: Sequence[Value | None], best) -> dict | None:
+        """Left out if the winner depends on which net income is meant."""
+        if None in values:
+            return None
+        firsts = [best(values, key=lambda v, at=at: v.amounts[at]) for at in (0, -1)]
+        if firsts[0] is not firsts[1]:
+            return None
+        one_company = len({v.ticker for v in values}) == 1
+        winner = str(firsts[0].year) if one_company else firsts[0].ticker
+        return {"question": question, "values": values, "winner": winner}
+
+    def _positive(self, question: str, values: Sequence[Value | None]) -> dict | None:
+        """A percentage of zero or a loss says nothing."""
+        if None in values or min(min(v.amounts) for v in values) <= 0:
+            return None
+        return {"question": question, "values": values}
+
+
+def make(numbers: Numbers, years: Sequence[int], count: int = 8) -> list[StepsQuestion]:
+    """`count` questions of each of the five kinds, and as many with no answer."""
+    maker = Maker(numbers, years)
+    plan: list[tuple[Kind, Callable[[], dict | None], int]] = [
+        ("compare", maker.compare, count),
+        ("change", maker.change, count),
+        ("margin", maker.margin, count),
+        ("company", maker.company, count),
+        ("year", maker.year, count),
+        ("none", maker.no_report, count // 2),
+        ("none", maker.too_old, count - count // 2),
+    ]
+    made: dict[str, StepsQuestion] = {}
+    for kind, draw, wanted in plan:
+        enough = len(made) + wanted
+        for _ in range(2000):
+            if len(made) == enough:
+                break
+            drawn = draw()
+            if drawn and drawn["question"] not in made:
+                question = StepsQuestion(id=len(made) + 1, kind=kind, **drawn)
+                made[question.question] = question
+        else:
+            raise SystemExit(f"Not enough questions of the kind {kind}.")
+    return list(made.values())
 
 
 def grade(question: StepsQuestion, answer: AgentAnswer | ScopeProblem) -> str:
@@ -243,42 +224,46 @@ def grade(question: StepsQuestion, answer: AgentAnswer | ScopeProblem) -> str:
     return "right" if _is_right(question, results[0]) else "wrong"
 
 
-def _is_right(question: StepsQuestion, result) -> bool:
-    """The first result shown has to be about the right things and have the right amount."""
-    if {f.ticker for f in result.figures} != set(question.companies):
+FITS: dict[str, set[str]] = {
+    "compare": {"difference", "times", "highest", "lowest"},
+    "change": {"percent_change", "difference"},
+    "margin": {"share"},
+}
+
+
+def _is_right(question: StepsQuestion, result: Result) -> bool:
+    """The first result has to use the right figures, all of them, in the right calculation.
+
+    The calculation itself and its sentence come from code that has tests of its own.
+    """
+    wanted = {"lowest" if " lowest " in question.question else "highest"}
+    if result.operation not in FITS.get(question.kind, wanted):
         return False
-    if not {f.year for f in result.figures} <= set(question.years):
+    figures = list(result.figures)
+    if question.kind != "margin":  # in a margin the order matters
+        figures.sort(key=lambda f: (f.ticker, f.year))
+    values = list(question.values)
+    if question.kind != "margin":
+        values.sort(key=lambda v: (v.ticker, v.year))
+    if len(figures) != len(values):
         return False
+    return all(
+        (f.ticker, f.year) == (v.ticker, v.year) and any(_close(f.amount, a) for a in v.amounts)
+        for f, v in zip(figures, values, strict=True)
+    ) and _winner(question, result) in (None, question.winner)
+
+
+def _winner(question: StepsQuestion, result: Result) -> str | None:
+    if question.winner is None:
+        return None
     first = result.figures[0]
-    if question.kind == "compare":  # as a difference, as "times" or as a ranking
-        ordered = sorted(result.figures, key=lambda f: -f.amount)
-        gap = ordered[0].amount - ordered[-1].amount
-        return ordered[0].ticker == question.winner and _close(gap, question.amount)
-    if question.kind == "change":
-        new, old = sorted(result.figures, key=lambda f: -f.year)[:2]
-        if {new.year, old.year} != set(question.years) or old.amount <= 0:
-            return False
-        change = (new.amount / old.amount - 1) * 100
-        return result.operation in ("percent_change", "difference") and _near(change, question)
-    if question.kind == "margin":
-        return result.operation == "share" and _near(result.amount, question)
-    winner = str(first.year) if question.kind == "year" else first.ticker
-    wanted = "lowest" if " lowest" in question.question else "highest"
-    complete = len(result.figures) == max(len(question.companies), len(question.years))
-    return (
-        result.operation == wanted
-        and complete
-        and winner == question.winner
-        and _close(first.amount, question.amount)
-    )
+    if question.kind == "compare":
+        first = max(result.figures, key=lambda f: f.amount)
+    return str(first.year) if question.kind == "year" else first.ticker
 
 
 def _close(shown: float, expected: float) -> bool:
-    return abs(shown - expected) <= CLOSE * abs(expected) + 1e-9
-
-
-def _near(shown: float, question: StepsQuestion) -> bool:
-    return abs(shown - question.amount) <= 0.15  # percentages are shown with one decimal
+    return abs(shown - expected) <= CLOSE * abs(expected)
 
 
 def summarize(results: Sequence[dict]) -> dict:
@@ -312,7 +297,7 @@ def ask(question: StepsQuestion, engine: Engine, settings: Settings) -> dict:
     return saved | {
         "status": answer.status,
         "sentence": " ".join(line.text for line in answer.lines) or None,
-        "expected": {"amount": question.amount, "winner": question.winner},
+        "expected": [v.model_dump() for v in question.values],
         "figures": [
             {"of": f"{f.company} {f.measure} {f.year}", "shown": f.shown, "called": f.called}
             for f in answer.figures

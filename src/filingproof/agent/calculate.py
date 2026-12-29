@@ -278,8 +278,8 @@ def _refuse_doubtful(figures: Sequence[Figure]) -> None:
     for f in figures:
         if basis.setdefault((f.ticker, f.measure), f.basis) != f.basis:
             raise Refused(
-                f"{f.company} restated its {f.measure} between these years, so they were not "
-                "counted in the same way and can't be compared."
+                f"These years of {_named(f)} can't be compared. They come from separate reports, "
+                "and the figure was restated in between, or may have been."
             )
 
 

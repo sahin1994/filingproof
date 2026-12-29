@@ -100,6 +100,7 @@ class Lookup:
             return found
         known: dict[int, Figure] = {}
         shared: int | None = None  # the oldest year in the last row, to go back from
+        last: Report | None = None  # the report that row is from
         basis = 0
         wanted = []
         for year in sorted(set(years), reverse=True):
@@ -114,6 +115,14 @@ class Lookup:
             if goal in known:
                 wanted.pop(0)
                 continue
+            if last and last.fiscal_year - YEARS_BACK <= goal:
+                # The row lacked this year, but the same report may give it somewhere else.
+                row = self._row(last, measure, goal, [])
+                if row and not row[0].doubt:
+                    for figure in row:
+                        known.setdefault(figure.year, figure.model_copy(update={"basis": basis}))
+                    shared = min(known)
+                    continue
             linked = shared is not None and shared in own and shared > goal
             year = shared if linked else goal
             report = _report_for(year, own)
@@ -135,12 +144,14 @@ class Lookup:
                             older=row[0],
                         )
                     )
-            elif known:
+            elif known and not linked:
+                basis += 1  # it may have been restated in between, and nothing would show it
                 found.not_linked.append((min(known), goal))
             for figure in row:
                 known.setdefault(figure.year, figure.model_copy(update={"basis": basis}))
             oldest = min(f.year for f in row)
             shared = oldest if oldest < year else None
+            last = report
         asked = set(years)
         found.figures = [known[y] for y in sorted(known, reverse=True) if y in asked]
         return found

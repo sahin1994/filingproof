@@ -16,13 +16,18 @@ def answer(operation, *figures):
     return result
 
 
-def question(kind, **more):
-    wanted = {"question": "?", "measure": "total revenue", "companies": ["AAPL"], "years": [2025]}
-    return StepsQuestion(id=1, kind=kind, **wanted | more)
+def value(ticker, year, *amounts):
+    return {"ticker": ticker, "year": year, "amounts": [amount * 1e6 for amount in amounts]}
 
 
-COMPARE = question("compare", companies=["AAPL", "IBM"], amount=348_626e6, winner="AAPL")
-CHANGE = question("change", years=[2024, 2025], amount=6.4255)
+def question(kind, *values, words="?", winner=None):
+    return StepsQuestion(id=1, kind=kind, question=words, values=list(values), winner=winner)
+
+
+COMPARE = question(
+    "compare", value("IBM", 2025, 67_535), value("AAPL", 2025, 416_161), winner="AAPL"
+)
+CHANGE = question("change", value("AAPL", 2024, 391_035), value("AAPL", 2025, 416_161))
 
 
 @pytest.mark.parametrize("operation", ["difference", "times", "highest", "lowest"])
@@ -30,31 +35,45 @@ def test_a_comparison_can_be_made_in_more_than_one_way(operation):
     assert grade(COMPARE, answer(operation, APPLE, IBM)) == "right"
 
 
-def test_a_wrong_figure_company_or_year_is_wrong():
-    assert grade(COMPARE, answer("difference", APPLE, figure("IBM", 2025, 60_000))) == "wrong"
-    assert grade(COMPARE, answer("difference", APPLE, figure("FDX", 2025, 67_535))) == "wrong"
-    assert grade(COMPARE, answer("difference", APPLE_24, IBM)) == "wrong"
-    assert grade(COMPARE, answer("times", APPLE, figure("IBM", 2025, 60_000))) == "wrong"
+@pytest.mark.parametrize("operation", ["difference", "times", "highest"])
+def test_a_wrong_figure_company_or_year_is_wrong(operation):
+    for other in (figure("IBM", 2025, 60_000), figure("FDX", 2025, 67_535)):
+        assert grade(COMPARE, answer(operation, APPLE, other)) == "wrong"
+    assert grade(COMPARE, answer(operation, APPLE_24, IBM)) == "wrong"
 
 
-def test_a_change_is_graded_in_percent():
+def test_either_net_income_is_right_and_so_is_a_rounded_one():
+    both = question(
+        "compare", value("WMT", 2024, 15_511, 16_270), value("IBM", 2024, 6_023), winner="WMT"
+    )
+    other = figure("IBM", 2024, 6_023)
+    assert grade(both, answer("difference", figure("WMT", 2024, 15_511), other)) == "right"
+    assert grade(both, answer("difference", figure("WMT", 2024, 16_300), other)) == "right"
+    assert grade(both, answer("difference", figure("WMT", 2024, 15_900), other)) == "wrong"
+
+
+def test_a_change_needs_a_change():
     assert grade(CHANGE, answer("percent_change", APPLE, APPLE_24)) == "right"
     assert grade(CHANGE, answer("difference", APPLE, APPLE_24)) == "right"
-    assert grade(CHANGE, answer("times", APPLE, APPLE_24)) == "wrong"
+    assert grade(CHANGE, answer("total", APPLE, APPLE_24)) == "wrong"
+
+
+def test_a_margin_needs_the_part_first():
+    part, whole = figure("AAPL", 2025, 133_050, "operating income"), APPLE
+    margin = question("margin", value("AAPL", 2025, 133_050), value("AAPL", 2025, 416_161))
+    assert grade(margin, answer("share", part, whole)) == "right"
+    assert grade(margin, answer("share", whole, part)) == "wrong"
 
 
 def test_a_ranking_needs_everyone_and_the_right_direction():
-    ranking = question(
-        "company",
-        question="Which had the lowest total revenue?",
-        companies=["AAPL", "IBM"],
-        amount=67_535e6,
-        winner="IBM",
+    values = [value("AAPL", 2025, 416_161), value("IBM", 2025, 67_535)]
+    lowest = question("company", *values, words="Which had the lowest total revenue?", winner="IBM")
+    assert grade(lowest, answer("lowest", APPLE, IBM)) == "right"
+    assert grade(lowest, answer("highest", APPLE, IBM)) == "wrong"
+    three = question(
+        "company", *values, value("FDX", 2025, 1), words="the lowest one", winner="FDX"
     )
-    assert grade(ranking, answer("lowest", APPLE, IBM)) == "right"
-    assert grade(ranking, answer("highest", APPLE, IBM)) == "wrong"
-    alone = ranking.model_copy(update={"companies": ["AAPL", "IBM", "FDX"]})
-    assert grade(alone, answer("lowest", APPLE, IBM)) == "wrong"
+    assert grade(three, answer("lowest", APPLE, IBM)) == "wrong"
 
 
 def test_a_comparison_with_something_that_does_not_exist_is_made_up():

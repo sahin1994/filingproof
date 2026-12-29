@@ -24,6 +24,8 @@ class RowWriter:
             return "NOT FOUND"
         year = re.search(r"fiscal (\d{4})", question)
         years = passages[0].text.splitlines()[1].split("  ")
+        if year and year[1] not in years:
+            return "NOT FOUND"
         column = years.index(year[1]) if year else 0
         amount = row.replace("$  ", "").split("  ")[1 + column]
         return f"ANSWER: It was ${amount} million.\nPASSAGE: 1\nQUOTE: {row}"
@@ -177,3 +179,33 @@ def test_an_unclear_answer_is_asked_for_once_more_as_the_consolidated_figure():
         "What was IBM's total revenue in fiscal 2024?",
         "What was IBM's consolidated total revenue in fiscal 2024?",
     ]
+
+
+def test_a_year_missing_from_the_row_is_asked_of_the_same_report_first():
+    """Walmart split its shares, so $4.27 in one report became $1.42 in the next."""
+    says = {
+        2023: "Total revenue was $427 million in 2023.",
+        2024: "Total revenue was $191 million in 2024 and $142 million in 2023.",
+    }
+    look, writer = lookup(says)
+
+    def write(question, passages, correction=None):
+        text = passages[0].text.splitlines()[1]
+        writer.asked.append(passages[0].report_id)
+        year = re.search(r"fiscal (\d{4})", question)[1]
+        amount = re.search(rf"\$(\d+) million in {year}", text)[1]
+        return f"ANSWER: It was ${amount} million.\nPASSAGE: 1\nQUOTE: {text}"
+
+    writer.write = write
+    found = look.figures("IBM", "total revenue", [2023, 2024])
+    assert amounts(found) == {2024: 191, 2023: 142}
+    assert {f.basis for f in found.figures} == {0}
+    assert set(writer.asked) == {"IBM-2024"}
+
+
+def test_years_from_separate_reports_are_not_counted_alike():
+    look, _ = lookup({2023: "2023\nTotal revenue  $  427", 2024: "2024\nTotal revenue  $  191"})
+    found = look.figures("IBM", "total revenue", [2023, 2024])
+    assert amounts(found) == {2024: 191, 2023: 427}
+    assert [f.basis for f in found.figures] == [0, 1]
+    assert found.not_linked == [(2024, 2023)]

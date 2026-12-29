@@ -3,7 +3,7 @@ from datetime import date
 import pytest
 
 from filingproof.agent.planner import Call, Reply
-from filingproof.agent.run import run
+from filingproof.agent.run import LAST_ROUND, run
 from filingproof.answer.pipeline import Engine
 from filingproof.config import Settings
 from filingproof.ingest.tables import read_table
@@ -292,3 +292,13 @@ def test_different_year_ends_are_said_once_for_the_newest_year():
     )
     assert len(result.notes) == 1
     assert "fiscal 2025 ended in September 2025" in result.notes[0]
+
+
+def test_the_last_round_asks_for_an_answer():
+    _, script = ask([look_up("AAPL", 2025)], question="Apple growth?", rounds=2)
+    assert script.told[-1] == LAST_ROUND
+
+
+def test_the_model_is_told_which_companies_have_no_report():
+    _, script = ask([finish()], question="Compare Apple and Nvidia sales in 2025")
+    assert script.question.endswith("\n(There is no report for Nvidia.)")

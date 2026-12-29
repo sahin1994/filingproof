@@ -50,6 +50,7 @@ CAN_BE_COMPARED = (
     "These can be compared. Call calculate with highest, lowest or difference and the ids {ids}, "
     "then answer with the new id. If the question doesn't compare them, call answer again."
 )
+LAST_ROUND = "This is the last step. Call answer now, with only the ids that answer the question."
 AT_THE_LIMIT = "The agent stopped at its limit, so this may be incomplete."
 
 Hear = Callable[
@@ -122,6 +123,9 @@ def run(
     if ticker and not named:
         year = f" Fiscal {fiscal_year}." if fiscal_year else ""
         asked = f"{asked}\n(About {COMPANIES.get(ticker, ticker)}.{year})"
+    gone = [COMPANIES[t] for t in named if t not in ready]
+    if gone:
+        asked = f"{asked}\n(There is no report for {_list(gone)}.)"
     planner = new_planner(asked, reports, settings)
     return _Agent(question.strip(), named, engine, settings, planner, hear, readings).work(rounds)
 
@@ -145,13 +149,17 @@ class _Agent:
     def work(self, rounds: int) -> AgentAnswer:
         start = time.perf_counter()
         chosen: list[str] | None = None
-        for _ in range(rounds):
+        for number in range(1, rounds + 1):
             if time.perf_counter() - start > SECONDS:
                 break
+            if number == rounds:
+                self.planner.say(LAST_ROUND)
             self.hear("plan", None)
             reply = self.planner.reply()
             finishing = [call for call in reply.calls if call.tool == "answer"]
             working = [call for call in reply.calls if call.tool != "answer"]
+            if working and number == rounds:
+                break
             if working:
                 self._do(working)
                 for call in finishing:  # it can't choose before it has seen the results

@@ -55,7 +55,9 @@ def test_the_report_leads_from_the_answer_to_the_filing():
     reading = next(r for r in report["readings"] if r["id"] == ibm["reading"])
     quoted = reading["text"][slice(*reading["highlight"])]
     assert ibm["cell"] in quoted.replace("$  ", "$")
-    assert report["results"][0]["formula"].endswith("= $348,626 million")
+    [result] = report["results"]
+    assert result["sentence"] == SENTENCE
+    assert result["formula"].endswith("= $348,626 million")
     assert report["settings"]["model"] == "ornith:9b"
 
 

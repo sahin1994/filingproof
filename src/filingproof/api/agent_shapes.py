@@ -32,6 +32,7 @@ class ShownResult(BaseModel):
     id: str
     operation: str
     shown: str
+    sentence: str
     formula: str | None
 
 
