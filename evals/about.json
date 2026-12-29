@@ -61,7 +61,7 @@
     },
     "steps": {
       "title": "48 questions for the agent",
-      "note": "Made by code from the SEC's own numbers and asked once. The agent was tuned on 12 other questions. Each compares companies, follows a figure over years, works out a margin or ranks. 8 have no answer. An answer is right only if every figure, the calculation and the winner are right. There is no plain version to compare with, because one prompt can't read several reports."
+      "note": "Made by code from the SEC's own numbers and asked once. The agent was tuned on 12 other questions. Each compares companies, follows a figure over years, works out a margin or ranks. 8 have no answer. An answer is right only if every figure, the calculation and the winner are right. Of the 5 wrong answers, 3 say on the page that something is missing. The other two are a margin question answered with only the sales, and a right winner beside one wrong figure. There is no plain version to compare with, because one prompt can't read several reports."
     },
     "figures": {
       "title": "Figure questions made from the SEC's own numbers",

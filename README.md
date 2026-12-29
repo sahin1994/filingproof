@@ -68,6 +68,25 @@ Code also refuses sums that would mislead:
 | Rank $16.3 billion against $16,290 million | Says they are too close to rank, because of the rounding |
 | Compare a company that has no report | Shows the half it has, and says what is missing |
 
+**How well it works.** 48 new questions, made by code from the SEC's own numbers and asked once:
+
+| | Result | Target |
+|---|---|---|
+| Right from start to finish: every figure, the calculation and the winner | 35 of 40 (88%) | 75% |
+| Wrong, of the answers shown | 5 of 40 (12.5%), **missed** | under 10% |
+| No answer made up when there is none | 8 of 8 | 90% |
+| Typical time | 17 seconds | under 30 |
+
+Most of the wrong answers come from one figure that couldn't be read or confirmed. Three of the five say on the page that something is missing. Every miss is on the Test results screen of the app. Before this test, an independent review tried to make the agent say something false, and [what it found](docs/agent-design.md#what-the-review-changed) was fixed.
+
+While it works, the plan fills in, one report at a time:
+
+![The plan with each lookup ticked off, beside a map of the passages in the report being read](docs/images/agent-plan.png)
+
+The answer shows where every figure came from:
+
+![The agent ranks five companies by net income. Each figure leads to its row in the filing](docs/images/agent.png)
+
 Everything is open source and runs on one laptop, including the language model.
 
 | Step | Tool |
