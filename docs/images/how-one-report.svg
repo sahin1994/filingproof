@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="880" height="340" role="img" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle">
+  <title>How one report answers a question</title>
+  <defs>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#464d5c"/>
+    </marker>
+  </defs>
+  <rect width="880" height="340" rx="12" fill="#f3f5f8"/>
+  <rect x="20" y="24" width="144" height="80" rx="8" fill="#fff" stroke="#747d8e" stroke-width="1.5"/>
+  <text x="92" y="69" fill="#14171f" font-weight="700">Question</text>
+  <rect x="194" y="24" width="144" height="80" rx="8" fill="#fff" stroke="#747d8e" stroke-width="1.5"/>
+  <text x="266" y="59" fill="#14171f">Find the company</text>
+  <text x="266" y="79" fill="#14171f">and year</text>
+  <path d="M164 64H192" fill="none" stroke="#464d5c" stroke-width="1.5" marker-end="url(#tip)"/>
+  <rect x="368" y="24" width="144" height="80" rx="8" fill="#fff" stroke="#747d8e" stroke-width="1.5"/>
+  <text x="440" y="49" fill="#14171f">Search the report</text>
+  <text x="440" y="69" fill="#14171f">by meaning and</text>
+  <text x="440" y="89" fill="#14171f">keyword</text>
+  <path d="M338 64H366" fill="none" stroke="#464d5c" stroke-width="1.5" marker-end="url(#tip)"/>
+  <rect x="542" y="24" width="144" height="80" rx="8" fill="#fff" stroke="#747d8e" stroke-width="1.5"/>
+  <text x="614" y="59" fill="#14171f">Rank, then keep</text>
+  <text x="614" y="79" fill="#14171f">the best 8</text>
+  <path d="M512 64H540" fill="none" stroke="#464d5c" stroke-width="1.5" marker-end="url(#tip)"/>
+  <rect x="716" y="24" width="144" height="80" rx="8" fill="#fff" stroke="#747d8e" stroke-width="1.5"/>
+  <text x="788" y="49" fill="#14171f" font-weight="700">Model writes</text>
+  <text x="788" y="69" fill="#14171f">one sentence</text>
+  <text x="788" y="89" fill="#14171f">and a quote</text>
+  <path d="M686 64H714" fill="none" stroke="#464d5c" stroke-width="1.5" marker-end="url(#tip)"/>
+  <rect x="716" y="170" width="144" height="64" rx="8" fill="#14171f" stroke="#14171f" stroke-width="1.5"/>
+  <text x="788" y="197" fill="#fff" font-weight="700">Code checks the</text>
+  <text x="788" y="217" fill="#fff" font-weight="700">quote and figures</text>
+  <path d="M826 104V168" fill="none" stroke="#464d5c" stroke-width="1.5" marker-end="url(#tip)"/>
+  <path d="M750 170V106" fill="none" stroke="#464d5c" stroke-width="1.5" marker-end="url(#tip)"/>
+  <text x="740" y="142" fill="#464d5c" font-size="14" text-anchor="end">fails once: try again</text>
+  <rect x="340" y="170" width="220" height="64" rx="8" fill="#ffe14d" stroke="#14171f" stroke-width="1.5"/>
+  <text x="450" y="197" fill="#14171f" font-weight="700">Answer, beside its</text>
+  <text x="450" y="217" fill="#14171f" font-weight="700">line in the filing</text>
+  <path d="M716 202H562" fill="none" stroke="#464d5c" stroke-width="1.5" marker-end="url(#tip)"/>
+  <text x="638" y="193" fill="#464d5c" font-size="14" text-anchor="middle">passes</text>
+  <rect x="340" y="256" width="220" height="60" rx="8" fill="#fff" stroke="#747d8e" stroke-width="1.5"/>
+  <text x="450" y="281" fill="#14171f">No answer, only the</text>
+  <text x="450" y="301" fill="#14171f">closest passage</text>
+  <path d="M788 234V286H562" fill="none" stroke="#464d5c" stroke-width="1.5" marker-end="url(#tip)"/>
+  <text x="676" y="277" fill="#464d5c" font-size="14" text-anchor="middle">fails again</text>
+</svg>

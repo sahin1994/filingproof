@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 350" width="880" height="350" role="img" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" text-anchor="middle">
+  <title>How the agent answers a question that needs several reports</title>
+  <defs>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10z" fill="#464d5c"/>
+    </marker>
+  </defs>
+  <rect width="880" height="350" rx="12" fill="#f3f5f8"/>
+  <rect x="20" y="150" width="110" height="60" rx="8" fill="#fff" stroke="#747d8e" stroke-width="1.5"/>
+  <text x="75" y="185" fill="#14171f" font-weight="700">Question</text>
+  <path d="M130 180H163" fill="none" stroke="#464d5c" stroke-width="1.5" marker-end="url(#tip)"/>
+  <rect x="165" y="150" width="130" height="60" rx="8" fill="#fff" stroke="#747d8e" stroke-width="1.5"/>
+  <text x="230" y="175" fill="#14171f">Rules choose</text>
+  <text x="230" y="195" fill="#14171f">the path</text>
+  <path d="M230 150V56H348" fill="none" stroke="#464d5c" stroke-width="1.5" marker-end="url(#tip)"/>
+  <rect x="350" y="24" width="210" height="64" rx="8" fill="#fff" stroke="#747d8e" stroke-width="1.5"/>
+  <text x="455" y="51" fill="#14171f" font-weight="700">One report is enough</text>
+  <text x="455" y="71" fill="#14171f">The steps above, once</text>
+  <path d="M295 180H348" fill="none" stroke="#464d5c" stroke-width="1.5" marker-end="url(#tip)"/>
+  <rect x="350" y="120" width="180" height="120" rx="8" fill="#14171f" stroke="#14171f" stroke-width="1.5"/>
+  <text x="440" y="155" fill="#fff" font-weight="700">The model plans</text>
+  <text x="440" y="175" fill="#fff" font-weight="700">the next step</text>
+  <text x="440" y="195" fill="#fff">Several figures</text>
+  <text x="440" y="215" fill="#fff">are needed</text>
+  <rect x="620" y="110" width="240" height="66" rx="8" fill="#fff" stroke="#747d8e" stroke-width="1.5"/>
+  <text x="740" y="138" fill="#14171f" font-weight="700">get_figure, ask_report</text>
+  <text x="740" y="158" fill="#14171f">The steps above, per report</text>
+  <path d="M534 143H616" fill="none" stroke="#464d5c" stroke-width="1.5" marker-end="url(#tip)" marker-start="url(#tip)"/>
+  <rect x="620" y="192" width="240" height="66" rx="8" fill="#fff" stroke="#747d8e" stroke-width="1.5"/>
+  <text x="740" y="220" fill="#14171f" font-weight="700">calculate</text>
+  <text x="740" y="240" fill="#14171f">Code does the sum</text>
+  <path d="M534 225H616" fill="none" stroke="#464d5c" stroke-width="1.5" marker-end="url(#tip)" marker-start="url(#tip)"/>
+  <text x="740" y="98" fill="#464d5c" font-size="14" text-anchor="middle">Results go back to the model</text>
+  <rect x="620" y="276" width="240" height="54" rx="8" fill="#ffe14d" stroke="#14171f" stroke-width="1.5"/>
+  <text x="740" y="298" fill="#14171f" font-weight="700">answer</text>
+  <text x="740" y="318" fill="#14171f">Code writes the sentence</text>
+  <path d="M440 240V303H618" fill="none" stroke="#464d5c" stroke-width="1.5" marker-end="url(#tip)"/>
+  <text x="530" y="294" fill="#464d5c" font-size="14" text-anchor="middle">it has enough</text>
+</svg>

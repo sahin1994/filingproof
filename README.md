@@ -33,18 +33,7 @@ The checks can't catch everything. A real figure from a similar but wrong row, s
 
 ## How it works
 
-```mermaid
-flowchart LR
-    Q[Question] --> S[Find the company<br>and year]
-    S --> R[Search that report<br>by meaning and keyword]
-    R --> K[Rank and keep<br>the best 8 passages]
-    K --> W[Local model writes<br>one sentence and a quote]
-    W --> C{Code checks the<br>quote and numbers}
-    C -->|pass| A[Answer beside<br>its source]
-    C -->|fail| T[Try once more]
-    T --> C
-    C -->|fails again| N[No answer shown,<br>only the closest passage]
-```
+![A question goes to search, ranking and the model. Code checks the quote and figures. It passes, is tried once more, or no answer is shown](docs/images/how-one-report.svg)
 
 **A check catches a slip.** The first try rounded the figure to a number the filing never uses, so the answer was written again.
 
@@ -58,17 +47,7 @@ flowchart LR
 
 "Did IBM or Apple grow faster?" isn't answered in any one report. For these, the same local model works as an agent with four tools.
 
-```mermaid
-flowchart LR
-    Q[Question] --> P{Rules choose<br>the path}
-    P -->|one report is enough| O[The steps above,<br>about 5 seconds]
-    P -->|several figures| M[Model plans<br>the next step]
-    M -->|get_figure, ask_report| E[The steps above,<br>once for each report]
-    M -->|calculate| C[Code does<br>the sum]
-    E --> M
-    C --> M
-    M -->|answer| W[Code writes<br>the sentence]
-```
+![Rules choose the path. For several figures the model plans, calls get_figure, ask_report or calculate, gets the results back, and then calls answer](docs/images/how-agent.svg)
 
 **The model never writes a number.** It picks what to look up, which calculation to use and which results to show, by id. Code reads each amount from the quoted table row, does the sum and writes the sentence. In my first trial the model typed the numbers itself, and 4 of its 7 first drafts had one that no tool had returned.
 
