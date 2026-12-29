@@ -9,7 +9,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
-from filingproof.agent.calculate import OPERATIONS, Refused, Result, calculate, say
+from filingproof.agent.calculate import OPERATIONS, Refused, Result, calculate, possessive, say
 from filingproof.agent.figures import Figure
 from filingproof.agent.lookup import (
     Found,
@@ -243,7 +243,9 @@ class _Agent:
         task.found = ", ".join(f.shown for f in kept) or None
         problems = [m.text for m in found.missing]
         task.problem = " ".join(problems) or None
-        return "\n".join([*map(_describe, kept), *problems])
+        if problems:
+            problems.append("Don't use another year instead.")
+        return "\n".join([*map(_describe, kept), " ".join(problems)]).strip()
 
     def _ask_report(self, arguments: dict, task: Task) -> str:
         ticker = self._ticker(arguments.get("ticker"))
@@ -465,9 +467,10 @@ class _Agent:
                 )
         for ticker, measure, newer, older in self.not_linked:
             if {(ticker, newer), (ticker, older)} & have and (ticker, older) in have:
+                whose = possessive(COMPANIES.get(ticker, ticker))
                 notes.append(
-                    f"{COMPANIES.get(ticker, ticker)}'s {measure} for fiscal {older} comes from a "
-                    "separate report with no year in common, so a restated figure would not show."
+                    f"{whose} {measure} for fiscal {older} comes from a separate report with no "
+                    "year in common, so a restated figure would not show."
                 )
         notes += _different_ends(figures)
         return list(dict.fromkeys(notes)), bool(gone)
@@ -525,8 +528,8 @@ def _different_ends(figures: Sequence[Figure]) -> list[str]:
         months = [y * 12 + m for y, m in ends.values()]
         if len(ends) > 1 and max(months) - min(months) > 1:
             (first, end), *others = ends.items()
-            parts = [f"{first}'s fiscal {year} ended in {_month(end)}"]
-            parts += [f"{company}'s in {_month(end)}" for company, end in others]
+            parts = [f"{possessive(first)} fiscal {year} ended in {_month(end)}"]
+            parts += [f"{possessive(company)} in {_month(end)}" for company, end in others]
             joined = f"{', '.join(parts[:-1])}, and {parts[-1]}"
             return [f"These years don't end together: {joined}."]
     return []

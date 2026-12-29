@@ -13,7 +13,7 @@ NEEDS_WORK = re.compile(
     r"|highest|lowest|trends?|over time|(?:last|past) (?:\w+ )?years"
     r"|grow|grew|grown|growth|margins?|ratio"
     r"|(?:what|which) (?:percent|percentage|share|proportion) of|as an? (?:percent\w*|share) of"
-    r"|percent change|how many times)\b",
+    r"|since (?:fiscal )?(?:19|20)\d\d|percent change|how many times)\b",
     re.I,
 )
 ASKS_WHY = re.compile(r"^\W*(?:why|what (?:caused|drove|lifted|led|explains))\b", re.I)

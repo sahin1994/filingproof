@@ -915,7 +915,6 @@ input[type='range'] {
   width: 100%;
   border-collapse: collapse;
   margin-bottom: 20px;
-  font-variant-numeric: tabular-nums;
 }
 .figures caption {
   text-align: left;
@@ -978,7 +977,6 @@ input[type='range'] {
 .formulas output {
   font-size: 1.0625rem;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
 }
 .sources {
   margin-bottom: 16px;

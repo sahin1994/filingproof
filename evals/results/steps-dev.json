@@ -13,12 +13,12 @@
   "rerank_model": "cross-encoder/ms-marco-MiniLM-L-6-v2"
  },
  "scores": {
-  "questions": 10,
+  "questions": 12,
   "steps_right": "10 of 10",
   "steps_wrong_of_those_shown": "0 of 10",
   "steps_no_answer": "0 of 10",
-  "refused_with_no_answer": "0 of 0",
-  "typical_seconds": 13.2
+  "refused_with_no_answer": "1 of 2",
+  "typical_seconds": 13.7
  },
  "questions": [
   {
@@ -540,6 +540,67 @@
     "Rank them, lowest first: Fiscal 2023, $114,301 million"
    ],
    "seconds": 11.8
+  },
+  {
+   "id": 11,
+   "kind": "none",
+   "question": "Compare Apple's revenue with Nvidia's in fiscal 2025",
+   "answerable": false,
+   "path": "agent",
+   "grade": "right to refuse",
+   "status": "partial",
+   "sentence": "Apple's total revenue was $416,161 million in fiscal 2025.",
+   "expected": [],
+   "figures": [
+    {
+     "of": "Apple total revenue 2025",
+     "shown": "$416,161 million",
+     "called": "Total net sales"
+    }
+   ],
+   "notes": [
+    "There is no Nvidia report to read yet."
+   ],
+   "steps": [
+    "Apple: total revenue, fiscal 2025: $416,161 million",
+    "Apple, fiscal 2025: Who is Nvidia? Is there any mention of Nvidia in the report?: An answer was found, but it failed a check, so it can't be used.",
+    "Apple, fiscal 2025: Does the report mention Nvidia?: No, the report does not mention Nvidia."
+   ],
+   "seconds": 35.0
+  },
+  {
+   "id": 12,
+   "kind": "none",
+   "question": "How much has IBM's revenue changed since fiscal 2008?",
+   "answerable": false,
+   "path": "one",
+   "grade": "made up",
+   "status": "partial",
+   "sentence": "IBM's total revenue rose 22.4%, from $55,179 million in fiscal 2020 to $67,535 million in fiscal 2025.",
+   "expected": [],
+   "figures": [
+    {
+     "of": "IBM total revenue 2025",
+     "shown": "$67,535 million",
+     "called": "Total revenue"
+    },
+    {
+     "of": "IBM total revenue 2020",
+     "shown": "$55,179 million",
+     "called": "Total revenue"
+    }
+   ],
+   "notes": [
+    "IBM has no report that covers fiscal 2008."
+   ],
+   "steps": [
+    "IBM: total revenue, fiscal 2008 and 2025: $67,535 million",
+    "IBM, fiscal 2008: What happened to IBM's revenue since fiscal 2008?: There is no IBM report for fiscal 2008. Choose a year from 2020 to 2025.",
+    "IBM, fiscal 2020: What happened to IBM's revenue since fiscal 2008?: The report has no answer to this.",
+    "IBM: total revenue, fiscal 2020 and 2025: $67,535 million, $55,179 million",
+    "Work out the change in percent: 22.4%"
+   ],
+   "seconds": 40.1
   }
  ]
 }

@@ -381,7 +381,7 @@ def _other(first: Figure, second: Figure) -> str:
         return f"the {second.shown} of fiscal {second.year}"
     whose = f"its {second.measure}"
     if first.ticker != second.ticker:
-        whose = _possessive(second.company)
+        whose = possessive(second.company)
     same_time = (first.year, first.since) == (second.year, second.since)
     when = "" if same_time else f" {_when(second)}"
     return f"{whose}, which {_was(second.measure)} {second.shown}{when}"
@@ -392,10 +392,10 @@ def _when(f: Figure) -> str:
 
 
 def _named(f: Figure) -> str:
-    return f"{_possessive(f.company)} {f.measure}"
+    return f"{possessive(f.company)} {f.measure}"
 
 
-def _possessive(company: str) -> str:
+def possessive(company: str) -> str:
     if company.endswith("'s"):  # such as McDonald's
         return company
     return f"{company}'" if company.endswith("s") else f"{company}'s"

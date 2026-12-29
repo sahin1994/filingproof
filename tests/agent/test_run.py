@@ -224,6 +224,11 @@ def test_nothing_found_is_said_plainly():
     assert result.notes == ("IBM has no report that covers fiscal 2031.",)
 
 
+def test_the_model_is_told_not_to_use_another_year_instead():
+    _, script = ask([look_up("IBM", 2031)], [finish()], question="IBM revenue growth to 2031?")
+    assert script.told[0].endswith("covers fiscal 2031. Don't use another year instead.")
+
+
 def test_companies_without_reports():
     result = run("Compare Nvidia and Tesla growth", engine(), Settings(), new_planner=Script(""))
     assert isinstance(result, ScopeProblem)

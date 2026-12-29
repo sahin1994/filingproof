@@ -23,6 +23,7 @@ REPORTS = [
         "Show Walmart's operating income for each year.",
         "What is the trend in Apple's research spending?",
         "What was Apple's revenue over the last five years?",
+        "How much has IBM's revenue changed since fiscal 2008?",
         "What percentage of Walmart's revenue was operating income?",
     ],
 )

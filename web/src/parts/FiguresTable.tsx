@@ -13,15 +13,19 @@ export function FiguresTable({ figures, shown, onShow }: FiguresTableProps) {
     const own = inOrder(figures.filter((figure) => figure.measure === measure))
     const most = Math.max(...own.map((figure) => Math.abs(figure.amount)))
     const title = measure[0]!.toUpperCase() + measure.slice(1)
+    // What all the rows share goes above them.
+    const company = shared(own.map((figure) => figure.company))
+    const year = shared(own.map((figure) => `fiscal ${figure.year}`))
+    const heading = [title, own.length > 1 && company, year].filter(Boolean).join(', ')
     return (
       <table key={measure} className="figures" aria-label={title}>
-        <caption>{title}</caption>
+        <caption>{heading}</caption>
         <tbody>
           {own.map((figure) => (
             <tr key={figure.id} className={figure.id === shown ? 'on' : undefined}>
               <th scope="row">
                 <button className="link" onClick={() => onShow(figure.id)}>
-                  {figure.company}, fiscal {figure.year}
+                  {nameOf(figure, year, own.length > 1 && company)}
                 </button>
                 {figure.called && !same(figure.called, measure) && (
                   <small>In the filing: {figure.called}</small>
@@ -41,6 +45,15 @@ export function FiguresTable({ figures, shown, onShow }: FiguresTableProps) {
       </table>
     )
   })
+}
+
+function nameOf(figure: Figure, sameYear: unknown, sameCompany: unknown): string {
+  if (sameCompany && !sameYear) return `Fiscal ${figure.year}`
+  return sameYear ? figure.company : `${figure.company}, fiscal ${figure.year}`
+}
+
+function shared(names: string[]): string | null {
+  return new Set(names).size === 1 ? names[0]! : null
 }
 
 /** One company goes by year. Several go from the largest down. */

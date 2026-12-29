@@ -102,7 +102,7 @@ function Said({ report, saved, sources, shown, onShow }: SaidProps) {
         </div>
       )}
       {lines.map((line, i) => (
-        <div key={line.text} className={i ? 'said' : 'said first'}>
+        <div key={line.text} className={i || line.about ? 'said' : 'said first'}>
           {line.about && <strong>{line.about}</strong>}
           <p className="sentence">
             {pieces(
