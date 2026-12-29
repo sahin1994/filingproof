@@ -18,10 +18,10 @@ Most question-answering demos show an answer and hope it is right. This one is b
 ## Not in version 1
 
 - Quarterly reports. They are already downloaded, but the trial had none, and one table can have two columns with the same year (three months and nine months), so a wrong figure could pass the checks. They come next, with their own trial.
-- Comparing companies, or one company across many reports.
+- Comparing companies, or one company across many reports. ([Version 2](agent-design.md) does this.)
 - Calculations, forecasts and investment advice.
 - Chat with memory, and user accounts. Recent questions, marks and settings are kept in the browser only.
-- An agent that plans its own steps.
+- An agent that plans its own steps. (Also version 2.)
 - A separate store of figures (see Approaches).
 
 ## What would make it a failure

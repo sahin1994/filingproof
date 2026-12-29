@@ -20,6 +20,8 @@
 
 ## Tasks
 
+Names and details that changed while building are in the [design](agent-design.md) and in the code.
+
 1. **`agent/figures.py`**: `read_figures(answer, measure) -> dict[int, Figure]`, one for each year in the quoted row. `Figure` holds id, ticker, company, measure, year, period end, amount, kind (`money`, `percent`, `count`, `per_share`), how it is shown, the filing's name for it, whether it is confirmed, and the answer behind it.
 2. **`agent/lookup.py`**: `find_figures_for(ticker, measure, years)` walks back through the reports with a year in common, and records breaks. `ask_report` gives one checked sentence.
 3. **`agent/calculate.py`**: eight operations, their refusals, their sentences and the written-out sum.

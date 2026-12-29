@@ -65,6 +65,7 @@ Code also refuses sums that would mislead:
 | Compare IBM's sales in 2020 and 2021, each from its own report | Takes both from the 2021 report. IBM restated 2020 from $73,620 million to $55,179 million, so the first pair shows a fall that never happened |
 | Compare Walmart's earnings per share across its share split | Uses the figure from the newer report, $1.42 instead of $4.27 |
 | Work out a percent change from a loss | Refuses, and gives the change in dollars |
+| Rank $16.3 billion against $16,290 million | Says they are too close to rank, because of the rounding |
 | Compare a company that has no report | Shows the half it has, and says what is missing |
 
 Everything is open source and runs on one laptop, including the language model.
@@ -185,7 +186,7 @@ Source: Apple, annual report for fiscal year 2024, Financial Statements and Note
 
 ## Limits
 
-It covers annual reports only. The agent looks up at most 12 things for one question, so it can't rank all 100 companies. The checks prove that the words and numbers are in the filing, not that the sentence reads them correctly, so the source is always shown beside the answer. They look at figures. Years and dates in a sentence, such as when a loan ends, are not checked, and the app says so. An answer such as "No, the report doesn't mention that" is hard to prove with a quote, so read those with care. This is not investment advice.
+It covers annual reports only. The agent reads a report at most 20 times for one question, so it can't rank all 100 companies. The checks prove that the words and numbers are in the filing, not that the sentence reads them correctly, so the source is always shown beside the answer. They look at figures. Years and dates in a sentence, such as when a loan ends, are not checked, and the app says so. An answer such as "No, the report doesn't mention that" is hard to prove with a quote, so read those with care. This is not investment advice.
 
 ## Licence
 
