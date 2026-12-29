@@ -45,7 +45,15 @@ function isAnswer(saved: Partial<SavedAnswer> | null): boolean {
   const answer = saved?.answer
   if (!saved?.id || !answer?.question || !answer.settings) return false
   const lists = isReport(answer)
-    ? [answer.lines, answer.figures, answer.results, answer.readings, answer.notes, answer.tasks]
+    ? [
+        answer.lines,
+        answer.figures,
+        answer.results,
+        answer.statements,
+        answer.readings,
+        answer.notes,
+        answer.tasks,
+      ]
     : [answer.read, answer.checks, answer.figures, answer.candidates]
   return lists.every(Array.isArray)
 }

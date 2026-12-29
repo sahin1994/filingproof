@@ -108,7 +108,7 @@ def _from_row(answer: Answer, measure: str, report: Report, written: list[Writte
     if not found:
         return []
     figure, main = found[0]
-    doubt = _failed(answer, "quote", "numbers")
+    doubt = _failed(answer, "quote", "numbers", "unit", "year")
     if len({_value(cell, table, f)[0] for f, cell in found}) > 1:
         doubt = doubt or MORE_THAN_ONE
 

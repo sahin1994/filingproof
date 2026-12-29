@@ -13,6 +13,7 @@ def answer(operation, *figures):
     """An agent's answer whose first result is this calculation."""
     result, _ = ask(*COMPARED)
     object.__setattr__(result, "results", (calculate(operation, figures),))
+    object.__setattr__(result, "figures", figures)
     return result
 
 
@@ -117,3 +118,25 @@ def test_an_older_year_is_read_as_a_later_report_gives_it():
     data = {"Revenues": {"units": {"USD": entries}}}
     assert annual_value(data, ["Revenues"], old) == 73_620
     assert annual_value(data, ["Revenues"], old, told_in=new) == 55_179
+
+
+def test_the_lowest_year_is_found_in_the_words_of_the_real_questions():
+    values = [value("AAPL", 2024, 391_035), value("AAPL", 2025, 416_161)]
+    words = "In which year was Apple's total revenue lowest, from fiscal 2024 to fiscal 2025?"
+    lowest = question("year", *values, words=words, winner="2024")
+    assert grade(lowest, answer("lowest", APPLE, APPLE_24)) == "right"
+    assert grade(lowest, answer("highest", APPLE, APPLE_24)) == "wrong"
+
+
+def test_figures_without_the_calculation_are_graded_too():
+    listed = answer("difference", APPLE, IBM)
+    object.__setattr__(listed, "results", ())
+    assert grade(COMPARE, listed) == "refused, but there is an answer"
+    object.__setattr__(listed, "figures", (APPLE, figure("IBM", 2025, 60_000)))
+    assert grade(COMPARE, listed) == "wrong"
+
+
+def test_a_wrong_figure_beside_the_right_result_is_wrong():
+    more = answer("difference", APPLE, IBM)
+    object.__setattr__(more, "figures", (APPLE, IBM, figure("FDX", 2025, 5)))
+    assert grade(COMPARE, more) == "wrong"

@@ -10,6 +10,7 @@ by the figures it used, the calculation it chose and who came first, so wording 
 import argparse
 import json
 import random
+import re
 import statistics
 from collections.abc import Callable, Mapping, Sequence
 from datetime import date
@@ -22,6 +23,7 @@ from evals.figures import FIRST_FIVE, LEFT_OUT, annual_value
 from evals.grade import QUESTIONS
 from evals.run import ON_THIS_COMPUTER, RESULTS
 from filingproof.agent.calculate import Result
+from filingproof.agent.figures import Figure
 from filingproof.agent.path import choose_path
 from filingproof.agent.run import AgentAnswer, run
 from filingproof.answer.pipeline import Engine, load_engine
@@ -219,9 +221,15 @@ def grade(question: StepsQuestion, answer: AgentAnswer | ScopeProblem) -> str:
     if question.kind == "none":
         # Showing the half that exists is fine. A comparison with the missing half isn't.
         return "answered, but there is none" if results else "right to refuse"
-    if not results:
+    if isinstance(answer, ScopeProblem):
         return "refused, but there is an answer"
-    return "right" if _is_right(question, results[0]) else "wrong"
+    shown = [f for f in answer.figures if not f.doubt]
+    if not all(any(_fits(f, v) for v in question.values) for f in shown):
+        return "wrong"
+    if results:
+        return "right" if _is_right(question, results[0]) else "wrong"
+    # A sentence from a report can't be graded by code, and it isn't the calculation asked for.
+    return "wrong" if answer.statements else "refused, but there is an answer"
 
 
 FITS: dict[str, set[str]] = {
@@ -236,7 +244,7 @@ def _is_right(question: StepsQuestion, result: Result) -> bool:
 
     The calculation itself and its sentence come from code that has tests of its own.
     """
-    wanted = {"lowest" if " lowest " in question.question else "highest"}
+    wanted = {"lowest" if re.search(r"\blowest\b", question.question) else "highest"}
     if result.operation not in FITS.get(question.kind, wanted):
         return False
     figures = list(result.figures)
@@ -247,10 +255,17 @@ def _is_right(question: StepsQuestion, result: Result) -> bool:
         values.sort(key=lambda v: (v.ticker, v.year))
     if len(figures) != len(values):
         return False
-    return all(
-        (f.ticker, f.year) == (v.ticker, v.year) and any(_close(f.amount, a) for a in v.amounts)
-        for f, v in zip(figures, values, strict=True)
-    ) and _winner(question, result) in (None, question.winner)
+    pairs = zip(figures, values, strict=True)
+    return all(_fits(f, v) for f, v in pairs) and _winner(question, result) in (
+        None,
+        question.winner,
+    )
+
+
+def _fits(figure: Figure, value: Value) -> bool:
+    """The right company, year and amount."""
+    same = (figure.ticker, figure.year) == (value.ticker, value.year)
+    return same and any(_close(figure.amount, amount) for amount in value.amounts)
 
 
 def _winner(question: StepsQuestion, result: Result) -> str | None:

@@ -90,7 +90,7 @@ function Said({ report, saved, sources, shown, onShow }: SaidProps) {
       <h1 id="question">{report.question}</h1>
       {status === 'not_found' && (
         <p className="sentence">
-          <strong>The reports don't say.</strong>
+          <strong>No answer was found.</strong>
         </p>
       )}
       {status === 'partial' && (
@@ -195,17 +195,20 @@ function Said({ report, saved, sources, shown, onShow }: SaidProps) {
 
 function HowChecked({ report }: { report: AgentReport }) {
   const { figures, results, statements } = report
-  const unsure = figures.filter((figure) => figure.doubt).length
+  const unsure = unconfirmed(figures, 'figure')
+  const unsureStatements = unconfirmed(statements, 'statement')
   return (
     <ul className="checks">
       {figures.length > 0 && (
         <li>
           <CheckIcon status={unsure ? 'unknown' : 'pass'} />
           <span>
-            {unsure
-              ? `${unsure} of ${count(figures.length, 'figure')} ${unsure > 1 ? "aren't" : "isn't"} confirmed`
-              : 'Every figure is read from a quote in its filing'}
-            <small>The quote, the unit and the year were each checked</small>
+            {unsure ?? 'Every figure is read from a quote in its filing'}
+            <small>
+              {unsure
+                ? 'The reason is beside each one'
+                : 'The quote, the unit and the year were each checked'}
+            </small>
           </span>
         </li>
       )}
@@ -220,9 +223,9 @@ function HowChecked({ report }: { report: AgentReport }) {
       )}
       {statements.length > 0 && (
         <li>
-          <CheckIcon status="pass" />
+          <CheckIcon status={unsureStatements ? 'unknown' : 'pass'} />
           <span>
-            Every statement has a quote from its filing
+            {unsureStatements ?? 'Every statement has a quote from its filing'}
             <small>The words are the model's, so read them beside the quote</small>
           </span>
         </li>
@@ -299,6 +302,13 @@ function summary({ readings, seconds }: AgentReport): string {
   return reports ? `Used ${count(reports, 'report')} in ${time}` : `Looked for ${time}`
 }
 
+/** "1 of 2 figures isn't confirmed", or null when all of them are. */
+function unconfirmed(sources: Source[], name: string): string | null {
+  const unsure = sources.filter((source) => source.doubt).length
+  if (!unsure) return null
+  return `${unsure} of ${count(sources.length, name)} ${unsure > 1 ? "aren't" : "isn't"} confirmed`
+}
+
 function count(number: number, name: string): string {
   return `${number} ${name}${number === 1 ? '' : 's'}`
 }
@@ -307,10 +317,13 @@ function seconds(task: Task): string {
   return task.seconds < 0.1 ? 'under 0.1 s' : `${task.seconds.toFixed(1)} s`
 }
 
-/** Cuts a sentence up so that each amount from a filing can be clicked. */
+/** Cuts a sentence up so that each amount from a filing can be clicked.
+ *
+ * The last mention counts: in "rose by $50 million, from $50 million", the first is a sum.
+ */
 function pieces(text: string, figures: Figure[]): { text: string; figure?: Figure }[] {
   const found = figures
-    .map((figure) => ({ figure, at: text.indexOf(figure.shown) }))
+    .map((figure) => ({ figure, at: text.lastIndexOf(figure.shown) }))
     .filter(({ at }) => at >= 0)
     .sort((a, b) => a.at - b.at)
   const cut: { text: string; figure?: Figure }[] = []
@@ -328,7 +341,8 @@ function withSources(report: AgentReport, sources: Source[]): string {
   const from = sources.map((source, i) => {
     const what = 'shown' in source ? `, ${source.measure}: ${source.shown}` : ''
     const reading = report.readings.find(({ id }) => id === source.reading)
-    return `${i + 1}. ${source.company}, fiscal ${source.year}${what}\n   ${reading?.url ?? ''}`
+    const doubt = source.doubt ? ` (not confirmed: ${source.doubt})` : ''
+    return `${i + 1}. ${source.company}, fiscal ${source.year}${what}${doubt}\n   ${reading?.url ?? ''}`
   })
   return [...lines, ...report.notes.map((note) => `Note: ${note}`), '\nSources', ...from].join('\n')
 }

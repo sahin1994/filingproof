@@ -191,7 +191,7 @@ class Lookup:
         if isinstance(reading, str):
             return None, reading
         given = reading.answer
-        doubts = [c.detail for c in given.checks if c.status == "nearby"]
+        doubts = [c.detail for c in given.checks if c.status != "pass"]
         return Statement(
             ticker=ticker,
             company=reading.report.company,

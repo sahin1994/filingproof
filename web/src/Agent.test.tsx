@@ -94,7 +94,7 @@ test('an answer with something missing says so first', async () => {
 test('finding nothing is said plainly', async () => {
   const empty = { lines: [], figures: [], results: [], readings: [] }
   await showing({ status: 'not_found', notes: ['IBM has no report for 2031.'], ...empty })
-  expect(screen.getByText("The reports don't say.")).toBeTruthy()
+  expect(screen.getByText('No answer was found.')).toBeTruthy()
   expect(screen.getByText('IBM has no report for 2031.')).toBeTruthy()
   expect(screen.getByText('There is no source to show.')).toBeTruthy()
 })
@@ -105,6 +105,57 @@ test('an unconfirmed figure is marked', async () => {
   await showing({ figures: [apple!, { ...ibm!, doubt }] })
   expect(screen.getByText(/1 of 2 figures isn't confirmed/)).toBeTruthy()
   expect(screen.getByText(doubt)).toBeTruthy()
+  expect(screen.queryByText(/were each checked/)).toBeNull()
+})
+
+test('a doubt goes along when the answer is copied', async () => {
+  const [apple, ibm] = report().figures
+  const { user } = await showing({ figures: [apple!, { ...ibm!, doubt: 'No unit.' }] })
+  await user.click(screen.getByRole('button', { name: 'Copy with sources' }))
+  expect(await navigator.clipboard.readText()).toContain(
+    '$67,535 million (not confirmed: No unit.)',
+  )
+})
+
+test('a statement that is not confirmed has no tick', async () => {
+  const statement = {
+    id: 'S1',
+    ticker: 'IBM',
+    company: 'IBM',
+    year: 2025,
+    text: 'IBM sold it.',
+    doubt: 'No unit.',
+    reading: report().readings[0]!.id,
+  }
+  const line = {
+    text: statement.text,
+    cites: ['S1'],
+    result: null,
+    about: 'IBM',
+    doubt: 'No unit.',
+  }
+  await showing({ lines: [line], figures: [], results: [], statements: [statement] })
+  expect(screen.getByText(/1 of 1 statement isn't confirmed/)).toBeTruthy()
+})
+
+test('an amount in a sentence leads to its filing even after the same amount', async () => {
+  const [apple, ibm] = report().figures
+  const old = { ...apple!, id: 'F1', year: 2024, shown: '$50 million', cell: '$50' }
+  const now = { ...ibm!, id: 'F2', shown: '$100 million' }
+  const text = 'Sales rose by $50 million, from $50 million to $100 million.'
+  await showing({
+    lines: [{ text, cites: ['F1', 'F2'], result: null, about: null, doubt: null }],
+    figures: [old, now],
+  })
+  const before = screen.getByRole('button', { name: '$50 million' }).previousSibling!.textContent
+  expect(before).toMatch(/from $/)
+})
+
+test('a damaged saved answer is left out', async () => {
+  const saved = { id: 'x', answer: { ...report(), statements: null } }
+  localStorage.setItem('filingproof.answers', JSON.stringify([saved]))
+  await open()
+  expect(screen.queryByText(QUESTION)).toBeNull()
 })
 
 test('the path can be chosen by hand', async () => {

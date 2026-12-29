@@ -267,3 +267,20 @@ def test_a_clear_figure_beside_a_later_answer_replaces_a_doubtful_one():
     found = look.figures("IBM", "total revenue", [2025, 2024])
     assert amounts(found) == {2025: 67_535, 2024: 62_753}
     assert [f.doubt for f in found.figures] == [None, None]
+
+
+class NoUnit(RowWriter):
+    def write(self, question, passages, correction=None):
+        return (
+            super()
+            .write(question, passages, correction)
+            .replace(" million", "")
+            .replace("$", "", 1)
+        )
+
+
+def test_a_statement_says_what_was_not_confirmed():
+    look, _ = lookup()
+    look.engine = Engine(store=look.engine.store, rank=look.engine.rank, writer=NoUnit())
+    statement, _ = look.statement("IBM", 2025, "What was sold?")
+    assert "names no unit" in statement.doubt

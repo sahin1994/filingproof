@@ -127,8 +127,10 @@ def show_agent(result: AgentAnswer | ScopeProblem) -> None:
     print()
     for line in result.lines:
         print(f"{line.about}: {line.text}" if line.about else line.text)
+        if line.doubt:
+            print(f"  Not confirmed: {line.doubt}")
     if not result.lines:
-        print("The reports don't answer this.")
+        print("No answer was found.")
     for note in result.notes:
         print(f"Note: {note}")
     if result.figures:
@@ -136,6 +138,8 @@ def show_agent(result: AgentAnswer | ScopeProblem) -> None:
     for figure in result.figures:
         source = result.readings[figure.reading].answer.source
         print(f"{figure.company}, {figure.measure}, fiscal {figure.year}: {figure.shown}")
+        if figure.doubt:
+            print(f"        not confirmed: {figure.doubt}")
         print(f"        from {source.label}\n        {source.url}")
     print(f"\n{result.seconds:.1f} seconds")
 

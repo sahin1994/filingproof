@@ -1,9 +1,11 @@
+from dataclasses import replace
+
 import pytest
 
 from filingproof import cli
 from filingproof.answer.pipeline import Engine
 from filingproof.models import ScopeProblem
-from tests.agent.test_run import COMPARED, SENTENCE
+from tests.agent.test_run import COMPARED, SENTENCE, finish, look_up
 from tests.agent.test_run import ask as ask_agent
 from tests.fakes import empty_store
 from tests.test_filings import write_filings
@@ -101,3 +103,14 @@ def test_an_agent_answer_names_the_source_of_each_figure(capsys):
     assert "Note: These years don't end together" in out
     assert "IBM, total revenue, fiscal 2025: $67,535 million" in out
     assert "from IBM, annual report for fiscal year 2025" in out
+
+
+def test_the_agent_says_what_is_not_confirmed(capsys):
+    result, _ = ask_agent([look_up("IBM", 2025)], [finish("F1")], question="IBM sales in 2025?")
+    [figure] = result.figures
+    doubtful = figure.model_copy(update={"doubt": "No unit."})
+    [line] = result.lines
+    cli.show_agent(
+        replace(result, figures=(doubtful,), lines=(line.model_copy(update={"doubt": "No unit."}),))
+    )
+    assert capsys.readouterr().out.lower().count("not confirmed: no unit.") == 2

@@ -280,3 +280,8 @@ def test_a_change_a_limit_or_a_forecast_is_not_an_amount(text, measure):
 def test_a_loss_in_a_sentence(text, measure, amount):
     [figure] = read_figures(answered(text, text, text), measure, APPLE_2024)
     assert (figure.amount, figure.doubt) == (amount, None)
+
+
+def test_a_figure_needs_all_four_checks():
+    figures = read_figures(from_table("Sales were 66,952.", CHINA), "sales", APPLE_2024)
+    assert "names no unit" in figures[0].doubt
